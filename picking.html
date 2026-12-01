@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>Sweep Picking vs Alternate Picking — The Two Ways a Pick Crosses Strings</title>
+  <meta name="keywords" content="sweep picking, alternate picking, economy picking, difference between sweep and alternate picking, how to sweep pick, how to alternate pick, guitar picking technique, down up picking, inside outside picking, tremolo picking, arpeggio sweeping, left hand muting, pick stroke, guitar speed picking, how to pick faster">
+  <meta name="description" content="The pick only goes down or up — alternate and sweep picking are two rules for choosing which. A plain-English guide to the difference: the down-up pendulum vs. the continuous rake, inside and outside string crossing, the left-hand muting that makes a sweep an arpeggio and not a chord, economy picking as the bridge, and when and why to use each.">
+  <link rel="canonical" href="https://methodictruth.com/picking.html">
+  <meta property="og:title" content="Sweep Picking vs Alternate Picking">
+  <meta property="og:description" content="The pick only ever goes down or up. Alternate picking reverses on every note; sweep picking keeps falling through the strings in one motion. The difference — and when to use each — in plain English.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://methodictruth.com/picking.html">
+  <meta property="og:image" content="https://methodictruth.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css?v=77">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Sweep Picking vs Alternate Picking — The Two Ways a Pick Crosses Strings",
+  "description": "The pick only goes down or up. Alternate picking reverses on every note; sweep picking keeps falling through the strings in one motion. A plain-English guide to the difference, the left-hand muting that makes a sweep an arpeggio and not a chord, economy picking as the bridge, and when to use each.",
+  "url": "https://methodictruth.com/picking.html",
+  "image": "https://methodictruth.com/og-image.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sergio Macedo"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Methodic Truth",
+    "url": "https://methodictruth.com"
+  },
+  "about": [
+    "guitar",
+    "picking technique",
+    "sweep picking",
+    "alternate picking",
+    "guitar technique"
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://methodictruth.com/"}, {"@type": "ListItem", "position": 2, "name": "Seeing the Fretboard", "item": "https://methodictruth.com/fretboard.html"}, {"@type": "ListItem", "position": 3, "name": "Sweep vs Alternate Picking", "item": "https://methodictruth.com/picking.html"}]}
+  </script>
+  <style>
+    /* ─── GUIDE PAGE (shared ar- system, inline per page) ─── */
+    .ar-page { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; padding-bottom: 4rem; }
+    .ar-main { max-width: 960px; margin: 0 auto; padding: 0 1.2rem; }
+
+    .ar-section {
+      background: linear-gradient(135deg, rgba(26, 18, 10, 0.85), rgba(15, 20, 15, 0.75));
+      border: 1px solid rgba(232, 168, 124, 0.14);
+      padding: 1.5rem; margin-bottom: 1.5rem; position: relative;
+    }
+    .ar-section-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+      color: var(--glow-warm); letter-spacing: 0.2em; text-transform: uppercase;
+      margin-bottom: 0.6rem; opacity: 0.7;
+    }
+    .ar-section-title {
+      font-family: 'Cinzel', serif; font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      color: var(--parchment); letter-spacing: 0.06em; margin-bottom: 0.6rem;
+    }
+    .ar-lead {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 1rem;
+      color: var(--stone); line-height: 1.65; margin-bottom: 1rem; max-width: 72ch;
+    }
+    .ar-lead strong { color: var(--glow-warm); font-weight: 600; }
+    .ar-lead em { color: var(--glow); font-style: italic; }
+    .ar-note {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 0.92rem; font-style: italic;
+      color: var(--stone-dark); line-height: 1.55; margin-top: 0.9rem;
+      border-left: 2px solid rgba(232, 168, 124, 0.25); padding-left: 0.8rem;
+    }
+    .ar-logic {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 0.93rem;
+      color: var(--stone); line-height: 1.55; margin-top: 0.9rem;
+      border-left: 2px solid rgba(0, 229, 255, 0.4); padding: 0.5rem 0 0.5rem 0.9rem;
+      background: rgba(0, 229, 255, 0.03);
+    }
+    .ar-logic strong { color: var(--glow); font-weight: 600; letter-spacing: 0.03em; }
+    .ar-logic::before {
+      content: attr(data-l); font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+      letter-spacing: 0.15em; color: var(--glow); display: block; margin-bottom: 0.25rem; opacity: 0.85;
+    }
+
+    /* tables */
+    .ar-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -0.4rem; padding: 0 0.4rem; }
+    table.ar-table { width: 100%; border-collapse: collapse; min-width: 480px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; }
+    .ar-table th { text-align: left; padding: 0.5rem 0.6rem; color: var(--glow-warm); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.6rem; border-bottom: 1px solid rgba(232, 168, 124, 0.3); white-space: nowrap; }
+    .ar-table td { padding: 0.5rem 0.6rem; color: var(--parchment); border-bottom: 1px solid rgba(138, 126, 107, 0.12); vertical-align: top; }
+    .ar-table tr:hover td { background: rgba(232, 168, 124, 0.04); }
+    .ar-table td.ar-hi { color: var(--glow); white-space: nowrap; }
+
+    /* chips + keys */
+    .ar-chip { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--glow); background: rgba(0, 229, 255, 0.07); border: 1px solid rgba(0, 229, 255, 0.22); padding: 0.05rem 0.4rem; border-radius: 2px; letter-spacing: 0.04em; white-space: nowrap; }
+
+    /* cards */
+    .ar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-top: 0.6rem; }
+    .ar-card { background: rgba(10, 14, 26, 0.4); border: 1px solid rgba(138, 126, 107, 0.14); padding: 0.9rem 1rem; }
+    .ar-card h4 { font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--glow); letter-spacing: 0.04em; margin-bottom: 0.35rem; }
+    .ar-card p { font-family: 'EB Garamond', Georgia, serif; font-size: 0.9rem; color: var(--stone); line-height: 1.5; margin: 0; }
+    .ar-card p + p { margin-top: 0.5rem; }
+    .ar-card .ar-term { color: var(--glow-warm); font-style: italic; }
+
+    .ar-figcap { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 0.86rem; color: var(--stone-dark); text-align: center; margin-top: 0.5rem; }
+
+    /* toc */
+    .ar-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.8rem; justify-content: center; }
+    .ar-toc a { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--stone); text-decoration: none; padding: 0.35rem 0.7rem; border: 1px solid rgba(232, 168, 124, 0.18); transition: all 0.2s; text-transform: uppercase; }
+    .ar-toc a:hover { color: var(--glow-warm); border-color: rgba(232, 168, 124, 0.45); background: rgba(232, 168, 124, 0.05); }
+
+    /* ─── PICK-STROKE DIAGRAM ─── */
+    .pk-compare {
+      margin: 1.1rem 0 0.4rem; padding: 1rem 0.8rem;
+      background: rgba(10, 14, 26, 0.45); border: 1px solid rgba(138, 126, 107, 0.16);
+      border-radius: 4px;
+    }
+    .pk-row { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0; }
+    .pk-row + .pk-row { border-top: 1px solid rgba(138, 126, 107, 0.12); }
+    .pk-rowlabel {
+      flex: 0 0 5.4rem; font-family: 'Cinzel', serif; font-size: 0.82rem;
+      color: var(--glow-warm); letter-spacing: 0.04em;
+    }
+    .pk-seq { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; }
+    .pk-note {
+      display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+      min-width: 2.1rem;
+    }
+    .pk-arrow { font-size: 1.35rem; line-height: 1; font-weight: 700; }
+    .pk-down { color: var(--glow); }
+    .pk-up { color: var(--glow-warm); }
+    .pk-str {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+      color: var(--stone-dark); letter-spacing: 0.04em;
+    }
+    .pk-key {
+      display: flex; gap: 1.1rem; flex-wrap: wrap; justify-content: center;
+      margin-top: 0.7rem; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+      color: var(--stone); letter-spacing: 0.06em;
+    }
+    .pk-key span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+    @media (max-width: 560px) {
+      .ar-section { padding: 1.1rem 0.9rem; }
+      .ar-toc a { font-size: 0.58rem; padding: 0.3rem 0.55rem; }
+      .pk-row { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+      .pk-rowlabel { flex-basis: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
+
+  <nav class="site-nav">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Music Tools ▾</button>
+        <div class="nav-drop-menu">
+          <a href="synth">Synth</a>
+          <a href="song-analyzer.html">Song Analyzer</a>
+          <a href="tuner.html">Tuner</a>
+          <a href="tapbpm.html">Tap BPM</a>
+          <a href="drum-theory.html">Drum Theory</a>
+          <a href="guitar.html">Fretboard</a>
+          <a href="chord-voicings.html">Chord Voicings</a>
+          <a href="songwriter.html">Songwriter</a>
+          <a href="harmony.html">Harmony</a>
+          <div class="nav-drop-label">Trainers</div>
+          <a href="ear-training.html">Ear Training</a>
+          <a href="chord-trainer.html">Chord-Tone Trainer</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Learn ▾</button>
+        <div class="nav-drop-menu">
+          <div class="nav-drop-label">The Path</div>
+          <a href="production.html">Learn Production</a>
+          <a href="recording.html">Recording</a>
+          <a href="arrangement.html">Arrangement</a>
+          <a href="effects.html">Effects</a>
+          <a href="mixing.html">Mixing</a>
+          <a href="mastering.html">Mastering</a>
+          <div class="nav-drop-label">Craft</div>
+          <a href="sound-selection.html">Sound Selection</a>
+          <a href="rhythm.html">Rhythm &amp; Beats</a>
+          <a href="groove.html">Groove &amp; Timing</a>
+          <a href="minimalism.html">Space &amp; Restraint</a>
+          <a href="finishing.html">Finishing</a>
+          <a href="jam-guide.html">Jam Guide</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Reference ▾</button>
+        <div class="nav-drop-menu">
+          <div class="nav-drop-label">Theory &amp; Harmony</div>
+          <a href="theory.html">Theory</a>
+          <a href="melody.html">Writing Melody</a>
+          <a href="prosody.html">Words &amp; Music</a>
+          <a href="harmony-guide.html">Writing Harmony</a>
+          <a href="breaking-the-loop.html">Breaking the Loop</a>
+          <a href="4ad.html">The 4AD Sound</a>
+          <div class="nav-drop-label">Instruments &amp; Gear</div>
+          <a href="fretboard.html">Seeing the Fretboard</a>
+          <a href="picking.html" class="active">Picking Technique</a>
+          <a href="multimeter.html">Reading the Meter</a>
+          <a href="portastudio.html">Four Tracks</a>
+          <a href="logic.html">Logic Pro</a>
+          <a href="djing.html">Denon Prime GO+</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Systems ▾</button>
+        <div class="nav-drop-menu">
+          <a href="architecture">Architecture</a>
+          <a href="stack.html">Stack</a>
+        </div>
+      </div>
+      <a href="changelog.html">Changelog</a>
+      <a href="chronicles">Chronicles</a>
+      <a href="about.html">About</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </nav>
+
+  <div class="ar-page">
+    <main class="ar-main">
+      <div class="page-header" style="padding:5.5rem 1rem 1.2rem;">
+        <h1>Sweep vs Alternate Picking</h1>
+        <div class="subtitle">The pick only goes down or up — these are the two rules for choosing which</div>
+      </div>
+
+      <p class="ar-lead" style="text-align:center; margin-left:auto; margin-right:auto;">
+        Strip away the mystique and the right hand does exactly two things: it moves the pick <em>down</em>, or it moves
+        it <em>up</em>. <strong>Alternate picking</strong> and <strong>sweep picking</strong> are just two different
+        rules for deciding which comes next. They're taught like rival camps you have to join — they aren't. Fluent
+        players use both, often in the same bar, because each one is the easy way to play a different kind of line.
+        Here's the real difference, and when to reach for which.
+      </p>
+
+      <nav class="ar-toc" aria-label="Sections">
+        <a href="#core">The Core Difference</a>
+        <a href="#alt">Alternate Picking</a>
+        <a href="#sweep">Sweep Picking</a>
+        <a href="#mute">The Hidden Skill</a>
+        <a href="#economy">Economy Picking</a>
+        <a href="#which">Which, When</a>
+        <a href="#sound">The Sound</a>
+        <a href="#practice">Practice</a>
+      </nav>
+
+      <!-- ═══ 1 ═══ -->
+      <section class="ar-section" id="core">
+        <div class="ar-section-label">① One Sentence Each</div>
+        <h2 class="ar-section-title">The Core Difference</h2>
+        <p class="ar-lead">
+          <strong>Alternate picking reverses direction on every single note</strong> — down, up, down, up, forever, like
+          a pendulum that never swings the same way twice in a row. <strong>Sweep picking does the opposite at a string
+          change</strong>: instead of reversing, you let the pick keep falling in the <em>same</em> direction straight
+          through to the next string, in one continuous motion.
+        </p>
+        <p class="ar-lead">
+          The cleanest place to see it is a five-string arpeggio — one note per string, climbing up and back down. Watch
+          what the pick is told to do:
+        </p>
+
+        <div class="pk-compare" role="img" aria-label="Pick-stroke comparison on a five-string arpeggio ascending. Alternate picking: down, up, down, up, down. Sweep picking: down, down, down, down, down — one continuous motion.">
+          <div class="pk-row">
+            <div class="pk-rowlabel">Alternate</div>
+            <div class="pk-seq">
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 5</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-up">↑</span><span class="pk-str">str 4</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 3</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-up">↑</span><span class="pk-str">str 2</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 1</span></span>
+            </div>
+          </div>
+          <div class="pk-row">
+            <div class="pk-rowlabel">Sweep</div>
+            <div class="pk-seq">
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 5</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 4</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 3</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 2</span></span>
+              <span class="pk-note"><span class="pk-arrow pk-down">↓</span><span class="pk-str">str 1</span></span>
+            </div>
+          </div>
+          <div class="pk-key">
+            <span><span class="pk-arrow pk-down" style="font-size:1rem">↓</span> downstroke</span>
+            <span><span class="pk-arrow pk-up" style="font-size:1rem">↑</span> upstroke</span>
+          </div>
+        </div>
+        <p class="ar-figcap">Five notes, five strings, climbing. Alternate makes the pick fight across every gap; sweep is one push of the hand through all five.</p>
+
+        <p class="ar-logic" data-l="WHY IT MATTERS">
+          <strong>Sweep is less motion.</strong> Alternate has to re-aim the pick five separate times; sweep aims it
+          once and lets physics carry it through. That's why sweeping <em>feels</em> fast for little effort — and also
+          why it's dangerous: the thing that makes it smooth is the same thing that turns it into a sloppy strum if you
+          don't control it. Alternate is more work per note, and buys you evenness and control in return.
+        </p>
+      </section>
+
+      <!-- ═══ 2 ═══ -->
+      <section class="ar-section" id="alt">
+        <div class="ar-section-label">② The Default</div>
+        <h2 class="ar-section-title">Alternate Picking — the Down-Up Pendulum</h2>
+        <p class="ar-lead">
+          This is the backbone technique, and the one to build first. The pick swings <span class="ar-chip">D U D U</span>
+          in a steady pendulum, and the beauty of it is that it <strong>lines up with the beat automatically</strong>:
+          downstrokes land on the pulse, upstrokes on the "and" in between. Your picking hand becomes a little
+          metronome, which is exactly why alternate picking is the foundation of rhythm playing and most lead lines.
+        </p>
+        <p class="ar-lead">
+          <strong>Tremolo picking</strong> — that fast, buzzing repeat of a single note — is nothing more than alternate
+          picking at speed on one string. Same motion, no string changes.
+        </p>
+        <p class="ar-lead">
+          Because every note gets freshly struck with roughly equal force, alternate picking sounds
+          <strong>articulate and even</strong>: each note has a clear attack, like a drummer hitting every hit. That
+          makes it the right tool for scale runs, riffs, metal, funk — anything where rhythmic placement and clarity
+          matter more than glassy smoothness.
+        </p>
+        <p class="ar-lead">
+          The hard part isn't staying on one string — it's <strong>crossing strings</strong>, and it has a name:
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>Outside picking</h4>
+            <p>The two strokes happen on the <span class="ar-term">outside</span> of the string pair — the pick
+            approaches each string from the far side. This one tends to feel natural; the pick has room to move.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Inside picking</h4>
+            <p>The strokes are trapped <span class="ar-term">between</span> the two strings, so the pick has to thread
+            the gap and change direction in a tight space. This is the awkward one everyone has to drill — most
+            alternate-picking struggles live here.</p>
+          </div>
+        </div>
+        <p class="ar-note">
+          Keep the motion small and from the <em>wrist</em> (with a touch of forearm rotation), not the elbow. A big
+          elbow motion is the single most common thing capping people's alternate-picking speed and stamina.
+        </p>
+      </section>
+
+      <!-- ═══ 3 ═══ -->
+      <section class="ar-section" id="sweep">
+        <div class="ar-section-label">③ The Rake</div>
+        <h2 class="ar-section-title">Sweep Picking — One Motion Through the Strings</h2>
+        <p class="ar-lead">
+          Picture a slow, controlled strum — but instead of all the strings ringing together, your fretting hand plays
+          <strong>one note at a time</strong>. The pick makes a single downward push that falls through, say, five
+          strings; on the way back it's a single upward push through the same five. One gesture per direction, five
+          notes out of it.
+        </p>
+        <p class="ar-lead">
+          This is built for <strong>arpeggios</strong> — chords played one note at a time, one note per string. An
+          ascending-then-descending arpeggio shape <em>is</em> the exact path a sweep wants to travel, which is why the
+          two are almost synonymous. A five-string A-minor arpeggio becomes one down-sweep and one up-sweep, and it
+          pours out at a speed that would be brutal to alternate-pick.
+        </p>
+        <p class="ar-logic" data-l="THE ONE RULE">
+          <strong>A sweep is not a strum.</strong> In a strum the notes ring together and you hear a chord. In a sweep
+          only one note sounds at any instant and you hear a melody. Everything hard about sweep picking is about
+          enforcing that difference — which is the next section, and it's the whole game.
+        </p>
+      </section>
+
+      <!-- ═══ 4 ═══ -->
+      <section class="ar-section" id="mute">
+        <div class="ar-section-label">④ Where Sweeping Lives or Dies</div>
+        <h2 class="ar-section-title">The Hidden Skill: the Left Hand</h2>
+        <p class="ar-lead">
+          Beginners think sweep picking is a right-hand trick. It isn't — the right hand is the easy half. The reason
+          most people's sweeps sound like mush is the <strong>fretting hand</strong>, whose real job is to make sure
+          each note <em>stops</em> the instant the next one starts.
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>Lift as you go</h4>
+            <p>The moment the pick leaves a string, the finger fretting it <span class="ar-term">releases</span> just
+            enough to kill the note — not lifting off entirely, just un-pressing so it can't ring. Each note is pressed,
+            sounded, and muted in a rolling wave that follows the pick.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Rolling a finger</h4>
+            <p>When two notes sit at the same fret on adjacent strings, you don't use two fingers — you
+            <span class="ar-term">roll</span> one finger across them, flattening onto the next string while the first
+            un-presses, so they never ring at once.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Palm mute backup</h4>
+            <p>The right-hand palm rests lightly to catch any string the left hand missed. Belt-and-suspenders muting is
+            normal — great sweepers are muting with <span class="ar-term">both hands</span> at all times.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Hand sync</h4>
+            <p>Each note has to be fretted at the exact instant the pick arrives. A hair early and it rings into the one
+            before; a hair late and you get a dead click. <span class="ar-term">Synchronization</span> is the skill;
+            speed is just a by-product of it.</p>
+          </div>
+        </div>
+        <p class="ar-note">
+          The number-one mistake is practising fast. Speed hides the exact flaws you're trying to fix, and a fast sweep
+          with poor muting is just a strum with extra steps. Play it slow enough that every note is a separate, clean
+          pitch — then let speed arrive on its own.
+        </p>
+      </section>
+
+      <!-- ═══ 5 ═══ -->
+      <section class="ar-section" id="economy">
+        <div class="ar-section-label">⑤ The Bridge</div>
+        <h2 class="ar-section-title">Economy Picking — the Honest Answer</h2>
+        <p class="ar-lead">
+          Here's what most fast players actually do, and it's neither pure camp: <strong>economy picking</strong>. The
+          rule is simple — alternate-pick as normal, but whenever you change to the next string <em>in the same
+          direction the pick is already going</em>, don't reverse. Let it sweep across that one crossing, then go back
+          to alternating.
+        </p>
+        <p class="ar-lead">
+          Take a three-note-per-string scale, ascending. On each string you play
+          <span class="ar-chip">D U D</span>. Strict alternate picking would then force an <em>up</em>-stroke to start
+          the next string — a reverse, against the direction you're travelling. Economy picking instead plays a
+          <em>down</em> into the next higher string: a tiny one-string sweep that saves a motion at every change. Over a
+          fast run that's a lot of saved movement.
+        </p>
+        <p class="ar-logic" data-l="THE TRADE">
+          <strong>Alternate buys evenness; economy buys speed and smoothness.</strong> Because the swept crossing isn't
+          re-articulated as hard, those notes come out a touch softer — so economy picking has subtly uneven dynamics
+          that strict alternate doesn't. For a machine-gun metal run you may want the evenness; for a fluid legato-style
+          line you may want the smoothness. That choice is musical, not technical.
+        </p>
+      </section>
+
+      <!-- ═══ 6 ═══ -->
+      <section class="ar-section" id="which">
+        <div class="ar-section-label">⑥ The Decision</div>
+        <h2 class="ar-section-title">Which One, and When</h2>
+        <p class="ar-lead">
+          You don't choose a technique for life — you choose one per phrase, based on the shape of the notes. The shape
+          usually tells you which pick motion is the lazy one, and the lazy one is almost always the right one.
+        </p>
+        <div class="ar-table-wrap">
+          <table class="ar-table">
+            <thead><tr><th>The line is…</th><th>Reach for</th><th>Because</th></tr></thead>
+            <tbody>
+              <tr><td class="ar-hi">A scale run / even 16ths / a riff</td><td>Alternate</td><td>Even attack, locks to the beat, total rhythmic control</td></tr>
+              <tr><td class="ar-hi">A fast repeated single note (tremolo)</td><td>Alternate</td><td>It <em>is</em> fast alternate on one string</td></tr>
+              <tr><td class="ar-hi">An arpeggio, one note per string</td><td>Sweep</td><td>The pick direction already matches the string crossing — one motion</td></tr>
+              <tr><td class="ar-hi">A 3-notes-per-string scale at speed</td><td>Economy</td><td>Removes a stroke at every string change</td></tr>
+              <tr><td class="ar-hi">Wide string skips / big interval leaps</td><td>Alternate / hybrid</td><td>A sweep can't jump over a string cleanly; it only falls through adjacent ones</td></tr>
+              <tr><td class="ar-hi">Meant to sound liquid and effortless</td><td>Sweep / economy</td><td>Fewer attacks = smoother, more poured-out sound</td></tr>
+              <tr><td class="ar-hi">Meant to sound urgent and articulate</td><td>Alternate</td><td>Every note re-struck = hard, assertive consonants</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═══ 7 ═══ -->
+      <section class="ar-section" id="sound">
+        <div class="ar-section-label">⑦ Not Better, Different</div>
+        <h2 class="ar-section-title">What They Sound Like</h2>
+        <p class="ar-lead">
+          The difference isn't speed — plenty of players alternate-pick faster than others sweep. The difference you
+          actually <em>hear</em> is articulation:
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>Alternate = consonants</h4>
+            <p>Every note has a hard, separate attack. The line sounds <span class="ar-term">struck</span> — percussive,
+            defined, rhythmically assertive. Think of a shredded scale run that bites.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Sweep = vowels</h4>
+            <p>Notes flow into one another with soft attacks. The line sounds <span class="ar-term">poured</span> rather
+            than hit — glassy, liquid, almost like a keyboard glissando. The classic neo-classical arpeggio cascade.</p>
+          </div>
+        </div>
+        <p class="ar-note">
+          Neither is more advanced than the other. They're two articulations, the way a violinist chooses between a
+          separate bow stroke per note and one long slurred bow — same notes, different character. Good players pick the
+          articulation the music wants.
+        </p>
+      </section>
+
+      <!-- ═══ 8 ═══ -->
+      <section class="ar-section" id="practice">
+        <div class="ar-section-label">⑧ Getting There</div>
+        <h2 class="ar-section-title">How to Practise Each</h2>
+        <div class="ar-table-wrap">
+          <table class="ar-table">
+            <thead><tr><th>Drill</th><th>Do this</th><th>Builds</th></tr></thead>
+            <tbody>
+              <tr><td class="ar-hi">Tremolo to a click</td><td>One note, strict down-up, downs on the metronome. Push the tempo only when it's even</td><td>The alternate-picking pendulum and its lock to the beat</td></tr>
+              <tr><td class="ar-hi">Scale, strictly D-U</td><td>Any scale, alternate every note, watching the <em>inside</em> string crossings</td><td>Clean string-crossing — the real limiter on alternate speed</td></tr>
+              <tr><td class="ar-hi">Two-string mini-sweep</td><td>Down through 2 strings, up back. Kill each note. Add a third string only when two are spotless</td><td>Sweep mechanics without the overwhelm of a full shape</td></tr>
+              <tr><td class="ar-hi">Sweep at a crawl</td><td>A full arpeggio so slow each note is obviously separate. Record it — if you hear a chord, you're strumming</td><td>The left-hand muting that makes it an arpeggio</td></tr>
+              <tr><td class="ar-hi">Economy scale</td><td>A 3-note-per-string scale, letting each string change be a continuation stroke, not a reverse</td><td>The alternate-to-sweep hand-off</td></tr>
+              <tr><td class="ar-hi">Mute-and-pick sync check</td><td>Palm-mute everything and play the line — you should hear even "chucks." Uneven = hands out of sync</td><td>Hand synchronization, the thing speed is actually made of</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ar-note">
+          The honest order: alternate picking first and for a long time — it's the technique you'll use 90% of the time
+          and everything else leans on its hand-sync. Add economy picking once alternate is clean, because it's a small
+          tweak to a motion you already own. Save full sweeping for when your muting is reliable; rushed, it builds a
+          habit you'll spend longer un-learning than it took to learn.
+        </p>
+      </section>
+
+      <p class="ar-lead" style="text-align:center; max-width:64ch; margin:0.5rem auto 0; opacity:0.9;">
+        Don't pick a side. Alternate picking is your rhythm and your articulation; sweep picking is your shortcut
+        through arpeggios; economy picking is the glue between them. The pick still only goes down or up — all you're
+        ever choosing is the rule for which comes next. Map the arpeggio shapes you'll sweep over on the
+        <a href="guitar.html" style="color:var(--glow-warm)">Fretboard Explorer</a>.
+      </p>
+
+      <nav aria-label="Guitar guides" style="max-width:620px;margin:2.4rem auto 0;border-top:1px solid rgba(232,168,124,0.16);padding-top:1.2rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;">
+        <a href="fretboard.html" style="color:var(--stone);text-decoration:none;">&larr; Seeing the Fretboard</a>
+        <a href="guitar.html" style="color:var(--glow);text-decoration:none;">&uarr; Fretboard Explorer</a>
+        <a href="chord-voicings.html" style="color:var(--glow-warm);text-decoration:none;">Next: Chord Voicings &rarr;</a>
+      </nav>
+
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      navToggle.textContent = open ? '✕' : '☰';
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', (e) => {
+      if (e.target.closest('a')) {
+        navLinks.classList.remove('open');
+        navToggle.textContent = '☰';
+        navLinks.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+      }
+    });
+    navLinks.querySelectorAll('.nav-drop-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const dropdown = btn.closest('.nav-dropdown');
+        navLinks.querySelectorAll('.nav-dropdown.open').forEach(d => { if (d !== dropdown) d.classList.remove('open'); });
+        dropdown.classList.toggle('open');
+      });
+    });
+  })();
+  </script>
+
+  <script src="stars.js?v=1"></script>
+
+  <!-- Analytics -->
+  <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
+</body>
+</html>
