@@ -379,7 +379,12 @@ below sits too far away, and is patched in on demand — a long cable into a
 of them move closer.
 
 - **MS-20 Mini · MS-2000B · Minilogue** — shared stand across the room
-- **Roland R-8** — stored under the bed, brought out when wanted
+- **Roland R-8** — stored under the bed; **to deploy** on a rack shelf (left
+  rack) or a desktop riser so it is always at hand with no floor footprint.
+  Stereo, so two cables to front bottom jacks / `B15`–`B24`
+- **Nektar Impact LX25** (MIDI controller) — USB MIDI to the Mac, so **no
+  patchbay point needed**; it just needs a physical home. Plan: an under-desk
+  slide-out tray so it deploys for note entry and transport, then tucks away
 - **Guitar and bass** — straight into the Clarett's **front** inputs 1–2, which
   are deliberately kept free for exactly this
 - **Multi-FX pedalboard** — a floor unit, so it belongs on the floor. Patch it
