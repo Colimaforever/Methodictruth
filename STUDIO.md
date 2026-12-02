@@ -200,6 +200,25 @@ playback lands back in Logic. **Most sessions need no patch cables at all.**
 Inputs **1–2 are on the front panel** and stay free for guitar and bass DI.
 Tape outs 1–4 therefore land on 3–6, and Bus B takes 7–8.
 
+### 424 record routing — DIRECT, not BUSS, for stems
+
+The 424 is a mixer, not a 1:1 input→track recorder. Each track's **RECORD
+FUNCTION** switch (TRK 1–4) sets where that track records from:
+
+- **DIRECT** — the track records straight from its own channel: channel 1 →
+  track 1, 2 → 2, 3 → 3, 4 → 4. The 1:1 mapping stem printing needs.
+- **BUSS (L / R)** — the track records off the stereo buss. L feeds the odd
+  tracks (1, 3), R the even (2, 4). A centred channel hits both sides, so it
+  lands on every buss-assigned track at once.
+- **SAFE** — track protected, won't record.
+
+**Set all four to DIRECT when printing stems.** Then Clarett OUT 3–6 → 424
+inputs 1–4 record to tape tracks 1–4, one each. In BUSS mode a centred stem
+smears across tracks — the symptom is "sent OUT 3, tracks 1 and 4 lit" (buss L
+→ track 1, buss R → track 4), which looks like a patchbay fault but is only the
+record-function switches. Confirmed on the MkIII: all four on DIRECT gives a
+clean 1:1 print.
+
 ### Levels
 
 Clarett outputs run at **+4 dBu**; the 424 expects **−10 dBV**. Start the 424's
@@ -207,6 +226,12 @@ TRIM low when printing and bring it up. Coming back, tape outs arrive at −10 d
 so expect to add gain on Clarett IN 3–6 — that is operating level, not a fault.
 
 Print in song-length chunks. Tape speed drift accumulates over long passes.
+
+Where a level reads: watch it wherever the signal goes *in*. Logic playback to
+EXT 1 (A1/A2) reads on Logic's output meter and is confirmed by ear — EXT 1 is
+off the mix bus, so it never reaches the SSL's main meter. Into the 424: the
+424's own meters. Back into the Clarett (A9–A14): Logic's input meters. Sources
+into the SSL (Bay B): the SSL.
 
 ### Focusrite Control
 
@@ -231,6 +256,25 @@ feedback loop, when the SSL master came back out of outputs 5–6.
 | EXT 2 (JV-1010) to mix bus | On | On, or off if the JV isn't in the song |
 | Bus B in monitor matrix | On when tracking through the SSL | Off |
 | Main mix in monitor matrix | On | On |
+
+### SSL inputs — ST, EXT, and the mono channels
+
+Three different things, easy to confuse:
+
+- **CH1 / CH2** — the two mono channel strips (SSL's SuperAnalogue mic/line
+  pres, full EQ and dynamics). "SuperAnalogue" is the circuit, not a routing
+  label: you don't patch to "SuperAnalogue," you patch to CH1/CH2.
+- **ST1 / ST2** — the two stereo line channels (ST = stereo). Normal channels
+  in the mix; a stereo synth (Juno on ST1, VC-340 on ST2) plays through the
+  console live.
+- **EXT1 / EXT2** — the two external stereo returns, for monitoring. EXT1
+  carries Logic and is held *off* the mix bus (the feedback guard); EXT2 (the
+  JV-1010) does reach the mix.
+
+That is why a hardware instrument is audible the instant you play it: it sits
+on a normal channel (ST or a mono CH) that is in the mix, straight to your
+monitoring. Logic is the exception — it comes in on EXT1, off the mix bus, fed
+to you through the monitor matrix instead.
 
 ### Patchbay — two Neutrik NYS-SPP-L1, 48 columns
 
