@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>Guitar vs Keys — The Aha Moments, and How to Reach Them</title>
+  <meta name="keywords" content="guitar vs piano, guitar vs keys, music theory on guitar vs piano, aha moments guitar, learning piano breakthroughs, fretboard vs keyboard, why piano is easier for theory, why guitar is easier to transpose, CAGED, modes white keys, chord inversions piano, shell voicings, octave shapes, how to learn an instrument, music theory for beginners">
+  <meta name="description" content="Guitar and keys are mirror images — guitar hides the theory but lets shapes travel; piano shows the theory but makes shapes change. The breakthrough realizations on each instrument, why they are opposite, and a small constrained drill that triggers each one.">
+  <link rel="canonical" href="https://methodictruth.com/aha-moments.html">
+  <meta property="og:title" content="Guitar vs Keys — The Aha Moments">
+  <meta property="og:description" content="The two instruments are mirror images: each one's blind spot is the other's superpower. Here are the breakthrough realizations on each, and the constrained drill that triggers each one.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://methodictruth.com/aha-moments.html">
+  <meta property="og:image" content="https://methodictruth.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css?v=77">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Guitar vs Keys — The Aha Moments, and How to Reach Them",
+  "description": "Guitar and keys are mirror images — guitar hides the theory but lets shapes travel; piano shows the theory but makes shapes change. The breakthrough realizations on each instrument, why they are opposite, and a small constrained drill that triggers each one.",
+  "url": "https://methodictruth.com/aha-moments.html",
+  "image": "https://methodictruth.com/og-image.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sergio Macedo"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Methodic Truth",
+    "url": "https://methodictruth.com"
+  },
+  "about": [
+    "guitar",
+    "piano",
+    "music theory",
+    "learning an instrument"
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://methodictruth.com/"}, {"@type": "ListItem", "position": 2, "name": "Seeing the Fretboard", "item": "https://methodictruth.com/fretboard.html"}, {"@type": "ListItem", "position": 3, "name": "Guitar vs Keys: The Aha Moments", "item": "https://methodictruth.com/aha-moments.html"}]}
+  </script>
+  <style>
+    /* ─── GUIDE PAGE (shared ar- system, inline per page) ─── */
+    .ar-page { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; padding-bottom: 4rem; }
+    .ar-main { max-width: 960px; margin: 0 auto; padding: 0 1.2rem; }
+
+    .ar-section {
+      background: linear-gradient(135deg, rgba(26, 18, 10, 0.85), rgba(15, 20, 15, 0.75));
+      border: 1px solid rgba(232, 168, 124, 0.14);
+      padding: 1.5rem; margin-bottom: 1.5rem; position: relative;
+    }
+    .ar-section-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+      color: var(--glow-warm); letter-spacing: 0.2em; text-transform: uppercase;
+      margin-bottom: 0.6rem; opacity: 0.7;
+    }
+    .ar-section-title {
+      font-family: 'Cinzel', serif; font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      color: var(--parchment); letter-spacing: 0.06em; margin-bottom: 0.6rem;
+    }
+    .ar-lead {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 1rem;
+      color: var(--stone); line-height: 1.65; margin-bottom: 1rem; max-width: 72ch;
+    }
+    .ar-lead strong { color: var(--glow-warm); font-weight: 600; }
+    .ar-lead em { color: var(--glow); font-style: italic; }
+    .ar-note {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 0.92rem; font-style: italic;
+      color: var(--stone-dark); line-height: 1.55; margin-top: 0.9rem;
+      border-left: 2px solid rgba(232, 168, 124, 0.25); padding-left: 0.8rem;
+    }
+    .ar-logic {
+      font-family: 'EB Garamond', Georgia, serif; font-size: 0.93rem;
+      color: var(--stone); line-height: 1.55; margin-top: 0.9rem;
+      border-left: 2px solid rgba(0, 229, 255, 0.4); padding: 0.5rem 0 0.5rem 0.9rem;
+      background: rgba(0, 229, 255, 0.03);
+    }
+    .ar-logic strong { color: var(--glow); font-weight: 600; letter-spacing: 0.03em; }
+    .ar-logic::before {
+      content: attr(data-l); font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+      letter-spacing: 0.15em; color: var(--glow); display: block; margin-bottom: 0.25rem; opacity: 0.85;
+    }
+
+    /* cards */
+    .ar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin-top: 0.6rem; }
+    .ar-card { background: rgba(10, 14, 26, 0.4); border: 1px solid rgba(138, 126, 107, 0.14); padding: 0.9rem 1rem; }
+    .ar-card h4 { font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--glow); letter-spacing: 0.04em; margin-bottom: 0.35rem; }
+    .ar-card p { font-family: 'EB Garamond', Georgia, serif; font-size: 0.9rem; color: var(--stone); line-height: 1.5; margin: 0; }
+    .ar-card .ar-term { color: var(--glow-warm); font-style: italic; }
+    .ar-try { margin-top: 0.55rem !important; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem !important; color: var(--glow) !important; line-height: 1.5; }
+    .ar-try b { color: var(--glow); font-weight: 700; letter-spacing: 0.08em; }
+
+    /* chips */
+    .ar-chip { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--glow); background: rgba(0, 229, 255, 0.07); border: 1px solid rgba(0, 229, 255, 0.22); padding: 0.05rem 0.4rem; border-radius: 2px; letter-spacing: 0.04em; white-space: nowrap; }
+
+    .ar-figcap { font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 0.86rem; color: var(--stone-dark); text-align: center; margin-top: 0.5rem; }
+
+    /* toc */
+    .ar-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.8rem; justify-content: center; }
+    .ar-toc a { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--stone); text-decoration: none; padding: 0.35rem 0.7rem; border: 1px solid rgba(232, 168, 124, 0.18); transition: all 0.2s; text-transform: uppercase; }
+    .ar-toc a:hover { color: var(--glow-warm); border-color: rgba(232, 168, 124, 0.45); background: rgba(232, 168, 124, 0.05); }
+
+    /* ─── MIRROR PANELS ─── */
+    .mir { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.8rem; align-items: stretch; margin: 1.1rem 0 0.4rem; }
+    .mir-panel { background: rgba(10, 14, 26, 0.5); border: 1px solid rgba(138, 126, 107, 0.16); padding: 1rem 1.1rem; }
+    .mir-g { border-top: 3px solid var(--glow); }
+    .mir-p { border-top: 3px solid var(--glow-warm); }
+    .mir-inst { font-family: 'Cinzel', serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 0.7rem; }
+    .mir-g .mir-inst { color: var(--glow); }
+    .mir-p .mir-inst { color: var(--glow-warm); }
+    .mir-row { margin-bottom: 0.6rem; }
+    .mir-row:last-child { margin-bottom: 0; }
+    .mir-k { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.52rem; letter-spacing: 0.17em; text-transform: uppercase; color: var(--stone-dark); margin-bottom: 0.18rem; }
+    .mir-v { font-family: 'EB Garamond', Georgia, serif; font-size: 0.92rem; color: var(--stone); line-height: 1.42; }
+    .mir-v strong { color: var(--parchment); font-weight: 600; }
+    .mir-div { display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; color: var(--stone-dark); font-size: 1.3rem; }
+
+    @media (max-width: 620px) {
+      .mir { grid-template-columns: 1fr; }
+      .mir-div { transform: rotate(90deg); padding: 0.15rem 0; }
+    }
+    @media (max-width: 560px) {
+      .ar-section { padding: 1.1rem 0.9rem; }
+      .ar-toc a { font-size: 0.58rem; padding: 0.3rem 0.55rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
+
+  <nav class="site-nav">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Music Tools ▾</button>
+        <div class="nav-drop-menu">
+          <a href="synth">Synth</a>
+          <a href="song-analyzer.html">Song Analyzer</a>
+          <a href="tuner.html">Tuner</a>
+          <a href="tapbpm.html">Tap BPM</a>
+          <a href="drum-theory.html">Drum Theory</a>
+          <a href="guitar.html">Fretboard</a>
+          <a href="chord-voicings.html">Chord Voicings</a>
+          <a href="songwriter.html">Songwriter</a>
+          <a href="harmony.html">Harmony</a>
+          <div class="nav-drop-label">Trainers</div>
+          <a href="ear-training.html">Ear Training</a>
+          <a href="chord-trainer.html">Chord-Tone Trainer</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Learn ▾</button>
+        <div class="nav-drop-menu">
+          <div class="nav-drop-label">The Path</div>
+          <a href="production.html">Learn Production</a>
+          <a href="recording.html">Recording</a>
+          <a href="arrangement.html">Arrangement</a>
+          <a href="effects.html">Effects</a>
+          <a href="mixing.html">Mixing</a>
+          <a href="mastering.html">Mastering</a>
+          <div class="nav-drop-label">Craft</div>
+          <a href="sound-selection.html">Sound Selection</a>
+          <a href="rhythm.html">Rhythm &amp; Beats</a>
+          <a href="groove.html">Groove &amp; Timing</a>
+          <a href="minimalism.html">Space &amp; Restraint</a>
+          <a href="finishing.html">Finishing</a>
+          <a href="jam-guide.html">Jam Guide</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Reference ▾</button>
+        <div class="nav-drop-menu">
+          <div class="nav-drop-label">Theory &amp; Harmony</div>
+          <a href="theory.html">Theory</a>
+          <a href="melody.html">Writing Melody</a>
+          <a href="prosody.html">Words &amp; Music</a>
+          <a href="harmony-guide.html">Writing Harmony</a>
+          <a href="breaking-the-loop.html">Breaking the Loop</a>
+          <a href="4ad.html">The 4AD Sound</a>
+          <div class="nav-drop-label">Instruments &amp; Gear</div>
+          <a href="fretboard.html">Seeing the Fretboard</a>
+          <a href="picking.html">Picking Technique</a>
+          <a href="aha-moments.html" class="active">Guitar vs Keys</a>
+          <a href="multimeter.html">Reading the Meter</a>
+          <a href="portastudio.html">Four Tracks</a>
+          <a href="logic.html">Logic Pro</a>
+          <a href="djing.html">Denon Prime GO+</a>
+        </div>
+      </div>
+      <div class="nav-dropdown">
+        <button class="nav-drop-btn">Systems ▾</button>
+        <div class="nav-drop-menu">
+          <a href="architecture">Architecture</a>
+          <a href="stack.html">Stack</a>
+        </div>
+      </div>
+      <a href="changelog.html">Changelog</a>
+      <a href="chronicles">Chronicles</a>
+      <a href="about.html">About</a>
+      <a href="feedback.html">Feedback</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </nav>
+
+  <div class="ar-page">
+    <main class="ar-main">
+      <div class="page-header" style="padding:5.5rem 1rem 1.2rem;">
+        <h1>Guitar vs Keys</h1>
+        <div class="subtitle">The aha moments on each instrument — and the constraint that triggers each one</div>
+      </div>
+
+      <p class="ar-lead" style="text-align:center; margin-left:auto; margin-right:auto;">
+        The deepest realization isn't any single trick — it's that guitar and keys are <strong>mirror images</strong>,
+        and each one's blind spot is the other's superpower. Once you see that, every smaller breakthrough has a home.
+        A breakthrough on an instrument never comes from <em>adding</em> more; it comes from one idea
+        <em>collapsing</em> a pile of things you were memorising into a single pattern. Here are the big ones, why they
+        land, and the small, deliberately-narrow drill that brings each into view.
+      </p>
+
+      <nav class="ar-toc" aria-label="Sections">
+        <a href="#mirror">The Mirror</a>
+        <a href="#guitar">Guitar Ahas</a>
+        <a href="#keys">Keyboard Ahas</a>
+        <a href="#both">Use Both</a>
+        <a href="#summon">Summon Them</a>
+      </nav>
+
+      <!-- ═══ 1 ═══ -->
+      <section class="ar-section" id="mirror">
+        <div class="ar-section-label">① The Framing That Explains the Rest</div>
+        <h2 class="ar-section-title">The Two Instruments Are Mirror Images</h2>
+        <p class="ar-lead">
+          Guitar and piano are often taught as if they share one theory with two fingerings. They don't — they make
+          <strong>opposite trades</strong>, and knowing which trade you're on tells you how to practise.
+        </p>
+
+        <div class="mir">
+          <div class="mir-panel mir-g">
+            <div class="mir-inst">⌇ Guitar</div>
+            <div class="mir-row"><span class="mir-k">Superpower</span><span class="mir-v"><strong>Shapes travel.</strong> Learn one chord or scale shape and it's the same gesture in all twelve keys — you just slide it.</span></div>
+            <div class="mir-row"><span class="mir-k">Blind spot</span><span class="mir-v">The layout <strong>hides</strong> the theory. The same note sits in four or five places and nothing on the neck tells you what a note <em>is</em>.</span></div>
+            <div class="mir-row"><span class="mir-k">So you…</span><span class="mir-v">Navigate by <strong>shape and feel</strong>, think in intervals, and cash in on transposition.</span></div>
+          </div>
+          <div class="mir-div" aria-hidden="true">↔</div>
+          <div class="mir-panel mir-p">
+            <div class="mir-inst">▦ Keys</div>
+            <div class="mir-row"><span class="mir-k">Superpower</span><span class="mir-v">The layout <strong>is</strong> the theory. Distance between keys is literally interval; the black-key groups are a built-in map.</span></div>
+            <div class="mir-row"><span class="mir-k">Blind spot</span><span class="mir-v"><strong>Shapes don't travel.</strong> Because of the black/white pattern, a chord feels different in every key, so transposing is real work.</span></div>
+            <div class="mir-row"><span class="mir-k">So you…</span><span class="mir-v">Navigate by <strong>sight</strong>, learn to <em>see</em> chords and distances, and lean on the layout.</span></div>
+          </div>
+        </div>
+        <p class="ar-figcap">Each instrument's weakness is the other's gift. Guitar shows you how to <em>move</em> music; piano shows you <em>what it is</em>.</p>
+
+        <p class="ar-logic" data-l="WHY THIS HELPS">
+          <strong>You stop fighting the instrument's nature.</strong> Transposing is supposed to feel easy on guitar and
+          hard on piano — that's not you failing, that's the trade. So on guitar you invest in movable shapes; on piano
+          you invest in <em>seeing</em>, and you accept learning some things key-by-key. Every aha below is really just
+          this one idea, applied.
+        </p>
+      </section>
+
+      <!-- ═══ 2 ═══ -->
+      <section class="ar-section" id="guitar">
+        <div class="ar-section-label">② On the Fretboard</div>
+        <h2 class="ar-section-title">The Guitar Aha Moments</h2>
+        <p class="ar-lead">
+          Guitar's ahas almost all cash in the superpower — <strong>portability</strong> — or work around the blind
+          spot by turning the neck into a small set of reusable shapes.
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>One shape, not twelve</h4>
+            <p>Once you use closed (movable) shapes, nothing depends on open strings — a riff or chord is a single gesture you slide to any key.</p>
+            <p class="ar-try"><b>TRY →</b> Play an E-shape barre chord at every fret, naming the root. Then notice your pentatonic box works the exact same way.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Two strings is enough</h4>
+            <p>Learn the notes on just the low E and A; <span class="ar-term">octave shapes</span> hand you every other note on the neck for free.</p>
+            <p class="ar-try"><b>TRY →</b> Pick one note, find all five of its octaves using only the shapes — never counting the alphabet.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Five boxes are one scale</h4>
+            <p>The scale patterns aren't separate zones — they overlap and <span class="ar-term">tile</span> the neck into one continuous surface.</p>
+            <p class="ar-try"><b>TRY →</b> Play box 1, then start box 2 exactly where box 1's notes keep going. Connect two at a time until the seams vanish.</p>
+          </div>
+          <div class="ar-card">
+            <h4>A chord is three notes</h4>
+            <p>You don't need six strings. <span class="ar-chip">1-3-5</span> on any three adjacent strings is the whole chord — that's how pros comp.</p>
+            <p class="ar-try"><b>TRY →</b> Play C major as a triad on strings 1-2-3, then 2-3-4, and comp using only those. You'll hear a <em>part</em>, not a strum.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Solo out of the chord</h4>
+            <p>Lead playing isn't running a scale — it's decorating the chord you're currently sitting on. The scale wraps around the chord shape.</p>
+            <p class="ar-try"><b>TRY →</b> Over a progression, play <em>only</em> the 3rd of each chord. You start hearing harmony instead of patterns.</p>
+          </div>
+        </div>
+        <p class="ar-note">
+          Two of these — octave shapes and reading the neck by interval — get the full treatment in
+          <a href="fretboard.html" style="color:var(--glow-warm)">Seeing the Fretboard</a>, and the picking hand that
+          plays them is in <a href="picking.html" style="color:var(--glow-warm)">Picking Technique</a>.
+        </p>
+      </section>
+
+      <!-- ═══ 3 ═══ -->
+      <section class="ar-section" id="keys">
+        <div class="ar-section-label">③ At the Keyboard</div>
+        <h2 class="ar-section-title">The Keyboard Aha Moments</h2>
+        <p class="ar-lead">
+          Piano's ahas almost all cash in <strong>visibility</strong> — learning to read the theory that's already
+          drawn in front of you — or make peace with the fact that shapes shift from key to key.
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>The keyboard is the theory</h4>
+            <p>Distance <em>is</em> interval, literally. The groups of two and three black keys orient you — C is always just left of the two.</p>
+            <p class="ar-try"><b>TRY →</b> Stop naming notes; name <span class="ar-term">distances</span> — "three keys apart, one black between." The abstract math is drawn in front of you.</p>
+          </div>
+          <div class="ar-card">
+            <h4>White keys = every mode</h4>
+            <p>Just the white keys, started from different notes, give you the whole diatonic world and all seven modes, free.</p>
+            <p class="ar-try"><b>TRY →</b> Play white-keys-only from D to D (Dorian), then E to E (Phrygian). Same keys, new home, new colour.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Chords are "skip a key"</h4>
+            <p>A triad is: pick a key, skip one, skip one. Invert it by lifting the bottom note up an octave — same chord, rearranged.</p>
+            <p class="ar-try"><b>TRY →</b> Play C-E-G, then E-G-C, then G-C-E. Choosing the <em>nearest</em> inversion means your hand barely moves between chords — that's voice leading.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Two notes can be a chord</h4>
+            <p>The 3rd says major or minor; the 7th says the function. Root and 5th are optional — the bass covers the root. These are <span class="ar-term">shell voicings</span>.</p>
+            <p class="ar-try"><b>TRY →</b> Comp a ii-V-I with only 3rds and 7ths in the right hand. It still completely works. Less is more.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Black keys are a free pentatonic</h4>
+            <p>All five black keys are G♭ major pentatonic — you literally cannot hit a wrong note over the right drone.</p>
+            <p class="ar-try"><b>TRY →</b> Noodle on black keys only over a G♭ or E♭ drone. For a beginner this is the "I can improvise <em>right now</em>" moment.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Two hands, two jobs</h4>
+            <p>Left hand is the bass and harmonic foundation; right hand is melody and voicing. Piano is two instruments cooperating.</p>
+            <p class="ar-try"><b>TRY →</b> Left hand plays only roots or shells, right hand everything else. Drill them apart, then together.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ 4 ═══ -->
+      <section class="ar-section" id="both">
+        <div class="ar-section-label">④ The Reason to Touch Both</div>
+        <h2 class="ar-section-title">Each One Teaches What the Other Can't</h2>
+        <p class="ar-lead">
+          You don't need to become a pianist to benefit from keys, or a shredder to benefit from guitar. The point is
+          that <strong>the thing hidden on one instrument is obvious on the other</strong> — so a few minutes on the
+          "wrong" instrument can unlock something you've been staring past for years.
+        </p>
+        <div class="ar-grid">
+          <div class="ar-card">
+            <h4>Guitarist? Sit at a piano</h4>
+            <p>Harmony that's invisible on the fretboard is laid out as plain geography on the keys. Build the chords of a
+            song on piano and you'll finally <span class="ar-term">see</span> what your fingers have been shaping.</p>
+          </div>
+          <div class="ar-card">
+            <h4>Pianist? Pick up a guitar</h4>
+            <p>Transposition that's a chore on keys is one slide on the neck. A guitar teaches in your hands what
+            <span class="ar-term">"the same shape in every key"</span> actually feels like.</p>
+          </div>
+        </div>
+        <p class="ar-note">
+          Use piano to <em>understand</em> harmony, because it's visible. Use guitar to <em>internalise moving it
+          around</em>, because it's portable. Between the two you stop learning "the instrument" and start learning the
+          music underneath both.
+        </p>
+      </section>
+
+      <!-- ═══ 5 ═══ -->
+      <section class="ar-section" id="summon">
+        <div class="ar-section-label">⑤ Making Them Happen on Purpose</div>
+        <h2 class="ar-section-title">How to Summon an Aha Moment</h2>
+        <p class="ar-lead">
+          Breakthroughs feel like luck, but they're repeatable. Every "try" box above is built the same way, and you can
+          manufacture the next one yourself:
+        </p>
+        <div class="ar-table-wrap" style="overflow-x:auto;">
+          <div class="ar-grid">
+            <div class="ar-card">
+              <h4>Reduce, don't add</h4>
+              <p>An aha always <span class="ar-term">collapses</span> many things into one — "138 fret positions become a
+              dozen shapes," "twelve keys become the white keys from different starts." If a concept makes the instrument
+              feel <em>smaller</em>, you're near one.</p>
+            </div>
+            <div class="ar-card">
+              <h4>Constrain hard</h4>
+              <p>One string. One triad. Two notes. White keys only. A tight limit forces the underlying pattern into
+              view — which is exactly why every drill above is a <span class="ar-term">restriction</span>, not an
+              addition.</p>
+            </div>
+            <div class="ar-card">
+              <h4>Name it out loud</h4>
+              <p>Say the interval, the role, the function as you play — "that's the ♭7," "that's the 3rd." Naming turns
+              muscle memory into something <span class="ar-term">conscious</span> and portable.</p>
+            </div>
+            <div class="ar-card">
+              <h4>Play it on both</h4>
+              <p>Put the same idea on guitar and on keys. The contrast tells you what's <em>the instrument</em> and what's
+              <span class="ar-term">the music</span> — and the music is the part that transfers everywhere.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="ar-lead" style="text-align:center; max-width:64ch; margin:0.5rem auto 0; opacity:0.9;">
+        Guitar hides the theory but lets you move it; keys show you the theory but pin it in place. Learn to read the one
+        your instrument hides, and every aha starts arriving on schedule. Map the shapes on the
+        <a href="guitar.html" style="color:var(--glow-warm)">Fretboard Explorer</a>, or hear the intervals in
+        <a href="ear-training.html" style="color:var(--glow-warm)">Ear Training</a>.
+      </p>
+
+      <nav aria-label="Guitar guides" style="max-width:620px;margin:2.4rem auto 0;border-top:1px solid rgba(232,168,124,0.16);padding-top:1.2rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem 1rem;font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.06em;text-transform:uppercase;">
+        <a href="picking.html" style="color:var(--stone);text-decoration:none;">&larr; Picking Technique</a>
+        <a href="guitar.html" style="color:var(--glow);text-decoration:none;">&uarr; Fretboard Explorer</a>
+        <a href="theory.html" style="color:var(--glow-warm);text-decoration:none;">Next: Theory &rarr;</a>
+      </nav>
+
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      navToggle.textContent = open ? '✕' : '☰';
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', (e) => {
+      if (e.target.closest('a')) {
+        navLinks.classList.remove('open');
+        navToggle.textContent = '☰';
+        navLinks.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+      }
+    });
+    navLinks.querySelectorAll('.nav-drop-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const dropdown = btn.closest('.nav-dropdown');
+        navLinks.querySelectorAll('.nav-dropdown.open').forEach(d => { if (d !== dropdown) d.classList.remove('open'); });
+        dropdown.classList.toggle('open');
+      });
+    });
+  })();
+  </script>
+
+  <script src="stars.js?v=1"></script>
+
+  <!-- Analytics -->
+  <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
+</body>
+</html>
