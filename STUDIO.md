@@ -378,7 +378,9 @@ below sits too far away, and is patched in on demand — a long cable into a
 **front bottom jack**, costing zero patchbay points. `B15`–`B24` are spare if any
 of them move closer.
 
-- **MS-20 Mini · MS-2000B · Minilogue · Timberwolf** — shared stand across the room
+- **MS-20 Mini · MS-2000B · Minilogue · Akai Timbre Wolf** — shared stand across
+  the room. The Timbre Wolf (4-voice analog) has a **mono** output — one cable;
+  the others are stereo
 - **Roland R-8** — stored under the bed; **to deploy** on a rack shelf (left
   rack) or a desktop riser so it is always at hand with no floor footprint.
   Stereo, so two cables to front bottom jacks / `B15`–`B24`
