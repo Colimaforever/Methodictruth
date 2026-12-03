@@ -304,6 +304,13 @@ card out, flip it, reinsert, on the bench rather than with cable dressed in.
 **A device is not "on" a row.** Its outputs are on top, its inputs on the bottom,
 so most gear appears in both.
 
+**Known dead point — `B3` (Juno L → SSL ST1 L).** Its top jack will not pass
+signal. Confirmed it is the jack, not a cable or the gear: Juno L and R, SSL
+CH1, and every cable all test good — only the path through B3 fails, and
+cleaning the contacts did not revive it. Fix options: reflow its solder joint,
+relocate the Juno pair to a spare point (`B15`/`B16`), or run the Juno **mono**
+off its L/MONO out through a good point and skip B3 entirely.
+
 The bays are balanced TRS; the 424's RCA→TS cables are unbalanced. That is fine —
 a TS plug in a TRS jack shorts ring to sleeve, which is correct for an
 unbalanced signal. Wire the 424's RCA tape outs with RCA→¼" TS, and the SSL's
