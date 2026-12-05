@@ -16,255 +16,133 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css?v=77">
     <style>
-        .trainer-container {
-            max-width: 1000px;
-            margin: 2rem auto;
-            padding: 2rem;
-        }
+    /* ─── CHORD-TONE TRAINER — minimal · mystical refresh ───
+       Rebuilt on the site's real tokens (the old --primary/--accent/--bg were
+       never defined in styles.css, so half the colours were resolving to junk).
+       Fewer boxes, quieter glow, Cinzel/Garamond/Mono type, a responsive piano
+       whose black keys finally line up with the white ones. */
+    :root{
+      --ct-film: rgba(240,232,216,0.03);
+      --ct-line: rgba(132,122,104,0.26);
+      --ct-line-soft: rgba(132,122,104,0.13);
+    }
 
-        .controls {
-            background: rgba(20, 20, 30, 0.8);
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
+    .trainer-container{
+      max-width: 900px; margin: 0 auto;
+      padding: 5rem clamp(1rem, 4vw, 2rem) 4rem;
+    }
 
-        .control-row {
-            display: flex;
-            gap: 2rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        }
+    /* title */
+    .ct-head{ text-align:center; margin-bottom: 2.6rem; }
+    .ct-head h1{
+      font-family:'Cinzel', serif; font-weight:700;
+      font-size: clamp(1.6rem, 5.5vw, 2.4rem); letter-spacing:.08em;
+      color: var(--parchment); margin:0; text-wrap:balance;
+    }
+    .ct-head .ct-sub{
+      font-family:'EB Garamond', Georgia, serif; font-style:italic;
+      color: var(--stone-dark); font-size:1rem; margin:.5rem 0 0;
+    }
 
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
+    /* quiet panels */
+    .controls, .stats, .instructions{
+      background: var(--ct-film); border: 1px solid var(--ct-line-soft);
+      border-radius: 10px; padding: clamp(1.1rem, 3vw, 1.6rem);
+    }
+    .controls{ margin-bottom: 1.5rem; }
+    .instructions{ margin-bottom: 2rem; }
 
-        .control-group label {
-            color: var(--accent);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
+    /* instructions — quiet reference */
+    .instructions h3{
+      font-family:'JetBrains Mono', monospace; font-size:.6rem; letter-spacing:.2em;
+      text-transform:uppercase; color: var(--glow); opacity:.8; margin:0 0 .8rem;
+    }
+    .instructions p, .instructions li{
+      font-family:'EB Garamond', Georgia, serif; color: var(--stone); line-height:1.6;
+    }
+    .instructions ul{ margin:.6rem 0 0; padding-left:1.1rem; }
+    .instructions li{ margin:.35rem 0; }
+    .instructions strong{ color: var(--parchment); font-weight:600; }
 
-        select, input[type="number"] {
-            background: rgba(10, 10, 20, 0.9);
-            border: 1px solid var(--primary);
-            color: var(--text);
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-family: inherit;
-        }
+    /* controls */
+    .control-row{ display:flex; gap: clamp(1rem,3vw,2rem); margin-bottom:1rem; flex-wrap:wrap; align-items:flex-end; }
+    .control-group{ display:flex; flex-direction:column; gap:.4rem; }
+    .control-group label{
+      font-family:'JetBrains Mono', monospace; font-size:.58rem; letter-spacing:.16em;
+      text-transform:uppercase; color: var(--stone-dark); display:flex; align-items:center; gap:.45rem;
+    }
+    select, input[type="number"]{
+      background: rgba(10,14,26,0.6); border:1px solid var(--ct-line);
+      color: var(--parchment); padding:.5rem .6rem; border-radius:6px;
+      font-family:'JetBrains Mono', monospace; font-size:.8rem;
+    }
+    select:focus, input:focus{ outline:none; border-color: var(--glow); }
+    input[type="checkbox"]{ accent-color: var(--glow); width:1rem; height:1rem; }
 
-        .btn {
-            background: var(--primary);
-            color: var(--bg);
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            transition: all 0.2s;
-        }
+    /* buttons — ghost */
+    .btn{
+      background: transparent; color: var(--stone); border:1px solid var(--ct-line);
+      padding:.6rem 1.3rem; border-radius:6px; cursor:pointer;
+      font-family:'JetBrains Mono', monospace; font-size:.68rem; letter-spacing:.12em;
+      text-transform:uppercase; transition: all .2s;
+    }
+    .btn:hover{ color: var(--glow); border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.06); }
+    .btn.active{ color: var(--sky-deep); background: var(--glow); border-color: var(--glow); }
+    #startBtn{ color: var(--glow-warm); border-color: rgba(232,168,124,.5); }
+    #startBtn:hover{ color: var(--glow-warm); background: rgba(232,168,124,.09); border-color: var(--glow-warm); }
 
-        .btn:hover {
-            background: var(--accent);
-            box-shadow: 0 0 20px var(--accent);
-        }
+    /* two-note mode — oracle tint */
+    .two-note-mode{
+      margin-top:1rem; padding:1rem 1.1rem; border-radius:8px;
+      border:1px solid rgba(123,104,238,.28); background: rgba(123,104,238,.06);
+      font-family:'JetBrains Mono', monospace; font-size:.72rem; color: var(--stone);
+    }
+    .two-note-mode > label{ text-transform:none; letter-spacing:.04em; color: var(--oracle); }
+    .note-selector{ display:flex; gap:.9rem; align-items:center; margin-top:.7rem; flex-wrap:wrap; }
 
-        .btn.active {
-            background: var(--accent);
-            box-shadow: 0 0 15px var(--accent);
-        }
+    /* HERO — the current chord */
+    .progression-display{
+      position:relative; overflow:hidden; text-align:center;
+      padding: clamp(2rem,6vw,3.4rem) 1rem; margin-bottom: 2rem;
+    }
+    .progression-display::before{
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background: radial-gradient(ellipse 58% 68% at 50% 42%, rgba(123,104,238,.18), transparent 72%);
+    }
+    .current-chord{
+      position:relative; font-family:'Cinzel', serif; font-weight:700; line-height:1;
+      font-size: clamp(2.8rem, 11vw, 4.4rem); color: var(--parchment);
+      text-shadow: 0 0 30px rgba(0,229,255,.3); margin-bottom:1rem; transition: all .35s ease;
+    }
+    .chord-info{ position:relative; font-family:'EB Garamond', Georgia, serif; font-style:italic; color: var(--glow); font-size:1.1rem; margin-bottom:.4rem; }
+    .chord-tones{ position:relative; font-family:'JetBrains Mono', monospace; font-size:.76rem; letter-spacing:.08em; color: var(--stone-dark); }
+    .difficulty-buttons{ position:relative; display:flex; gap:.6rem; justify-content:center; margin-top:1.6rem; flex-wrap:wrap; }
 
-        .progression-display {
-            background: rgba(20, 20, 30, 0.8);
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
+    /* piano — 50px geometry kept (JS hardcodes it); alignment + overflow fixed */
+    .keyboard-container{ margin-bottom:2rem; padding:1.5rem 0; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .piano{ display:flex; position:relative; height:200px; width:fit-content; margin:0 auto; }
+    .key{ position:relative; border:1px solid #000; cursor:pointer; transition:all .12s; user-select:none; }
+    .white-key{ width:50px; height:200px; background: linear-gradient(to bottom, #efe9dd 0%, #cdc5b2 100%); border-radius:0 0 4px 4px; z-index:1; }
+    .white-key:hover{ background: linear-gradient(to bottom, #fff 0%, #ded5c0 100%); }
+    .white-key.active{ background: linear-gradient(to bottom, var(--glow) 0%, #0096aa 100%); }
+    .black-key{ width:30px; height:120px; background: linear-gradient(to bottom, #1b1b24 0%, #000 100%); position:absolute; z-index:2; margin-left:-15px; border-radius:0 0 3px 3px; }
+    .black-key:hover{ background: linear-gradient(to bottom, #2b2b38 0%, #111 100%); }
+    .black-key.active{ background: linear-gradient(to bottom, var(--glow) 0%, #0096aa 100%); }
+    .key.chord-tone{ box-shadow: 0 0 16px rgba(0,229,255,.5), inset 0 -16px 18px -10px rgba(0,229,255,.4); }
+    .key.hit-correct{ animation: ct-hit .5s ease-out; }
+    @keyframes ct-hit{ 0%{ box-shadow: 0 0 26px var(--role-5); } 100%{ box-shadow:none; } }
+    .key-label{ position:absolute; bottom:10px; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono', monospace; font-size:.6rem; font-weight:600; color:#6b6456; }
+    .black-key .key-label{ color:#b8b0a0; bottom:6px; }
 
-        .current-chord {
-            font-size: 4rem;
-            color: var(--accent);
-            text-shadow: 0 0 30px var(--accent);
-            font-weight: 700;
-            margin-bottom: 1rem;
-            transition: all 0.3s;
-        }
+    /* stats */
+    .stats{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap:1rem; }
+    .stat-item{ text-align:center; }
+    .stat-label{ font-family:'JetBrains Mono', monospace; font-size:.54rem; letter-spacing:.14em; text-transform:uppercase; color: var(--stone-dark); margin-bottom:.4rem; }
+    .stat-value{ font-family:'Cinzel', serif; font-size: clamp(1.4rem,4vw,2rem); font-weight:700; color: var(--glow-warm); }
 
-        .chord-info {
-            color: var(--primary);
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .chord-tones {
-            color: var(--text);
-            font-size: 1rem;
-            opacity: 0.8;
-        }
-
-        .keyboard-container {
-            background: rgba(20, 20, 30, 0.8);
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .piano {
-            display: flex;
-            justify-content: center;
-            position: relative;
-            height: 200px;
-            margin: 2rem 0;
-        }
-
-        .key {
-            position: relative;
-            border: 1px solid #000;
-            cursor: pointer;
-            transition: all 0.1s;
-            user-select: none;
-        }
-
-        .white-key {
-            width: 50px;
-            height: 200px;
-            background: linear-gradient(to bottom, #fff 0%, #e8e8e8 100%);
-            z-index: 1;
-        }
-
-        .white-key:hover {
-            background: linear-gradient(to bottom, #f0f0f0 0%, #d8d8d8 100%);
-        }
-
-        .white-key.active {
-            background: linear-gradient(to bottom, #d0d0d0 0%, #b0b0b0 100%);
-        }
-
-        .black-key {
-            width: 30px;
-            height: 120px;
-            background: linear-gradient(to bottom, #000 0%, #333 100%);
-            position: absolute;
-            z-index: 2;
-            margin-left: -15px;
-        }
-
-        .black-key:hover {
-            background: linear-gradient(to bottom, #222 0%, #444 100%);
-        }
-
-        .black-key.active {
-            background: linear-gradient(to bottom, #444 0%, #666 100%);
-        }
-
-        .key.chord-tone {
-            box-shadow: 0 0 20px var(--accent), inset 0 0 20px rgba(255, 215, 0, 0.3);
-        }
-
-        .key.hit-correct {
-            animation: correct-hit 0.5s ease-out;
-        }
-
-        @keyframes correct-hit {
-            0% { box-shadow: 0 0 30px #00ff00; }
-            100% { box-shadow: none; }
-        }
-
-        .key-label {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #666;
-        }
-
-        .black-key .key-label {
-            color: #aaa;
-            bottom: 5px;
-        }
-
-        .difficulty-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 1rem;
-        }
-
-        .stats {
-            background: rgba(20, 20, 30, 0.8);
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            padding: 1.5rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-label {
-            color: var(--primary);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-value {
-            color: var(--accent);
-            font-size: 2rem;
-            font-weight: 700;
-        }
-
-        .instructions {
-            background: rgba(20, 20, 30, 0.8);
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            line-height: 1.6;
-        }
-
-        .instructions h3 {
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-
-        .instructions ul {
-            list-style-position: inside;
-            color: var(--text);
-        }
-
-        .two-note-mode {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: rgba(255, 215, 0, 0.1);
-            border: 1px solid var(--accent);
-            border-radius: 4px;
-        }
-
-        .note-selector {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            margin-top: 0.5rem;
-        }
+    @media (max-width:560px){
+      .control-row{ gap:1rem; }
+    }
     </style>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
@@ -349,11 +227,14 @@
   </nav>
 
     <div class="trainer-container">
-        <h1 style="text-align: center; margin-bottom: 2rem;">🎯 Chord-Tone Trainer</h1>
+        <div class="ct-head">
+            <h1>Chord-Tone Trainer</h1>
+            <div class="ct-sub">Hear the harmony. Play the tones that define it.</div>
+        </div>
 
         <div class="instructions">
             <h3>How It Works</h3>
-            <p style="margin-bottom: 1rem; color: var(--text); opacity: 0.9;">
+            <p style="margin-bottom: 1rem;">
                 This tool helps you learn to <strong>hear harmonic movement</strong> and play <strong>chord tones</strong> — the notes that define each chord.
                 Your friend's two-note concept is built in: restrict yourself to just two notes and make melodies through rhythm and emphasis.
             </p>
