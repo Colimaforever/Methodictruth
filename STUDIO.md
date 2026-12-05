@@ -66,7 +66,7 @@ For when someone asks. Pick the length that fits.
 | Patchbay | 2× Neutrik NYS-SPP-L1 — 24 columns each (48 total), 2-row, half-normalled (Bay A, Bay B) |
 | MIDI | MOTU MIDI Express 128 (replaced a failed Sonos MT70) |
 | Synths | Korg MS-2000B · Korg Minilogue · Korg MS-20 Mini · Roland Juno DS · Roland JV-1010 · Behringer VC-340 |
-| Drums | Roland R-8 · Behringer RD-8 — individual outs into an **Alesis 12R submixer** |
+| Drums | Roland R-8 · Behringer RD-8 · Alesis SR-16 — all into the **Alesis 12R submixer**; RD-8 and R-8 via individual outs, SR-16 stereo out on 12R line 7/8 (¼"). 12R MAIN → `B1`/`B2` → SSL CH1/CH2 |
 | Guitar / bass | Gibson Les Paul · 2007 MIM Fender Jazz Bass |
 | Outboard FX | Roland RE-202 · Fostex 3180 (mono in/out) · Yamaha R-1000 |
 | Pedals | Way Huge Green Rhino · Ibanez FL-9 · Boss Dimension C Waza |
@@ -389,8 +389,10 @@ of them move closer.
   the room. The Timbre Wolf (4-voice analog) has a **mono** output — one cable;
   the others are stereo
 - **Roland R-8** — stored under the bed; **to deploy** on a rack shelf (left
-  rack) or a desktop riser so it is always at hand with no floor footprint.
-  Stereo, so two cables to front bottom jacks / `B15`–`B24`
+  rack) or a desktop riser. It is a drum machine, so it runs into the **Alesis
+  12R submixer** with the RD-8 and SR-16 (short cables, blended on CH1/CH2),
+  **not** its own patchbay point. Move it to a spare bay point only if the 12R
+  runs out of channels.
 - **Nektar Impact LX25** (MIDI controller) — USB MIDI to the Mac, so **no
   patchbay point needed**; it just needs a physical home. Plan: an under-desk
   slide-out tray so it deploys for note entry and transport, then tucks away
@@ -403,12 +405,17 @@ of them move closer.
 
 Leave two or three long cables permanently run from the stand to near the bay,
 coiled with free ends, rather than dragging one across the floor each session.
-The R-8 is stereo, so it needs two on its own.
+The **12R has spare channels** (line 7/8 confirmed free): the **SR-16** lives
+there now (stereo out → 12R line 7/8, ¼"), and the **R-8** joins it when
+deployed — all drum machines sum through the 12R, no patchbay points spent.
 
-The cheaper option worth checking first: **does the Alesis 12R have spare
-channels?** It is already in the bay carrying the RD-8, so an MS-2000B or
-Minilogue plugged into it would reach the SSL with no new patchbay point and no
-cable across the floor.
+Only the **far-stand synths** need long cables to the bay: MS-2000B (2),
+Minilogue (2), MS-20 Mini (1) and the Timbre Wolf (1) — **six ¼" TRS runs of
+~30 ft** into spare points `B15`–`B20`. Keep them tight along the baseboard and
+clear of power; a DI box fixes any hum on an unbalanced run.
+
+The **RE-202** gets its own Logic send off a spare output: **Clarett OUT 9 → a
+bay point → `B9` bottom** (its mono input), independent of the OUT 7 reverb send.
 
 ## Open discrepancies with `studio.html`
 
