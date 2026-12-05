@@ -19,3 +19,9 @@
 /gallery          /                301
 /workshop.html    /                301
 /workshop         /                301
+
+# network.html — made private until further notice (infrastructure page).
+# 302 = temporary, so it returns cleanly when re-enabled. The file is removed
+# from the live site; restore it from git history to bring it back.
+/network.html     /                302
+/network          /                302
