@@ -418,6 +418,11 @@ channel, so each is **manually patched to a free SSL input** when wanted. Keep
 them tight along the baseboard and clear of power; a DI box fixes any hum on an
 unbalanced run.
 
+**Cable ordered:** 8× **Cable Matters Premium Braided Balanced ¼" TRS, 25 ft**
+(gold-plated, OFC), ~$24/ea, Amazon-fulfilled. Test each one on arrival —
+plug-wiggle under a seated connector, not just a continuity beep — so any dud
+goes back inside the return window instead of surfacing mid-session.
+
 The **RE-202** gets its own Logic send off a spare output: **Clarett OUT 9 → a
 bay point → `B9` bottom** (its mono input), independent of the OUT 7 reverb send.
 
