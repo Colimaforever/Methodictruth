@@ -68,7 +68,7 @@ For when someone asks. Pick the length that fits.
 | Synths | Korg MS-2000B · Korg Minilogue · Korg MS-20 Mini · Roland Juno DS · Roland JV-1010 · Behringer VC-340 |
 | Drums | Behringer RD-8 · Alesis SR-16 into the **Alesis 12R submixer** (RD-8 via individual outs, SR-16 stereo out on 12R line 7/8, ¼"); 12R MAIN → `B1`/`B2` → SSL CH1/CH2. Roland R-8 sits on the far table — own spare bay points, manually patched to SSL |
 | Guitar / bass | Gibson Les Paul · 2007 MIM Fender Jazz Bass |
-| Outboard FX | Roland RE-202 · Fostex 3180 (mono in/out) · Yamaha R-1000 |
+| Outboard FX | Roland RE-202 (run mono) · Fostex 3180 (mono in/out) · Yamaha R-1000 |
 | Pedals | Way Huge Green Rhino · Ibanez FL-9 · Boss Dimension C Waza |
 | Tape | Tascam Portastudio 424 mkIII · Maxell XL-II (Type II, C-60) · **HIGH speed, dbx on** |
 | Monitoring | Beyerdynamic DT 770 PRO 80Ω — **no speakers** |
@@ -324,7 +324,7 @@ XLR main outs with XLR→TRS.
 | Track a part raw | Instrument top (`B1`–`B8`) → Clarett IN bottom (`A11`–`A14`) | A copy, so you still hear it on the SSL. Dry and unprocessed |
 | Track a part through the SSL | **None** | Press that channel's Mute. It leaves the main mix for Bus B → Clarett IN 7–8. Select Bus B in the monitor matrix to keep hearing it |
 | Both versions of one take | Instrument top → `A11`/`A12` bottom, **plus** Mute | Raw and processed recorded at once; choose later |
-| Guitar through the chain | `B10`/`B11` top → `A13`/`A14` bottom | RE-202 out into Clarett IN 5–6. Or skip the bay and use front inputs 1–2 |
+| Guitar through the chain | `B10` top → `A13` bottom | RE-202 out (mono) into Clarett IN 5. Or skip the bay and use front inputs 1–2 |
 | Print stems to tape | **None** | Send stems to Clarett outs 3–6; they land on 424 inputs 1–4 |
 | Shape on the SSL before tape | `A3` top → `B1` bottom, then `A9` top → `A3` bottom | Stem 1 goes into SSL CH1 instead of the drums; mute CH1 and Bus B feeds 424 IN 1 |
 | Hear the 424 on the SSL | `A15`/`A16` top → `B7`/`B8` bottom | 424 LINE OUT replaces the JV-1010 on EXT 2 |
@@ -449,15 +449,15 @@ nothing is normalled from Logic to the RE-202.
 2. Set the plugin's **Output = the Clarett output** you patched (9, or 7 for now)
    and its **Input = the Clarett inputs where the wet returns** (below). Hit
    **Ping** so Logic latency-compensates the round trip.
-3. Send tracks to that Aux like a reverb. The send is **mono** (the RE-202 input
-   is one jack); the return is stereo.
+3. Send tracks to that Aux like a reverb. **Both the send and the return are
+   mono** — one jack each (`B9` in, `B10` out); the RE-202 is run mono here.
 
-**The wet return:** RE-202 OUT is on `B10`/`B11`. Patch **`B10`/`B11` top →
-`A13`/`A14` bottom** (Clarett IN 5–6) so the echo comes back into Logic and the
-I/O plugin, where you record or print it.
+**The wet return:** the RE-202 is run **mono**, so its OUT is on `B10` only.
+Patch **`B10` top → `A13` bottom** (Clarett IN 5) so the echo comes back into
+Logic and the I/O plugin, where you record or print it. (`B11` is unused.)
 
 Full loop: **Logic bus → Clarett OUT 9 → bay → `B9` (RE-202 in) → RE-202 →
-`B10`/`B11` → Clarett IN 5–6 → Logic.**
+`B10` → Clarett IN 5 → Logic.**
 
 ## Open discrepancies with `studio.html`
 
