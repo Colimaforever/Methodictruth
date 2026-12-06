@@ -84,6 +84,31 @@ VC-340 is used around **500–800 Hz** for spectral balance in arrangements.
 R-8 MIDI config: **MIDI clock only**, pattern-quantised clock start based on
 pattern length, **MTC/MMC off**.
 
+## MIDI routing — the MOTU MIDI Express 128 map
+
+8 ports, each a full IN + OUT pair. The nearby five live on ports 1–5; the
+far-stand gear is reserved for 6–8. **Wiring is always OUT→IN:** MOTU port OUT →
+device MIDI IN (Logic plays it), device MIDI OUT → MOTU port IN (you record it).
+Wire in→in or out→out and you get **silence, no error**.
+
+| Port | Device | Status |
+| --- | --- | --- |
+| **1** | **JV-1010** | ✅ confirmed — external MIDI triggers it, heard on SSL EXT 2 |
+| **2** | **Behringer RD-8** | ✅ confirmed — MIDI clock sync from Logic works |
+| 3 | Juno DS | assigned |
+| 4 | Alesis SR-16 | assigned — *one earlier note said port 6; verify when wired* |
+| 5 | VC-340 | assigned — its MIDI IN may be limited |
+| 6 | reserved — MS-2000B | far stand |
+| 7 | reserved — Minilogue | far stand |
+| 8 | reserved — Akai Timbre Wolf | far stand |
+
+**Not on the MOTU (USB MIDI straight to the Mac):** MS-20 Mini (no DIN jacks),
+Nektar Impact LX25 controller.
+
+The **RD-8** syncs to Logic's MIDI clock — set RD-8 Clock = MIDI (DIN) and tick
+Transmit MIDI Clock to Port 2 in Logic; set RD-8 Clock = Internal when you'd
+rather record its pattern into Logic.
+
 ## The 424 mkIII — facts that matter
 
 **Two different output sets. Do not conflate them.**
@@ -458,6 +483,10 @@ Logic and the I/O plugin, where you record or print it. (`B11` is unused.)
 
 Full loop: **Logic bus → Clarett OUT 9 → bay → `B9` (RE-202 in) → RE-202 →
 `B10` → Clarett IN 5 → Logic.**
+
+✅ **Confirmed working** via the quick OUT 7 method (`A7`→`B9` send, `B10`→`A13`
+return, Logic Input 5). Verified with the I/O plugin's Ping and by ear. Still
+worth wiring OUT 9 permanently so it stops borrowing the R-1000's send.
 
 ## Open discrepancies with `studio.html`
 
