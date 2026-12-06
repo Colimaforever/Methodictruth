@@ -423,8 +423,36 @@ unbalanced run.
 plug-wiggle under a seated connector, not just a continuity beep — so any dud
 goes back inside the return window instead of surfacing mid-session.
 
-The **RE-202** gets its own Logic send off a spare output: **Clarett OUT 9 → a
-bay point → `B9` bottom** (its mono input), independent of the OUT 7 reverb send.
+### Using the RE-202 as an external effect from Logic
+
+The RE-202's input (`B9`) is **normalled to the guitar chain**, so by default it
+only echoes the guitar. To drive it from Logic you **patch a Clarett output into
+`B9` bottom** — that breaks the guitar normal and feeds the Space Echo from the
+DAW instead. Any output works; the point is you *have* to patch it, because
+nothing is normalled from Logic to the RE-202.
+
+**Which output:**
+- **Dedicated (the plan): Clarett OUT 9.** Outputs 1–8 are already on the bay
+  (`A1`–`A8`); OUT 9/10 are spare. Wire **OUT 9 to a spare Bay A top jack** once,
+  then it's a standing RE-202 send that never steals another effect's output.
+- **Quick, today: Clarett OUT 7** (`A7` top → `B9` bottom). Works immediately —
+  OUT 7 is already on the bay — but OUT 7 is the R-1000 reverb send, so while
+  patched it feeds the RE-202 instead. Fine when the R-1000 is idle.
+
+**In Logic — treat it like any send effect:**
+1. Make an Aux/bus and insert the **I/O plugin** (Audio FX → Utility → I/O).
+2. Set the plugin's **Output = the Clarett output** you patched (9, or 7 for now)
+   and its **Input = the Clarett inputs where the wet returns** (below). Hit
+   **Ping** so Logic latency-compensates the round trip.
+3. Send tracks to that Aux like a reverb. The send is **mono** (the RE-202 input
+   is one jack); the return is stereo.
+
+**The wet return:** RE-202 OUT is on `B10`/`B11`. Patch **`B10`/`B11` top →
+`A13`/`A14` bottom** (Clarett IN 5–6) so the echo comes back into Logic and the
+I/O plugin, where you record or print it.
+
+Full loop: **Logic bus → Clarett OUT 9 → bay → `B9` (RE-202 in) → RE-202 →
+`B10`/`B11` → Clarett IN 5–6 → Logic.**
 
 ## Open discrepancies with `studio.html`
 
