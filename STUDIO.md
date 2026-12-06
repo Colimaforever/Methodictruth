@@ -432,9 +432,14 @@ DAW instead. Any output works; the point is you *have* to patch it, because
 nothing is normalled from Logic to the RE-202.
 
 **Which output:**
-- **Dedicated (the plan): Clarett OUT 9.** Outputs 1–8 are already on the bay
-  (`A1`–`A8`); OUT 9/10 are spare. Wire **OUT 9 to a spare Bay A top jack** once,
-  then it's a standing RE-202 send that never steals another effect's output.
+- **Dedicated (the plan): Clarett OUT 9.** Only OUT 1–8 are on the bay
+  (`A1`–`A8`) — **OUT 9/10 are not wired to the bay at all**; they're spare
+  outputs on the back of the Clarett (on the 8Pre, line outs 3–10 ride a DB25
+  breakout, so OUT 9 is likely a free tail already hanging off that snake). Bay A
+  is full, so run **OUT 9 to the rear-top of a spare Bay B point (`B23`/`B24`)**
+  once; it then appears at that point's front-top jack and you patch it → `B9`
+  bottom. One-time job, then it's a standing RE-202 send that never steals another
+  effect's output.
 - **Quick, today: Clarett OUT 7** (`A7` top → `B9` bottom). Works immediately —
   OUT 7 is already on the bay — but OUT 7 is the R-1000 reverb send, so while
   patched it feeds the RE-202 instead. Fine when the R-1000 is idle.
