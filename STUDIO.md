@@ -433,9 +433,10 @@ of them move closer.
 
 Leave two or three long cables permanently run from the stand to near the bay,
 coiled with free ends, rather than dragging one across the floor each session.
-The **12R has a spare channel pair** (line 7/8 confirmed free): the **SR-16** goes
-there in **stereo** (drum machine → stereo, same as the R-8), running **long
-cables to reach the 12R** → line 7/8 (¼"), with the **RD-8** on individual outs.
+The **12R has a spare channel pair** (line 7/8 confirmed free): the **SR-16** is
+**installed and tested** there in **stereo** ✅ (drum machine → stereo, same as the
+R-8), running **long cables to reach the 12R** → line 7/8 (¼"), with the **RD-8**
+on individual outs.
 The 12R sums the drums and sends one stereo pair to the SSL (`B1`/`B2` → CH1/CH2),
 so the SR-16 spends **zero** patchbay points. The **R-8** sits too far from the
 12R, so it goes to the bay with the synths instead of the submixer.
