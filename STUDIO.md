@@ -441,6 +441,10 @@ The 12R sums the drums and sends one stereo pair to the SSL (`B1`/`B2` → CH1/C
 so the SR-16 spends **zero** patchbay points. The **R-8** sits too far from the
 12R, so it goes to the bay with the synths instead of the submixer.
 
+> **Status — fully deployed and tested (Dec 2026).** Every instrument is patched,
+> the drums sum through the 12R, the far stand is on Bay B, the RE-202 external
+> loop and MIDI clocking are confirmed. The room is a finished, playable instrument.
+
 The **far-stand gear** needs long cables to the bay. **Rule: synths go mono, drum
 machines go stereo** — a synth's stereo is just an onboard effect you can
 re-create (better) in the mix, but a drum machine's L/R is the real panned kit.
