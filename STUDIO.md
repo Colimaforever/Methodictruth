@@ -412,7 +412,7 @@ below sits too far away, and is patched in on demand — a long cable into a
 of them move closer.
 
 - **MS-20 Mini · MS-2000B · Minilogue · Akai Timbre Wolf** — shared stand across
-  the room. **All run mono, one cable each** (`B15`/`B17`/`B19`/`B20`): the
+  the room. **All run mono, one cable each, on the TOP row** (`B15`/`B16`/`B17`/`B18`): the
   MS-2000B is a synth printed mono (add width in the mix); the Minilogue, MS-20
   Mini and Timbre Wolf only have mono outs anyway. The MS-20's out is **3.5mm**,
   so it needs a 1/8"→1/4" cable
@@ -444,11 +444,13 @@ so the SR-16 spends **zero** patchbay points. The **R-8** sits too far from the
 The **far-stand gear** needs long cables to the bay. **Rule: synths go mono, drum
 machines go stereo** — a synth's stereo is just an onboard effect you can
 re-create (better) in the mix, but a drum machine's L/R is the real panned kit.
-So the runs are: **MS-2000B** (mono, `B15`), **Minilogue** (mono, `B17`),
-**MS-20 Mini** (mono, `B19`), **Akai Timbre Wolf** (mono, `B20`), and the **R-8**
+So the runs are: **MS-2000B** (mono, `B15`), **Minilogue** (mono, `B16`),
+**MS-20 Mini** (mono, `B17`), **Akai Timbre Wolf** (mono, `B18`), and the **R-8**
 (stereo, `B21`/`B22`) — **six ¼" TRS runs** (23–25 ft proved generous; 15–20 ft is
-plenty for the remaining ones). `B16`/`B18` stay free, since the mono synths use
-one jack each. None are normalled to an SSL channel, so each is **manually patched
+plenty for the remaining ones). **Every output goes on the TOP row (A = source);
+the bottom row (B) is the SSL-input row** — so a far synth's output lands on the
+top jack of its column. `B19`/`B20` stay free. None are normalled to an SSL
+channel, so each is **manually patched
 to a free SSL/Clarett input** when wanted. Keep them tight along the baseboard and
 clear of power; a DI box fixes any hum on an unbalanced run.
 
