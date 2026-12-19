@@ -308,21 +308,21 @@
 
       <div class="control-row">
         <div class="control-group" id="intervalDifficultyGroup">
-          <label>Interval Pool</label>
+          <label for="intervalDifficulty">Interval Pool</label>
           <select id="intervalDifficulty">
             <option value="easy">Easy (5th, 4th, octave, 3rds)</option>
             <option value="all">All 12 intervals</option>
           </select>
         </div>
         <div class="control-group" id="chordDifficultyGroup" style="display: none;">
-          <label>Chord Pool</label>
+          <label for="chordDifficulty">Chord Pool</label>
           <select id="chordDifficulty">
             <option value="triads">Triads (maj, min, dim, aug)</option>
             <option value="all">All 9 (incl. 7th chords)</option>
           </select>
         </div>
         <div class="control-group" id="playbackStyleGroup">
-          <label>Playback</label>
+          <label for="playbackStyle">Playback</label>
           <select id="playbackStyle">
             <option value="harmonic">Harmonic (together)</option>
             <option value="melodic">Melodic (one at a time)</option>
@@ -370,6 +370,7 @@
 
   <script src="scripts.js?v=69"></script>
   <script src="lib/tone.min.js"></script>
+  <script src="song-practice.js?v=1"></script>
   <script>
     const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -474,11 +475,19 @@
       });
     }
 
+  const practice = takeSongPractice();
+    let practiceIndex = 0;
     function newQuestion() {
       answering = false;
       currentRootPc = Math.floor(Math.random() * 12);
       const pool = currentPool();
-      currentAnswer = pool[Math.floor(Math.random() * pool.length)];
+      if (mode === 'chord' && document.getElementById('chordDifficulty').value === 'song' && practice) {
+        const chord = practice.chords[practiceIndex++ % practice.chords.length];
+        currentRootPc = chord.pc;
+        currentAnswer = pool.find(c => c.suffix === chord.q);
+      } else {
+        currentAnswer = pool[Math.floor(Math.random() * pool.length)];
+      }
 
       document.getElementById('feedback').textContent = 'Listen...';
       document.getElementById('feedback').className = 'feedback neutral';
@@ -567,9 +576,14 @@
     });
 
     document.getElementById('intervalDifficulty').addEventListener('change', () => { if (mode === 'interval') buildAnswerGrid(); });
-    document.getElementById('chordDifficulty').addEventListener('change', () => { if (mode === 'chord') buildAnswerGrid(); });
+    document.getElementById('chordDifficulty').addEventListener('change', () => { if (mode === 'chord') switchMode('chord'); });
 
-    // Initialize
+    if (practice) {
+      const pool = document.getElementById('chordDifficulty');
+      pool.add(new Option('Song Analyzer · in order', 'song'));
+      pool.value = 'song';
+      switchMode('chord');
+    }
     buildAnswerGrid();
     updateStatsDisplay();
   </script>

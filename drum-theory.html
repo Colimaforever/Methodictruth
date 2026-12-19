@@ -185,8 +185,8 @@
   <div class="dt-wrap">
     <div class="dt-transport">
       <button class="dt-btn play" id="dtPlay">▶ Play</button>
-      <div class="dt-field"><input type="number" class="dt-num" id="dtBpm" value="120" min="40" max="240"><label>BPM</label></div>
-      <div class="dt-field"><input type="range" class="dt-swing" id="dtSwing" min="0" max="60" value="0"><label>Swing <span id="dtSwingVal">0%</span></label></div>
+      <div class="dt-field"><input type="number" class="dt-num" id="dtBpm" step="0.1" value="120" min="40" max="240"><label for="dtBpm">BPM</label></div>
+      <div class="dt-field"><input type="range" class="dt-swing" id="dtSwing" min="0" max="60" value="0"><label for="dtSwing">Swing <span id="dtSwingVal">0%</span></label></div>
       <div class="dt-field">
         <select class="dt-select" id="dtPreset">
           <option value="four-on-the-floor">Four-on-the-floor</option>
@@ -587,12 +587,17 @@
     playBtn.addEventListener('click', () => { playing ? stop() : play(); });
     document.getElementById('dtClear').addEventListener('click', clearAll);
     document.getElementById('dtBpm').addEventListener('input', e => {
-      bpm = Math.max(40, Math.min(240, parseInt(e.target.value, 10) || 120));
+      bpm = Math.max(40, Math.min(240, parseFloat(e.target.value) || 120));
+      swingVal.textContent = swing + '% · ' + Math.round(swingOffset(1) * 1000) + ' ms';
     });
+    const importedTempo = Number(new URLSearchParams(location.hash.slice(1)).get('tempo'));
+    if (importedTempo >= 40 && importedTempo <= 240) {
+      document.getElementById('dtBpm').value = bpm = importedTempo;
+    }
     const swingVal = document.getElementById('dtSwingVal');
     document.getElementById('dtSwing').addEventListener('input', e => {
       swing = parseInt(e.target.value, 10) || 0;
-      swingVal.textContent = swing + '%';
+      swingVal.textContent = swing + '% · ' + Math.round(swingOffset(1) * 1000) + ' ms';
       analyze();
     });
     document.getElementById('dtPreset').addEventListener('change', e => loadPreset(e.target.value));

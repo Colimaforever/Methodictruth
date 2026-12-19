@@ -1327,6 +1327,8 @@
       <div class="synth-toolbar-section">
         <button class="synth-btn" id="tidyBtn" title="Lay the rack out left-to-right in signal order">⌗ Tidy</button>
         <button class="synth-btn" id="recordBtn" title="Record your jam to an audio file you can download and share">● Record</button>
+        <button class="synth-btn" id="saveAB" title="Keep a patch in this tab for comparison">Save A</button>
+        <button class="synth-btn" id="swapAB" disabled>Recall A</button>
         <button class="synth-btn" id="sharePatchBtn" title="Copy a link to this exact patch — sound design you can send to anyone">⤴ Share Patch</button>
         <button class="synth-btn danger" id="clearAllBtn">✕ Clear</button>
       </div>
@@ -1500,18 +1502,18 @@
       </div>
       <div class="seq-group">
         <span class="seq-label">BPM</span>
-        <button class="synth-btn" id="seqBpmDown">−</button>
-        <input class="seq-input" id="seqBpm" type="number" min="40" max="300" value="120" inputmode="numeric">
-        <button class="synth-btn" id="seqBpmUp">+</button>
+        <button class="synth-btn" id="seqBpmDown" aria-label="Decrease tempo">−</button>
+        <input class="seq-input" id="seqBpm" aria-label="Tempo in BPM" type="number" min="40" max="300" value="120" inputmode="numeric">
+        <button class="synth-btn" id="seqBpmUp" aria-label="Increase tempo">+</button>
       </div>
       <div class="seq-group">
         <span class="seq-label">Swing</span>
-        <input class="seq-input" id="seqSwing" type="number" min="0" max="60" value="0" inputmode="numeric">
+        <input class="seq-input" id="seqSwing" aria-label="Swing percentage" type="number" min="0" max="60" value="0" inputmode="numeric">
         <span class="seq-readout" id="seqSwingOut">0%</span>
       </div>
       <div class="seq-group">
         <span class="seq-label">Gate</span>
-        <input class="seq-input" id="seqGate" type="number" min="10" max="100" value="80" inputmode="numeric">
+        <input class="seq-input" id="seqGate" aria-label="Gate percentage" type="number" min="10" max="100" value="80" inputmode="numeric">
         <span class="seq-readout">%</span>
       </div>
       <div class="seq-group">
@@ -2673,7 +2675,7 @@
         const displayVal = Number(c.default).toFixed(c.step < 1 ? (c.step < 0.01 ? 3 : 2) : 0);
         html += `<div class="module-control"${c.hint ? ` title="${c.hint}"` : ''}>
           <label>${c.label}</label>
-          <input type="range" class="synth-slider" min="${c.min}" max="${c.max}" value="${c.default}" step="${c.step}"
+          <input type="range" class="synth-slider" aria-label="${def.title} ${num} ${c.label} ${c.unit || ''}" min="${c.min}" max="${c.max}" value="${c.default}" step="${c.step}"
             data-module="${id}" data-param="${c.id}"
             oninput="updateParam('${id}','${c.id}',parseFloat(this.value)); this.nextElementSibling.textContent=parseFloat(this.value).toFixed(${c.step < 1 ? (c.step < 0.01 ? 3 : 2) : 0})+'${c.unit}'">
           <span class="slider-value">${displayVal}${c.unit}</span>
@@ -7504,7 +7506,38 @@
   });
 
   // Clear
-  tapHandler(document.getElementById('clearAllBtn'), clearAll);
+  // The same snapshot format as Share Patch. Never rebuild a live input
+  // or sampler from a snapshot that cannot restore its source.
+  const swapAB = document.getElementById('swapAB');
+  let comparison = null;
+  function snapshot() {
+    if (Object.values(modules).some(m => m.def.controls.some(c => ['file','device'].includes(c.type)))) {
+      synthToast('Comparison unavailable for samples and live inputs');
+      return null;
+    }
+    return structuredClone(serializePatch());
+  }
+  function rememberPatch() {
+    const patch = snapshot();
+    if (!patch) return false;
+    comparison = patch;
+    swapAB.disabled = false;
+    swapAB.textContent = 'Recall A';
+    synthToast('Patch A saved in this tab');
+    return true;
+  }
+  document.getElementById('saveAB').addEventListener('click', rememberPatch);
+  swapAB.addEventListener('click', () => {
+    const current = snapshot();
+    if (!current || !comparison) return;
+    buildPatch(comparison);
+    comparison = current;
+    swapAB.textContent = swapAB.textContent === 'Recall A' ? 'Recall B' : 'Recall A';
+  });
+  tapHandler(document.getElementById('clearAllBtn'), () => {
+    if (!comparison && Object.keys(modules).length) rememberPatch();
+    clearAll();
+  });
 
   // Record jam to a file
   tapHandler(document.getElementById('recordBtn'), toggleRecord);

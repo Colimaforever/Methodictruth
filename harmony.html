@@ -233,9 +233,9 @@
             <option value="major">Major</option>
           </select>
           <button class="hm-btn primary" id="hmPlay">▶ Play</button>
-          <button class="hm-btn" id="hmTempoDown">−</button>
+          <button class="hm-btn" id="hmTempoDown" aria-label="Decrease tempo">−</button>
           <span class="hm-sel" id="hmTempo" style="cursor:default">80 BPM</span>
-          <button class="hm-btn" id="hmTempoUp">+</button>
+          <button class="hm-btn" id="hmTempoUp" aria-label="Increase tempo">+</button>
           <button class="hm-btn danger" id="hmClear">Clear</button>
         </div>
       </div>
@@ -278,6 +278,7 @@
     </main>
   </div>
 
+  <script src="song-practice.js?v=1"></script>
   <script>
   (function () {
 
@@ -630,17 +631,29 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
   $('hmRoot').addEventListener('change', e => { tonic = +e.target.value; renderAll(); });
   $('hmMode').addEventListener('change', e => {
     mode = e.target.value;
-    prog = prog.map(c => palette().find(x => x.deg === c.deg && x.q === c.q) || palette()[0]);
+    prog = prog.map(c => palette().find(x => x.deg === c.deg && x.q === c.q) || c);
     renderAll();
   });
   $('hmPlay').addEventListener('click', () => (playing ? stop() : play()));
   $('hmClear').addEventListener('click', () => { stop(); prog = []; renderAll(); });
-  const setTempo = t => { tempo = Math.max(40, Math.min(160, t)); $('hmTempo').textContent = tempo + ' BPM'; };
+  const setTempo = t => { tempo = Math.max(40, Math.min(240, Math.round(t * 10) / 10)); $('hmTempo').textContent = tempo + ' BPM'; };
   $('hmTempoDown').addEventListener('click', () => setTempo(tempo - 5));
   $('hmTempoUp').addEventListener('click', () => setTempo(tempo + 5));
-
+  const practice = takeSongPractice();
   renderPresets();
   prog = ['i','♭VII','♭VI','V'].map(rn => MINOR_PALETTE.find(c => c.rn === rn));
+  if (practice) {
+    tonic = practice.key?.pc ?? practice.chords[0].pc;
+    mode = practice.key?.mode === 'Minor' ? 'minor' : 'major';
+    $('hmRoot').value = tonic;
+    $('hmMode').value = mode;
+    prog = practice.chords.map(({pc, q}) => {
+      const deg = (pc - tonic + 12) % 12;
+      return palette().find(c => c.deg === deg && c.q === q) ||
+        {deg, q, rn: ['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'][deg], tag:'imported'};
+    });
+    if (Number.isFinite(practice.bpm) && practice.bpm > 0) setTempo(practice.bpm);
+  }
   renderAll();
 
   window.hmState = () => ({ tonic, mode, prog: prog.map(c => c.rn), voicings: voicings() });
