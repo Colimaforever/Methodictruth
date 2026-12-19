@@ -574,9 +574,7 @@
             Choose or drop audio · MP3, M4A, WAV or FLAC · 30 MB max
         </div>
         <div style="margin: .7rem auto 1rem; text-align:center; line-height:1.6">
-            <strong style="color:var(--glow)">Private by default.</strong>
-            The server analyzes a temporary copy and removes it after processing.
-            Playback uses your original file. <a href="privacy.html">Privacy</a><br>
+            <strong id="uploadPrivacy" role="status" style="color:var(--glow)">Checking private upload availability…</strong> <a href="privacy.html">Privacy</a><br>
             <label><input id="publishAudio" type="checkbox" autocomplete="off">
                 Publish this recording, its filename and analysis in the public library</label>
         </div>
@@ -1017,6 +1015,7 @@
             fileInput.value = '';
         });
 
+        let privateAvailable = false;
         async function uploadFile(file) {
             if (file.size > 30 * 1024 * 1024) {
                 showError('That file is over 30 MB — try a compressed format like MP3.');
@@ -1025,6 +1024,10 @@
             const publish = document.getElementById('publishAudio');
             const shared = publish.checked;
             publish.checked = false;
+            if (!shared && !privateAvailable) {
+                showError('Private analysis is unavailable. Your file stayed on this device.');
+                return;
+            }
             if (shared && !confirm('Make “' + file.name + '” available for anyone to play and download?')) return;
             document.getElementById('error').classList.remove('visible');
             document.getElementById('results').classList.remove('visible');
@@ -1103,6 +1106,7 @@
         let serverState = 'unknown';   // 'up' | 'down' | 'unknown'
         function friendlyError(err, fallback) {
             if (err && err.name === 'TypeError') {
+                privateAvailable = false;
                 serverState = 'down';
                 return 'Can\'t reach the analyzer\'s server — it may be offline or restarting. Try again in a few minutes.';
             }
@@ -1128,6 +1132,7 @@
                 const resp = await fetch(API_URL + '/health', { signal: ctl.signal, cache: 'no-store' });
                 if (!resp.ok) throw new Error('bad status');
                 const h = await resp.json();
+                privateAvailable = h.private_uploads === true;
                 serverState = 'up';
                 const yt = h.youtube || 'unknown';
                 if (yt === 'ok') {
@@ -1140,9 +1145,13 @@
                     setStatus('ok', 'Analyzer online', (h.cached_songs > 0 ? h.cached_songs + ' songs in the library' : ''));
                 }
             } catch (_) {
+                privateAvailable = false;
                 serverState = 'down';
                 setStatus('down', 'The analyzer\'s server is offline right now', 'YouTube links and uploads will fail until it\'s back — check again in a few minutes');
             } finally {
+                document.getElementById('uploadPrivacy').textContent = privateAvailable
+                    ? 'Private by default. The server removes its temporary copy after analysis. Playback uses your original file.'
+                    : 'Private analysis unavailable. Only publish recordings you want everyone to access.';
                 clearTimeout(timer);
             }
         }

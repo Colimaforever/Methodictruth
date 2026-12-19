@@ -1466,6 +1466,7 @@ def health():
         stems_enabled=STEMS_ENABLED,
         stems_service_up=stems_up,
         stems_tracks=stems_tracks,
+        private_uploads=True,
         cached_songs=songs,
         yt_proxy_configured=bool(YT_PROXY),
         cookies_present=os.path.exists(COOKIES_FILE),

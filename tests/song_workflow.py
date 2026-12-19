@@ -25,6 +25,8 @@ def run(browser, base, width):
         request = route.request
         if request.url.startswith(base):
             return route.continue_()
+        if '/health' in request.url:
+            return route.fulfill(json={'private_uploads': len(uploads) < 3})
         if '/upload' in request.url:
             uploads.append(request)
             return route.fulfill(json=RESULT)
@@ -66,6 +68,9 @@ def run(browser, base, width):
         assert page.evaluate('document.documentElement.scrollWidth') <= width
 
     page.goto(base + 'song-analyzer.html')
+    page.wait_for_selector('text=Private analysis unavailable')
+    page.set_input_files('#fileInput', file)
+    assert len(uploads) == 3
     page.check('#publishAudio')
     page.once('dialog', lambda dialog: dialog.dismiss())
     page.set_input_files('#fileInput', file)
