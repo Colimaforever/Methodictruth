@@ -68,11 +68,36 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
   <link rel="alternate" type="application/rss+xml" title="Methodic Truth — Chronicles &amp; Changelog" href="feed.xml">
-  <style>
+  <style data-spa-page="index.html">
+    /* One scene per viewport. Keep stars off the stone and the horizon. */
+    .starfield {
+      --scene: url("observatory.webp");
+      background: linear-gradient(180deg,rgba(6,7,19,.18),rgba(6,7,19,.22) 52%,rgba(6,7,19,.58) 83%,rgba(6,7,19,.36)),
+                  var(--scene) center bottom / 100% 100% no-repeat;
+    }
+    #stars {
+      opacity:.52;
+      mask-image:radial-gradient(ellipse 45% 68% at 50% 12%,black 30%,transparent);
+    }
+    .nebula,.ground { display:none!important; }
+    body::before,body::after { animation:none; opacity:.12; }
+    .brand-wordmark { filter:none; }
+    .intro, .epigraph, .orbit, .explore-heading, .explore-desc { text-shadow:0 1px 5px #060713,0 0 14px #060713; }
+    .orbit-links a { color:var(--parchment); }
+    .orbit svg { background:rgba(6,7,19,.65); border-radius:50%; }
+    .explore-section .explore-card { background-color:rgba(7,9,22,.83); }
+    .explore-section .explore-card:is(:hover,:focus-visible) { background-color:rgba(28,23,40,.95); }
+    @media(max-aspect-ratio:1/1) {
+      .starfield { --scene:url("observatory-portrait.webp"); }
+      #stars { mask-image:radial-gradient(ellipse 61% 74% at 50% 10%,black 40%,transparent); }
+    }
+    @media(min-aspect-ratio:2/1) {
+      .starfield { background-size:100% 100%,100% 125%; }
+    }
     /* Keep the opening seal and the five musical stations on one axis. */
     header { min-height:0; padding-top:clamp(5rem,9vh,7rem); padding-bottom:1.2rem; }
     .sigil-container { margin-bottom:1rem; }
-    .brand-wordmark { font-size:clamp(1.6rem,9vw,5.5rem); line-height:1.25; }
+    .brand-wordmark { font-size:clamp(1.6rem,7.2vw,5.5rem); line-height:1.25; }
     .epigraph { margin-top:1rem; font-size:clamp(1rem,1.3vw,1.15rem); color:var(--stone); }
     .intro { margin-bottom:0; padding:0; text-wrap:balance; }
     .intro p { font-size:1.08rem; line-height:1.55; color:var(--parchment); max-width:54ch; }
@@ -116,6 +141,14 @@
     .explore-icon { opacity:.88; font-size:1.28rem; }
     .explore-title { color:var(--parchment); font-size:.76rem; letter-spacing:.08em; line-height:1.45; }
     .explore-card .explore-sub, .explore-card:hover .explore-sub { color:var(--stone); font-size:.96rem; line-height:1.3; text-wrap:pretty; }
+    @media(max-aspect-ratio:1/1) {
+      .brand-wordmark { font-size:9vw; }
+    }
+    @media(orientation:landscape) and (max-width:1050px) {
+      .starfield { background-size:100% 100%,115% 100%; }
+      main { max-width:84vw; }
+      .intro p,.epigraph { max-width:72vw; }
+    }
     @media(max-width:650px) {
       .explore-section .explore-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .explore-card { padding:.9rem .5rem; }
@@ -134,306 +167,15 @@
 </head>
 <body>
 
-  <!-- SVG Filters for grain on structures -->
-  <svg style="position:absolute;width:0;height:0">
-    <defs>
-      <filter id="structureGrain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="5" result="noise"/>
-        <feComposite in="SourceGraphic" in2="noise" operator="in"/>
-        <feBlend in="SourceGraphic" mode="multiply"/>
-      </filter>
-    </defs>
-  </svg>
-
   <!-- Starfield -->
   <div class="starfield">
     <canvas id="stars" aria-hidden="true" role="presentation"></canvas>
     <canvas id="bgOscilloscope" class="bg-oscilloscope"></canvas>
   </div>
 
-  <!-- Nebula overlay -->
+  <!-- Persistent layers used when navigating to other pages with music playing. -->
   <div class="nebula"></div>
-
-  <!-- Ground -->
   <div class="ground"></div>
-
-  <!-- Floating sky glyphs — Sumerian cuneiform + occult symbols -->
-  <div class="sky-glyph" style="top:12%;left:18%;font-size:2.2rem;animation-delay:0s">𒀭</div>
-  <div class="sky-glyph" style="top:22%;right:12%;font-size:1.8rem;animation-delay:5s">𒌓</div>
-  <div class="sky-glyph" style="top:38%;left:8%;font-size:2.5rem;animation-delay:10s">𒈗</div>
-  <div class="sky-glyph" style="top:8%;right:28%;font-size:1.6rem;animation-delay:3s">☍</div>
-  <div class="sky-glyph" style="top:32%;left:42%;font-size:1.3rem;animation-delay:8s">𒁹</div>
-  <div class="sky-glyph" style="top:18%;left:62%;font-size:1.9rem;animation-delay:12s">𒆳</div>
-  <div class="sky-glyph" style="top:42%;right:22%;font-size:1.5rem;animation-delay:15s">𓁹</div>
-  <div class="sky-glyph" style="top:6%;left:38%;font-size:1.4rem;animation-delay:7s">𒀀</div>
-  <div class="sky-glyph" style="top:28%;right:38%;font-size:1.2rem;animation-delay:2s">☊</div>
-  <div class="sky-glyph" style="top:48%;left:25%;font-size:2rem;animation-delay:18s">𓋹</div>
-  <div class="sky-glyph" style="top:15%;left:80%;font-size:1.7rem;animation-delay:9s">𒊕</div>
-  <div class="sky-glyph" style="top:55%;right:15%;font-size:1.3rem;animation-delay:14s">𓂀</div>
-
-  <!-- Hovering artifact — sacred geometry -->
-  <svg class="artifact-float" style="top:18%;right:18%;width:80px;height:80px" viewBox="0 0 80 80">
-    <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(0,229,255,0.08)" stroke-width="0.5"/>
-    <circle cx="40" cy="40" r="25" fill="none" stroke="rgba(123,104,238,0.08)" stroke-width="0.5"/>
-    <circle cx="40" cy="40" r="15" fill="none" stroke="rgba(232,168,124,0.08)" stroke-width="0.5"/>
-    <polygon points="40,10 65,55 15,55" fill="none" stroke="rgba(0,229,255,0.1)" stroke-width="0.5"/>
-    <polygon points="40,70 15,25 65,25" fill="none" stroke="rgba(123,104,238,0.1)" stroke-width="0.5"/>
-    <circle cx="40" cy="40" r="3" fill="rgba(0,229,255,0.3)">
-      <animate attributeName="opacity" values="0.2;0.6;0.2" dur="4s" repeatCount="indefinite"/>
-    </circle>
-  </svg>
-
-  <svg class="artifact-float" style="top:35%;left:12%;width:60px;height:60px;animation-delay:5s;animation-direction:reverse" viewBox="0 0 60 60">
-    <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(232,168,124,0.06)" stroke-width="0.5"/>
-    <polygon points="30,8 52,44 8,44" fill="none" stroke="rgba(232,168,124,0.08)" stroke-width="0.5"/>
-    <line x1="30" y1="5" x2="30" y2="55" stroke="rgba(123,104,238,0.06)" stroke-width="0.3"/>
-    <line x1="5" y1="30" x2="55" y2="30" stroke="rgba(123,104,238,0.06)" stroke-width="0.3"/>
-    <circle cx="30" cy="30" r="2" fill="rgba(123,104,238,0.3)">
-      <animate attributeName="opacity" values="0.15;0.5;0.15" dur="6s" repeatCount="indefinite"/>
-    </circle>
-  </svg>
-
-  <!-- MAIN STRUCTURES SVG — Full scene -->
-  <svg class="structures-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <filter id="stoneGrain" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="6" result="noise" seed="2"/>
-        <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
-        <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="grained"/>
-        <feComposite in="grained" in2="SourceGraphic" operator="in"/>
-      </filter>
-      <filter id="glowSoft">
-        <feGaussianBlur stdDeviation="3" result="blur"/>
-        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-      </filter>
-      <pattern id="crosshatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(30,25,15,0.15)" stroke-width="0.5"/>
-      </pattern>
-      <pattern id="crosshatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(30,25,15,0.12)" stroke-width="0.5"/>
-      </pattern>
-      <pattern id="bricks" width="20" height="8" patternUnits="userSpaceOnUse">
-        <rect width="20" height="8" fill="none"/>
-        <line x1="0" y1="8" x2="20" y2="8" stroke="rgba(20,15,10,0.3)" stroke-width="0.5"/>
-        <line x1="10" y1="0" x2="10" y2="8" stroke="rgba(20,15,10,0.15)" stroke-width="0.3"/>
-      </pattern>
-      <filter id="weather" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="warp" seed="5"/>
-        <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-
-    <!-- TERRAIN -->
-    <path d="M0,1080 L0,680 Q30,670 60,690 L100,660 120,675 160,620 200,650 240,600 
-             280,640 320,580 360,610 400,560 440,590 480,540 520,570 560,510 
-             600,545 640,500 680,530 720,480 760,520 800,470 840,510 880,460 
-             920,500 960,450 1000,490 1040,440 1080,480 1120,430 1160,470 
-             1200,420 1240,460 1280,440 1320,470 1360,430 1400,460 1440,420 
-             1480,455 1520,430 1560,460 1600,440 1640,470 1680,450 1720,480 
-             1760,460 1800,490 1840,470 1880,500 1920,480 L1920,1080 Z" 
-          fill="rgba(18,14,10,0.9)" filter="url(#weather)"/>
-    <path d="M0,750 Q200,730 400,760 Q600,740 800,770 Q1000,750 1200,780 Q1400,760 1600,790 Q1800,770 1920,780" 
-          fill="none" stroke="rgba(60,50,35,0.15)" stroke-width="0.5"/>
-    <path d="M0,800 Q300,790 600,810 Q900,800 1200,820 Q1500,810 1920,830" 
-          fill="none" stroke="rgba(60,50,35,0.1)" stroke-width="0.5"/>
-
-    <!-- ZIGGURAT -->
-    <g filter="url(#stoneGrain)" opacity="0.7">
-      <rect x="80" y="720" width="260" height="40" fill="rgba(55,45,30,0.8)"/>
-      <rect x="80" y="720" width="260" height="40" fill="url(#bricks)"/>
-      <rect x="80" y="720" width="260" height="40" fill="url(#crosshatch)"/>
-      <rect x="105" y="685" width="210" height="35" fill="rgba(58,48,32,0.75)"/>
-      <rect x="105" y="685" width="210" height="35" fill="url(#bricks)"/>
-      <rect x="105" y="685" width="210" height="35" fill="url(#crosshatch2)"/>
-      <rect x="130" y="652" width="160" height="33" fill="rgba(62,52,35,0.7)"/>
-      <rect x="130" y="652" width="160" height="33" fill="url(#bricks)"/>
-      <rect x="155" y="622" width="110" height="30" fill="rgba(65,55,38,0.65)"/>
-      <rect x="155" y="622" width="110" height="30" fill="url(#bricks)"/>
-      <rect x="185" y="598" width="50" height="24" fill="rgba(68,58,40,0.6)"/>
-      <line x1="185" y1="598" x2="210" y2="582" stroke="rgba(75,65,45,0.5)" stroke-width="1.5"/>
-      <line x1="235" y1="598" x2="210" y2="582" stroke="rgba(75,65,45,0.5)" stroke-width="1.5"/>
-      <rect x="200" y="622" width="20" height="138" fill="rgba(40,32,20,0.4)"/>
-      <line x1="200" y1="660" x2="220" y2="660" stroke="rgba(80,70,50,0.2)" stroke-width="0.5"/>
-      <line x1="200" y1="680" x2="220" y2="680" stroke="rgba(80,70,50,0.2)" stroke-width="0.5"/>
-      <line x1="200" y1="700" x2="220" y2="700" stroke="rgba(80,70,50,0.2)" stroke-width="0.5"/>
-      <line x1="200" y1="720" x2="220" y2="720" stroke="rgba(80,70,50,0.2)" stroke-width="0.5"/>
-      <line x1="200" y1="740" x2="220" y2="740" stroke="rgba(80,70,50,0.2)" stroke-width="0.5"/>
-    </g>
-    <text x="120" y="745" font-size="8" fill="rgba(0,229,255,0.12)" font-family="serif" letter-spacing="3">𒀭 𒌓 𒈗 𒁹 𒆳 𒊕</text>
-    <text x="140" y="710" font-size="7" fill="rgba(123,104,238,0.1)" font-family="serif" letter-spacing="2">𒀀 𒁀 𒂗 𒃻</text>
-    <g opacity="0.5">
-      <polygon points="210,565 195,585 225,585" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="0.8"/>
-      <ellipse cx="210" cy="578" rx="8" ry="5" fill="none" stroke="rgba(0,229,255,0.25)" stroke-width="0.6">
-        <animate attributeName="opacity" values="0.3;0.8;0.3" dur="4s" repeatCount="indefinite"/>
-      </ellipse>
-      <circle cx="210" cy="578" r="2" fill="rgba(0,229,255,0.4)">
-        <animate attributeName="opacity" values="0.3;0.9;0.3" dur="4s" repeatCount="indefinite"/>
-      </circle>
-      <line x1="210" y1="560" x2="210" y2="550" stroke="rgba(0,229,255,0.1)" stroke-width="0.3"/>
-      <line x1="198" y1="563" x2="192" y2="555" stroke="rgba(0,229,255,0.08)" stroke-width="0.3"/>
-      <line x1="222" y1="563" x2="228" y2="555" stroke="rgba(0,229,255,0.08)" stroke-width="0.3"/>
-    </g>
-
-    <!-- WINGED DISC -->
-    <g transform="translate(960,320)" opacity="0.12">
-      <circle cx="0" cy="0" r="20" fill="none" stroke="rgba(232,168,124,0.6)" stroke-width="1"/>
-      <circle cx="0" cy="0" r="14" fill="none" stroke="rgba(232,168,124,0.4)" stroke-width="0.5"/>
-      <circle cx="0" cy="0" r="6" fill="rgba(232,168,124,0.15)"/>
-      <path d="M-20,0 Q-40,-8 -70,-5 Q-100,-15 -130,-8 Q-110,-2 -80,-3 Q-50,-5 -20,0" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.8"/>
-      <path d="M-20,2 Q-40,8 -65,6 Q-90,12 -120,8 Q-95,4 -70,5 Q-45,3 -20,2" fill="none" stroke="rgba(232,168,124,0.4)" stroke-width="0.6"/>
-      <path d="M-25,-2 Q-50,-12 -80,-10 Q-105,-18 -125,-14" fill="none" stroke="rgba(232,168,124,0.3)" stroke-width="0.4"/>
-      <line x1="-40" y1="-6" x2="-45" y2="-12" stroke="rgba(232,168,124,0.25)" stroke-width="0.3"/>
-      <line x1="-55" y1="-7" x2="-60" y2="-14" stroke="rgba(232,168,124,0.25)" stroke-width="0.3"/>
-      <line x1="-70" y1="-6" x2="-78" y2="-14" stroke="rgba(232,168,124,0.2)" stroke-width="0.3"/>
-      <line x1="-85" y1="-8" x2="-92" y2="-16" stroke="rgba(232,168,124,0.2)" stroke-width="0.3"/>
-      <line x1="-100" y1="-10" x2="-108" y2="-17" stroke="rgba(232,168,124,0.15)" stroke-width="0.3"/>
-      <path d="M20,0 Q40,-8 70,-5 Q100,-15 130,-8 Q110,-2 80,-3 Q50,-5 20,0" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.8"/>
-      <path d="M20,2 Q40,8 65,6 Q90,12 120,8 Q95,4 70,5 Q45,3 20,2" fill="none" stroke="rgba(232,168,124,0.4)" stroke-width="0.6"/>
-      <path d="M25,-2 Q50,-12 80,-10 Q105,-18 125,-14" fill="none" stroke="rgba(232,168,124,0.3)" stroke-width="0.4"/>
-      <line x1="40" y1="-6" x2="45" y2="-12" stroke="rgba(232,168,124,0.25)" stroke-width="0.3"/>
-      <line x1="55" y1="-7" x2="60" y2="-14" stroke="rgba(232,168,124,0.25)" stroke-width="0.3"/>
-      <line x1="70" y1="-6" x2="78" y2="-14" stroke="rgba(232,168,124,0.2)" stroke-width="0.3"/>
-      <line x1="85" y1="-8" x2="92" y2="-16" stroke="rgba(232,168,124,0.2)" stroke-width="0.3"/>
-      <line x1="100" y1="-10" x2="108" y2="-17" stroke="rgba(232,168,124,0.15)" stroke-width="0.3"/>
-      <path d="M-8,20 Q-10,35 -8,50 Q-6,60 -10,70" fill="none" stroke="rgba(232,168,124,0.3)" stroke-width="0.6"/>
-      <path d="M8,20 Q10,35 8,50 Q6,60 10,70" fill="none" stroke="rgba(232,168,124,0.3)" stroke-width="0.6"/>
-    </g>
-
-    <!-- OBELISK -->
-    <g filter="url(#stoneGrain)" opacity="0.65">
-      <polygon points="1440,400 1460,400 1458,720 1442,720" fill="rgba(60,50,35,0.7)"/>
-      <polygon points="1440,400 1460,400 1458,720 1442,720" fill="url(#crosshatch)"/>
-      <polygon points="1440,400 1460,400 1458,720 1442,720" fill="url(#crosshatch2)"/>
-      <polygon points="1450,370 1438,400 1462,400" fill="rgba(70,60,42,0.6)"/>
-      <polygon points="1450,400 1460,400 1458,720 1450,720" fill="rgba(30,25,15,0.3)"/>
-      <rect x="1443" y="430" width="14" height="25" rx="5" fill="none" stroke="rgba(0,229,255,0.12)" stroke-width="0.5"/>
-      <rect x="1443" y="470" width="14" height="25" rx="5" fill="none" stroke="rgba(0,229,255,0.1)" stroke-width="0.5"/>
-      <rect x="1443" y="510" width="14" height="25" rx="5" fill="none" stroke="rgba(123,104,238,0.1)" stroke-width="0.5"/>
-      <rect x="1443" y="550" width="14" height="25" rx="5" fill="none" stroke="rgba(232,168,124,0.1)" stroke-width="0.5"/>
-    </g>
-    <text x="1446" y="448" font-size="6" fill="rgba(0,229,255,0.15)">𓂀</text>
-    <text x="1446" y="488" font-size="6" fill="rgba(0,229,255,0.12)">𓋹</text>
-    <text x="1446" y="528" font-size="6" fill="rgba(123,104,238,0.12)">𓆣</text>
-    <text x="1446" y="568" font-size="6" fill="rgba(232,168,124,0.12)">𓁹</text>
-    <rect x="1435" y="720" width="30" height="12" fill="rgba(50,42,30,0.6)" filter="url(#stoneGrain)"/>
-
-    <!-- STANDING STONES -->
-    <g filter="url(#stoneGrain)" opacity="0.55">
-      <path d="M1600,500 L1604,498 Q1608,500 1620,498 L1624,500 L1622,720 L1602,720 Z" fill="rgba(55,46,32,0.8)"/>
-      <path d="M1600,500 L1604,498 Q1608,500 1620,498 L1624,500 L1622,720 L1602,720 Z" fill="url(#crosshatch)"/>
-      <text x="1606" y="560" font-size="5" fill="rgba(0,229,255,0.15)" writing-mode="tb">ᛟ᛫ᚹ᛫ᛏ᛫ᚱ</text>
-      <path d="M1650,580 L1653,577 L1670,579 L1672,580 L1670,720 L1652,720 Z" transform="rotate(-2,1661,650)" fill="rgba(52,44,30,0.75)"/>
-      <path d="M1650,580 L1653,577 L1670,579 L1672,580 L1670,720 L1652,720 Z" transform="rotate(-2,1661,650)" fill="url(#crosshatch2)"/>
-      <path d="M1560,640 Q1562,636 1565,638 L1578,635 Q1580,637 1582,640 L1580,720 L1562,720 Z" fill="rgba(50,42,28,0.7)"/>
-      <rect x="1540" y="722" width="60" height="14" rx="2" fill="rgba(48,40,28,0.5)" transform="rotate(-5,1570,729)"/>
-      <rect x="1540" y="722" width="60" height="14" rx="2" fill="url(#crosshatch)" transform="rotate(-5,1570,729)"/>
-    </g>
-
-    <!-- RUNIC GATEWAY -->
-    <g filter="url(#stoneGrain)" opacity="0.6">
-      <rect x="900" y="560" width="20" height="170" fill="rgba(58,48,33,0.8)"/>
-      <rect x="900" y="560" width="20" height="170" fill="url(#bricks)"/>
-      <rect x="900" y="560" width="20" height="170" fill="url(#crosshatch)"/>
-      <rect x="1000" y="560" width="20" height="170" fill="rgba(58,48,33,0.8)"/>
-      <rect x="1000" y="560" width="20" height="170" fill="url(#bricks)"/>
-      <rect x="1000" y="560" width="20" height="170" fill="url(#crosshatch2)"/>
-      <path d="M895,548 Q910,540 960,538 Q1010,540 1025,548 L1025,565 L895,565 Z" fill="rgba(62,52,36,0.75)"/>
-      <path d="M895,548 Q910,540 960,538 Q1010,540 1025,548 L1025,565 L895,565 Z" fill="url(#crosshatch)"/>
-      <rect x="896" y="555" width="28" height="8" fill="rgba(65,55,38,0.6)"/>
-      <rect x="996" y="555" width="28" height="8" fill="rgba(65,55,38,0.6)"/>
-      <rect x="896" y="726" width="28" height="10" fill="rgba(50,42,30,0.6)"/>
-      <rect x="996" y="726" width="28" height="10" fill="rgba(50,42,30,0.6)"/>
-    </g>
-    <text x="906" y="590" font-size="5" fill="rgba(123,104,238,0.18)" writing-mode="tb" letter-spacing="4">ᛞ᛫ᛗ᛫ᛃ᛫ᛈ᛫ᚦ</text>
-    <text x="1006" y="590" font-size="5" fill="rgba(123,104,238,0.18)" writing-mode="tb" letter-spacing="4">ᚨ᛫ᚾ᛫ᛊ᛫ᚲ᛫ᛉ</text>
-    <text x="935" y="555" font-size="5" fill="rgba(232,168,124,0.15)" letter-spacing="3" text-anchor="middle">𒀭 𒌓 𒈗</text>
-    <ellipse cx="960" cy="670" rx="30" ry="50" fill="rgba(123,104,238,0.04)">
-      <animate attributeName="opacity" values="0.3;0.7;0.3" dur="6s" repeatCount="indefinite"/>
-    </ellipse>
-    <ellipse cx="960" cy="670" rx="15" ry="30" fill="rgba(0,229,255,0.02)">
-      <animate attributeName="opacity" values="0.2;0.5;0.2" dur="4s" repeatCount="indefinite"/>
-    </ellipse>
-
-    <!-- DISTANT RUINS -->
-    <g opacity="0.3" filter="url(#stoneGrain)">
-      <rect x="20" y="580" width="8" height="60" fill="rgba(50,42,30,0.6)"/>
-      <rect x="35" y="565" width="8" height="75" fill="rgba(50,42,30,0.6)"/>
-      <rect x="50" y="590" width="8" height="50" fill="rgba(45,38,26,0.5)"/>
-      <rect x="65" y="570" width="8" height="70" fill="rgba(50,42,30,0.6)"/>
-      <rect x="80" y="585" width="8" height="55" fill="rgba(48,40,28,0.5)"/>
-      <rect x="20" y="575" width="55" height="5" fill="rgba(55,46,32,0.4)"/>
-      <rect x="30" y="642" width="45" height="7" rx="3" fill="rgba(45,38,26,0.35)" transform="rotate(-8,52,645)"/>
-    </g>
-
-    <!-- CRUMBLING TOWER -->
-    <g opacity="0.2" filter="url(#stoneGrain)">
-      <path d="M1800,560 L1810,558 L1830,555 L1840,560 L1838,720 L1802,720 Z" fill="rgba(50,42,30,0.7)"/>
-      <path d="M1800,560 L1810,558 L1830,555 L1840,560 L1838,720 L1802,720 Z" fill="url(#bricks)"/>
-      <ellipse cx="1820" cy="600" rx="6" ry="10" fill="rgba(10,14,26,0.8)"/>
-      <ellipse cx="1820" cy="640" rx="5" ry="8" fill="rgba(10,14,26,0.7)"/>
-    </g>
-
-    <!-- KABBALAH TREE OF LIFE -->
-    <g transform="translate(1700,180)" opacity="0.06">
-      <circle cx="0" cy="0" r="8" fill="none" stroke="rgba(232,168,124,0.8)" stroke-width="0.8"/>
-      <circle cx="-25" cy="30" r="7" fill="none" stroke="rgba(232,168,124,0.7)" stroke-width="0.7"/>
-      <circle cx="25" cy="30" r="7" fill="none" stroke="rgba(232,168,124,0.7)" stroke-width="0.7"/>
-      <circle cx="-25" cy="70" r="7" fill="none" stroke="rgba(232,168,124,0.6)" stroke-width="0.7"/>
-      <circle cx="25" cy="70" r="7" fill="none" stroke="rgba(232,168,124,0.6)" stroke-width="0.7"/>
-      <circle cx="0" cy="50" r="7" fill="none" stroke="rgba(232,168,124,0.6)" stroke-width="0.7"/>
-      <circle cx="-25" cy="110" r="7" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.7"/>
-      <circle cx="25" cy="110" r="7" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.7"/>
-      <circle cx="0" cy="90" r="7" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.7"/>
-      <circle cx="0" cy="140" r="8" fill="none" stroke="rgba(232,168,124,0.5)" stroke-width="0.8"/>
-      <line x1="0" y1="8" x2="-25" y2="23" stroke="rgba(232,168,124,0.5)" stroke-width="0.4"/>
-      <line x1="0" y1="8" x2="25" y2="23" stroke="rgba(232,168,124,0.5)" stroke-width="0.4"/>
-      <line x1="-25" y1="37" x2="-25" y2="63" stroke="rgba(232,168,124,0.4)" stroke-width="0.4"/>
-      <line x1="25" y1="37" x2="25" y2="63" stroke="rgba(232,168,124,0.4)" stroke-width="0.4"/>
-      <line x1="-25" y1="30" x2="25" y2="30" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="-25" y1="70" x2="25" y2="70" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="0" y1="57" x2="-25" y2="63" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="0" y1="57" x2="25" y2="63" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="-25" y1="77" x2="-25" y2="103" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="25" y1="77" x2="25" y2="103" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="0" y1="97" x2="0" y2="132" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="-25" y1="117" x2="0" y2="132" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-      <line x1="25" y1="117" x2="0" y2="132" stroke="rgba(232,168,124,0.3)" stroke-width="0.3"/>
-    </g>
-
-    <!-- MOSS / VINE GROWTH -->
-    <g opacity="0.25">
-      <ellipse cx="120" cy="758" rx="25" ry="6" fill="rgba(74,124,89,0.3)"/>
-      <ellipse cx="300" cy="755" rx="20" ry="5" fill="rgba(74,124,89,0.25)"/>
-      <path d="M920,560 Q918,540 922,520 Q920,510 925,500" fill="none" stroke="rgba(74,124,89,0.2)" stroke-width="1"/>
-      <path d="M922,530 Q928,525 930,520" fill="none" stroke="rgba(74,124,89,0.15)" stroke-width="0.5"/>
-      <path d="M1000,570 Q1002,550 998,530" fill="none" stroke="rgba(74,124,89,0.15)" stroke-width="0.8"/>
-      <ellipse cx="1612" cy="718" rx="12" ry="4" fill="rgba(74,124,89,0.2)"/>
-      <ellipse cx="1450" cy="730" rx="18" ry="5" fill="rgba(74,124,89,0.2)"/>
-    </g>
-
-    <!-- CUNEIFORM TABLET -->
-    <g transform="translate(500,420) rotate(-8)" opacity="0.1">
-      <rect x="0" y="0" width="50" height="35" rx="2" fill="rgba(80,70,50,0.5)" filter="url(#stoneGrain)"/>
-      <text x="5" y="12" font-size="5" fill="rgba(196,183,153,0.6)" letter-spacing="2">𒀭𒌓𒈗</text>
-      <text x="5" y="22" font-size="5" fill="rgba(196,183,153,0.5)" letter-spacing="2">𒁹𒆳𒊕</text>
-      <text x="5" y="32" font-size="5" fill="rgba(196,183,153,0.4)" letter-spacing="2">𒀀𒁀𒂗</text>
-    </g>
-
-    <!-- ALCHEMICAL CIRCLE -->
-    <g transform="translate(700,740)" opacity="0.08">
-      <circle cx="0" cy="0" r="40" fill="none" stroke="rgba(0,229,255,0.4)" stroke-width="0.5"/>
-      <circle cx="0" cy="0" r="35" fill="none" stroke="rgba(0,229,255,0.3)" stroke-width="0.3"/>
-      <polygon points="0,-35 30,17 -30,17" fill="none" stroke="rgba(0,229,255,0.3)" stroke-width="0.4"/>
-      <polygon points="0,35 30,-17 -30,-17" fill="none" stroke="rgba(123,104,238,0.3)" stroke-width="0.4"/>
-      <text x="-3" y="3" font-size="8" fill="rgba(0,229,255,0.4)">☉</text>
-    </g>
-
-  </svg>
-
-  <!-- Shooting stars -->
-  <div class="shooting-star"></div>
-  <div class="shooting-star"></div>
-  <div class="shooting-star"></div>
 
   <!-- Navigation -->
   <nav class="site-nav">
@@ -512,10 +254,6 @@
   </nav>
 
   <header>
-    <div class="pillar-left"></div>
-    <div class="pillar-right"></div>
-    <div class="vine-accent left">❧ ❧ ❧</div>
-    <div class="vine-accent right">❧ ❧ ❧</div>
     <div class="sigil-container">
       <div class="sigil-ring"></div>
       <div class="sigil-ring-inner"></div>
