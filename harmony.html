@@ -127,6 +127,19 @@
       .hm-panel { padding:0.8rem 0.7rem; }
       .hm-grid { grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); }
     }
+    .hm-tempo { display:flex; align-items:stretch; }
+    .hm-controls .hm-sel, .hm-controls .hm-btn { font-size:.77rem; min-height:44px; min-width:44px; }
+    .hm-controls select.hm-sel { appearance:auto; }
+    #hmTempo { display:grid; place-items:center; min-width:6.3rem; padding:.25rem; border-inline:none; }
+    .hm-label { font-size:.68rem; opacity:1; letter-spacing:.13em; }
+    .hm-main :focus-visible { outline:2px solid var(--glow-warm); outline-offset:2px; }
+    @media(max-width:650px) {
+      .hm-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+      .hm-controls .hm-tempo { grid-column:1/-1; grid-row:2; }
+      #hmTempo { flex:1; }
+      .hm-controls .hm-btn { padding:.4rem; }
+      .hm-main .subtitle { line-height:1.8; letter-spacing:.22em; text-wrap:balance; }
+    }
   </style>
 </head>
 <body>
@@ -232,10 +245,12 @@
             <option value="minor" selected>Natural Minor</option>
             <option value="major">Major</option>
           </select>
-          <button class="hm-btn primary" id="hmPlay">▶ Play</button>
+          <div class="hm-tempo" role="group" aria-label="Tempo">
           <button class="hm-btn" id="hmTempoDown" aria-label="Decrease tempo">−</button>
           <span class="hm-sel" id="hmTempo" style="cursor:default">80 BPM</span>
           <button class="hm-btn" id="hmTempoUp" aria-label="Increase tempo">+</button>
+          </div>
+          <button class="hm-btn primary" id="hmPlay">▶ Play</button>
           <button class="hm-btn danger" id="hmClear">Clear</button>
         </div>
       </div>

@@ -456,6 +456,25 @@
             .sa-player { flex-direction: column; }
             .sa-video-wrap { width: 100%; flex: none; }
         }
+        .sa-section-label, .sa-status { font-size:.7rem; opacity:1; }
+        .sa-status, .sa-status em, .sa-drop { color:var(--stone); }
+        .sa-input::placeholder { color:var(--stone); opacity:.85; }
+        .sa-drop span { display:block; color:var(--parchment); font:500 1rem/1.5 Cinzel,serif; margin-bottom:.25rem; }
+        .sa-privacy { margin-top:1rem; line-height:1.45; font-size:1rem; text-align:center; color:var(--stone); }
+        .sa-privacy strong { color:var(--glow-warm); font-weight:500; }
+        .sa-privacy a { color:var(--glow); text-underline-offset:.2em; }
+        .sa-privacy label { display:inline-flex; align-items:center; gap:.6rem; text-align:left; min-height:44px; cursor:pointer; }
+        #publishAudio { accent-color:var(--glow); width:1rem; height:1rem; flex-shrink:0; }
+        .sa-page :focus-visible { outline:2px solid var(--glow-warm); outline-offset:3px; }
+        .sa-page .subtitle { line-height:1.8; text-wrap:balance; }
+        @media(max-width:560px) {
+            .sa-input-row { display:grid; grid-template-columns:minmax(0,1fr); }
+            .sa-input { min-width:0; padding-inline:.65rem; font-size:1rem; }
+            .sa-page .subtitle { letter-spacing:.18em; }
+            .sa-section { padding:1rem; }
+            .sa-drop { padding:.75rem .5rem; }
+            .sa-privacy label { margin-top:.65rem; }
+        }
     </style>
 </head>
 <body>
@@ -543,7 +562,7 @@
     <main style="max-width:900px; margin:0 auto;">
       <div class="page-header" style="padding:5.5rem 2rem 1.5rem;">
         <h1>Song Analyzer</h1>
-        <div class="subtitle">Full Musical Analysis — From a YouTube Link or Your Own Audio File</div>
+        <div class="subtitle">Chords · Tempo · Key · Song Structure</div>
       </div>
 
       <!-- The tool comes first. An explainer above the input pushed it below
@@ -564,17 +583,18 @@
                 type="text"
                 id="youtubeUrl"
                 class="sa-input"
-                placeholder="Paste a YouTube link — watch, youtu.be, Shorts, Music or a video ID"
+                aria-label="YouTube link or video ID"
+                placeholder="YouTube link or ID"
             >
             <button class="sa-btn" id="analyzeBtn">Analyze</button>
         </div>
         <div class="sa-status" id="saStatus" hidden></div>
         <div class="sa-drop" id="dropZone" role="button" tabindex="0"
              aria-label="Upload an audio file to analyze">
-            Choose or drop audio · MP3, M4A, WAV or FLAC · 30 MB max
+            <span>Choose or drop audio</span> MP3 · M4A · WAV · FLAC · up to 30 MB
         </div>
-        <div style="margin: .7rem auto 1rem; text-align:center; line-height:1.6">
-            <strong id="uploadPrivacy" role="status" style="color:var(--glow)">Checking private upload availability…</strong> <a href="privacy.html">Privacy</a><br>
+        <div class="sa-privacy">
+            <strong id="uploadPrivacy" role="status">Checking private upload availability…</strong> <a href="privacy.html">Privacy</a><br>
             <label><input id="publishAudio" type="checkbox" autocomplete="off">
                 Publish this recording, its filename and analysis in the public library</label>
         </div>

@@ -68,6 +68,69 @@
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
   <link rel="alternate" type="application/rss+xml" title="Methodic Truth — Chronicles &amp; Changelog" href="feed.xml">
+  <style>
+    /* Keep the opening seal and the five musical stations on one axis. */
+    header { min-height:0; padding-top:clamp(5rem,9vh,7rem); padding-bottom:1.2rem; }
+    .sigil-container { margin-bottom:1rem; }
+    .brand-wordmark { font-size:clamp(1.6rem,9vw,5.5rem); line-height:1.25; }
+    .epigraph { margin-top:1rem; font-size:clamp(1rem,1.3vw,1.15rem); color:var(--stone); }
+    .intro { margin-bottom:0; padding:0; text-wrap:balance; }
+    .intro p { font-size:1.08rem; line-height:1.55; color:var(--parchment); max-width:54ch; }
+    .intro .solemn-tagline { margin-top:.8rem; font-size:.69rem; letter-spacing:.24em; text-transform:uppercase; opacity:1; color:var(--glow-warm); }
+    .orbit { margin:2rem auto 0; max-width:40rem; text-align:center; }
+    .orbit h2, .explore-heading {
+      display:flex; align-items:center; gap:1rem; color:var(--parchment);
+      font:400 clamp(.94rem,1.6vw,1.12rem)/1.5 Cinzel,serif;
+      letter-spacing:.16em; text-transform:uppercase; border:0; padding:0;
+    }
+    .orbit h2::before,.orbit h2::after,.explore-heading::after {
+      content:""; flex:1; height:1px; background:linear-gradient(to right,var(--stone-dark),transparent);
+    }
+    .orbit h2::before { transform:rotate(180deg); }
+    .orbit-links { margin-top:.8rem; display:grid; grid-template-columns:repeat(5,1fr); }
+    .orbit-links a {
+      position:relative; display:grid; justify-items:center; gap:.55rem; padding:.5rem 0;
+      font:400 clamp(.65rem,1.7vw,.82rem)/1.4 'JetBrains Mono',monospace;
+      color:var(--stone); text-decoration:none;
+    }
+    .orbit-links a:not(:last-child)::after {
+      content:""; position:absolute; top:calc(.5rem + 22px); left:calc(50% + 24px);
+      width:calc(100% - 48px); height:1px;
+      background:linear-gradient(90deg,transparent,var(--glow-warm),transparent);
+    }
+    .orbit svg { width:44px; fill:none; stroke:var(--glow-warm); stroke-width:1.15; stroke-linejoin:round; }
+    .orbit circle { opacity:.54; stroke-width:.75; }
+    .orbit a:first-child svg, .orbit a:is(:hover,:focus-visible) svg { stroke:var(--glow); filter:drop-shadow(0 0 6px rgba(0,229,255,.4)); }
+    .orbit a:is(:hover,:focus-visible) { color:var(--parchment); }
+    main a:focus-visible { outline:2px solid var(--glow); outline-offset:2px; }
+    .explore-section { padding:0; margin-top:2rem; }
+    .explore-section .explore-desc { font-size:1rem; line-height:1.4; color:var(--stone); }
+    .explore-section .explore-grid { max-width:none; gap:.6rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .explore-card:only-child { grid-column:1/-1; }
+    .explore-card {
+      padding:1.05rem .8rem; gap:.46rem; justify-content:flex-start; text-align:center;
+      background:linear-gradient(145deg,rgba(123,104,238,.08),rgba(10,14,26,.42));
+      border-color:rgba(196,183,153,.2); transition:border-color .2s,background-color .2s;
+    }
+    .explore-card:is(:hover,:focus-visible) { border-color:var(--glow-warm); background-color:rgba(232,168,124,.08); }
+    .explore-icon { opacity:.88; font-size:1.28rem; }
+    .explore-title { color:var(--parchment); font-size:.76rem; letter-spacing:.08em; line-height:1.45; }
+    .explore-card .explore-sub, .explore-card:hover .explore-sub { color:var(--stone); font-size:.96rem; line-height:1.3; text-wrap:pretty; }
+    @media(max-width:650px) {
+      .explore-section .explore-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .explore-card { padding:.9rem .5rem; }
+      .explore-card:last-child:nth-child(odd) { grid-column:1/-1; }
+      .orbit h2 { font-size:.82rem; gap:.5rem; letter-spacing:.11em; }
+      .orbit-links { margin-inline:-.5rem; }
+    }
+    @media(max-width:360px) {
+      .explore-section .explore-grid { grid-template-columns:1fr; }
+      .orbit-links a { font-size:.59rem; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      header *,header *::before,header *::after { animation:none!important; }
+    }
+  </style>
 </head>
 <body>
 
@@ -474,136 +537,167 @@
 
   <main>
     <div class="intro">
-      <p>A record of one person's rush to understand artificial intelligence before it outpaces him: tools built, systems studied, and lessons logged while trying to learn it fast enough to use it well, not just keep up.</p>
-      <div class="solemn-tagline">A suite of tools, and the personal site of Sergio Macedo.</div>
+      <p>I’m learning what artificial intelligence can do by building instruments with it. Play what I’ve made, or read what I’ve learned.</p>
+      <div class="solemn-tagline">Sergio Macedo</div>
     </div>
 
-    <div class="explore-section" aria-label="Song practice">
-      <h2 class="explore-heading">Work through a song</h2>
-      <p class="explore-desc"><a href="song-analyzer.html">Analyze audio</a> ·
-        <a href="harmony.html">Explore chords</a> · <a href="ear-training.html">Train your ear</a> ·
-        <a href="synth.html">Shape a sound</a> · <a href="drum-theory.html">Build a groove</a></p>
+    <div class="orbit" role="group" aria-label="Work through a song">
+      <h2>Work through a song</h2>
+      <div class="orbit-links">
+        <a href="song-analyzer.html" title="Song Analyzer" aria-label="Analyze · Song Analyzer">
+          <svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M5 20h5l3-6 4 13 4-20 3 16 3-6 2 3h6"/></svg>
+          Analyze
+        </a>
+        <a href="harmony.html" title="Harmony Workbench" aria-label="Harmony · Harmony Workbench">
+          <svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M20 6 8 27H32ZM20 34 8 13H32Z"/></svg>
+          Harmony
+        </a>
+        <a href="ear-training.html" title="Ear Training" aria-label="Listen · Ear Training">
+          <svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M6 20Q20 3 34 20Q20 37 6 20Z M26 20a6 6 0 1 0-12 0a6 6 0 1 0 12 0M20 4v5m0 22v5"/></svg>
+          Listen
+        </a>
+        <a href="synth.html" title="Synthesizer" aria-label="Synth · Synthesizer">
+          <svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M5 20Q12 3 20 20T35 20M5 20Q12 37 20 20T35 20M20 6v28"/></svg>
+          Synth
+        </a>
+        <a href="drum-theory.html" title="Drum Theory" aria-label="Rhythm · Drum Theory">
+          <svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M20 5 35 20 20 35 5 20ZM20 12v16M14 16v8m12-8v8"/></svg>
+          Rhythm
+        </a>
+      </div>
     </div>
 
     <!-- ═══ INSTRUMENTS ═══ -->
     <div class="explore-section">
       <h2 class="explore-heading">Play</h2>
-      <p class="explore-desc">Browser-based instruments. No downloads, no accounts — just sound.</p>
+      <p class="explore-desc">Instruments and practice tools that run in your browser.</p>
       <div class="explore-grid">
         <a href="synth" class="explore-card">
-          <span class="explore-icon">𒌓</span>
+          <span class="explore-icon" aria-hidden="true">𒌓</span>
           <span class="explore-title">Synth</span>
           <span class="explore-sub">Modular synth, mixer & effects chain · FM, EQ, compressor, MIDI</span>
         </a>
         <a href="theory.html" class="explore-card">
-          <span class="explore-icon">𒈗</span>
+          <span class="explore-icon" aria-hidden="true">𒈗</span>
           <span class="explore-title">Theory</span>
           <span class="explore-sub">Scales, chords, modes, maqam · visual & playable</span>
         </a>
+        <a href="harmony.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">♎︎</span>
+          <span class="explore-title">Harmony</span>
+          <span class="explore-sub">Follow four voices from chord to chord</span>
+        </a>
         <a href="songwriter.html" class="explore-card">
-          <span class="explore-icon">𒁹</span>
+          <span class="explore-icon" aria-hidden="true">𒁹</span>
           <span class="explore-title">Songwriter</span>
           <span class="explore-sub">Chord progressions & song structure</span>
         </a>
         <a href="tuner.html" class="explore-card">
-          <span class="explore-icon">𒌓</span>
+          <span class="explore-icon" aria-hidden="true">𒌓</span>
           <span class="explore-title">Tuner</span>
           <span class="explore-sub">Chromatic tuner via microphone</span>
         </a>
         <a href="chord-trainer.html" class="explore-card">
-          <span class="explore-icon">🎯</span>
+          <span class="explore-icon" aria-hidden="true">⊙</span>
           <span class="explore-title">Chord-Tone Trainer</span>
           <span class="explore-sub">7 progressions, key shuffle, streak tracking</span>
         </a>
         <a href="chord-voicings.html" class="explore-card">
-          <span class="explore-icon">🪕</span>
+          <span class="explore-icon" aria-hidden="true">♄</span>
           <span class="explore-title">Chord Voicings</span>
           <span class="explore-sub">Movable barre-chord shapes for any root and quality</span>
         </a>
         <a href="ear-training.html" class="explore-card">
-          <span class="explore-icon">👂</span>
+          <span class="explore-icon" aria-hidden="true">☽</span>
           <span class="explore-title">Ear Training</span>
           <span class="explore-sub">Identify intervals and chord qualities by sound alone</span>
         </a>
         <a href="jam-guide.html" class="explore-card">
-          <span class="explore-icon">𒉽</span>
+          <span class="explore-icon" aria-hidden="true">𒉽</span>
           <span class="explore-title">Jam Guide</span>
           <span class="explore-sub">Circle of fifths, Nashville numbers, capo charts & jam etiquette</span>
         </a>
-        <a href="production.html" class="explore-card">
-          <span class="explore-icon">📜</span>
-          <span class="explore-title">Learn Production</span>
-          <span class="explore-sub">A visual five-part path — record, arrange, mix &amp; master a song in Logic Pro X</span>
-        </a>
-        <a href="recording.html" class="explore-card">
-          <span class="explore-icon">🎙</span>
-          <span class="explore-title">Recording</span>
-          <span class="explore-sub">Part 1 · Mics, polar patterns, placement, compression & reamping — for Logic Pro</span>
-        </a>
-        <a href="arrangement.html" class="explore-card">
-          <span class="explore-icon">🎚</span>
-          <span class="explore-title">Arrangement</span>
-          <span class="explore-sub">Part 2 · Song structure, the energy arc & transitions — in Logic Pro X</span>
-        </a>
-        <a href="effects.html" class="explore-card">
-          <span class="explore-icon">🎛</span>
-          <span class="explore-title">Effects</span>
-          <span class="explore-sub">Part 3 · What every effect does, the signal-chain order & how to practice mixing</span>
-        </a>
-        <a href="mixing.html" class="explore-card">
-          <span class="explore-icon">🎚</span>
-          <span class="explore-title">Mixing</span>
-          <span class="explore-sub">Part 4 · Balance with faders first, gain staging, panning, the low end &amp; how to listen</span>
-        </a>
-        <a href="mastering.html" class="explore-card">
-          <span class="explore-icon">📈</span>
-          <span class="explore-title">Mastering</span>
-          <span class="explore-sub">Part 4 · Loudness, LUFS, limiting & the mastering chain — in Logic Pro X</span>
-        </a>
-        <a href="sound-selection.html" class="explore-card">
-          <span class="explore-icon">◈</span>
-          <span class="explore-title">Choosing Sounds</span>
-          <span class="explore-sub">Why the right sound needs no processing — auditioning in context &amp; layering</span>
-        </a>
-        <a href="rhythm.html" class="explore-card">
-          <span class="explore-icon">⧗</span>
-          <span class="explore-title">Rhythm &amp; Beats</span>
-          <span class="explore-sub">What makes a beat good — ten patterns, percussion, technique &amp; practice</span>
-        </a>
-        <a href="groove.html" class="explore-card">
-          <span class="explore-icon">◎</span>
-          <span class="explore-title">Groove &amp; Timing</span>
-          <span class="explore-sub">Why quantized music sounds dead — velocity, swing &amp; the pocket</span>
-        </a>
-        <a href="minimalism.html" class="explore-card">
-          <span class="explore-icon">◌</span>
-          <span class="explore-title">Space &amp; Restraint</span>
-          <span class="explore-sub">Why less is more — as a method, not a slogan. Subtraction, silence &amp; dub</span>
-        </a>
-        <a href="finishing.html" class="explore-card">
-          <span class="explore-icon">⏣</span>
-          <span class="explore-title">Finishing</span>
-          <span class="explore-sub">Escaping loop purgatory, deciding what "done" means &amp; building the habit</span>
-        </a>
-        <a href="logic.html" class="explore-card">
-          <span class="explore-icon">⌨️</span>
-          <span class="explore-title">Logic Pro</span>
-          <span class="explore-sub">Key commands, the toolbox & the features that make music — a Logic Pro X reference</span>
-        </a>
         <a href="song-analyzer.html" class="explore-card">
-          <span class="explore-icon">🎵</span>
+          <span class="explore-icon" aria-hidden="true">♬</span>
           <span class="explore-title">Song Analyzer</span>
           <span class="explore-sub">Chords, BPM and key from any song — export as MIDI</span>
         </a>
         <a href="guitar.html" class="explore-card">
-          <span class="explore-icon">⌇</span>
+          <span class="explore-icon" aria-hidden="true">⌇</span>
           <span class="explore-title">Fretboard</span>
           <span class="explore-sub">Interactive guitar fretboard</span>
         </a>
         <a href="tapbpm.html" class="explore-card">
-          <span class="explore-icon">☍</span>
+          <span class="explore-icon" aria-hidden="true">☍</span>
           <span class="explore-title">Tap BPM</span>
           <span class="explore-sub">Tap tempo to find the beat</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="explore-section">
+      <h2 class="explore-heading">Produce</h2>
+      <p class="explore-desc">From a first recording to the final master.</p>
+      <div class="explore-grid">
+        <a href="production.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">☉</span>
+          <span class="explore-title">Learn Production</span>
+          <span class="explore-sub">A visual five-part path — record, arrange, mix &amp; master a song in Logic Pro X</span>
+        </a>
+        <a href="recording.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">☿</span>
+          <span class="explore-title">Recording</span>
+          <span class="explore-sub">Part 1 · Mics, polar patterns, placement, compression & reamping — for Logic Pro</span>
+        </a>
+        <a href="arrangement.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">≋</span>
+          <span class="explore-title">Arrangement</span>
+          <span class="explore-sub">Part 2 · Song structure, the energy arc & transitions — in Logic Pro X</span>
+        </a>
+        <a href="effects.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">⊕</span>
+          <span class="explore-title">Effects</span>
+          <span class="explore-sub">Part 3 · What every effect does, the signal-chain order & how to practice mixing</span>
+        </a>
+        <a href="mixing.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">≋</span>
+          <span class="explore-title">Mixing</span>
+          <span class="explore-sub">Part 4 · Balance with faders first, gain staging, panning, the low end &amp; how to listen</span>
+        </a>
+        <a href="mastering.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">△</span>
+          <span class="explore-title">Mastering</span>
+          <span class="explore-sub">Part 4 · Loudness, LUFS, limiting & the mastering chain — in Logic Pro X</span>
+        </a>
+        <a href="sound-selection.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">◈</span>
+          <span class="explore-title">Choosing Sounds</span>
+          <span class="explore-sub">Why the right sound needs no processing — auditioning in context &amp; layering</span>
+        </a>
+        <a href="rhythm.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">⧗</span>
+          <span class="explore-title">Rhythm &amp; Beats</span>
+          <span class="explore-sub">What makes a beat good — ten patterns, percussion, technique &amp; practice</span>
+        </a>
+        <a href="groove.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">◎</span>
+          <span class="explore-title">Groove &amp; Timing</span>
+          <span class="explore-sub">Why quantized music sounds dead — velocity, swing &amp; the pocket</span>
+        </a>
+        <a href="minimalism.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">◌</span>
+          <span class="explore-title">Space &amp; Restraint</span>
+          <span class="explore-sub">Why less is more — as a method, not a slogan. Subtraction, silence &amp; dub</span>
+        </a>
+        <a href="finishing.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">⏣</span>
+          <span class="explore-title">Finishing</span>
+          <span class="explore-sub">Escaping loop purgatory, deciding what "done" means &amp; building the habit</span>
+        </a>
+        <a href="logic.html" class="explore-card">
+          <span class="explore-icon" aria-hidden="true">⌘</span>
+          <span class="explore-title">Logic Pro</span>
+          <span class="explore-sub">Key commands, the toolbox & the features that make music — a Logic Pro X reference</span>
         </a>
       </div>
     </div>
@@ -614,32 +708,32 @@
       <p class="explore-desc">The story of building this — and the questions it raised.</p>
       <div class="explore-grid">
         <a href="chronicles" class="explore-card">
-          <span class="explore-icon">𒀭</span>
+          <span class="explore-icon" aria-hidden="true">𒀭</span>
           <span class="explore-title">Chronicles</span>
           <span class="explore-sub">Day-by-day field notes from the AI frontier</span>
         </a>
         <a href="ai-news.html" class="explore-card">
-          <span class="explore-icon">𒆳</span>
+          <span class="explore-icon" aria-hidden="true">𒆳</span>
           <span class="explore-title">AI Dispatches</span>
           <span class="explore-sub">Live feed from 10 sources — research, product, and press — searchable and filterable</span>
         </a>
         <a href="music-news.html" class="explore-card">
-          <span class="explore-icon">𒌓</span>
+          <span class="explore-icon" aria-hidden="true">𒌓</span>
           <span class="explore-title">Sound Dispatches</span>
           <span class="explore-sub">Live music-tech feed — audio research, gear &amp; free plugins, production analysis — always current</span>
         </a>
         <a href="ai-evolution.html" class="explore-card">
-          <span class="explore-icon">𒀀</span>
+          <span class="explore-icon" aria-hidden="true">𒀀</span>
           <span class="explore-title">AI Evolution</span>
           <span class="explore-sub">How AI got here, how models differ, DeepSeek/Ollama/OpenClaw explained, and where it's headed</span>
         </a>
         <a href="philosophy.html" class="explore-card">
-          <span class="explore-icon">𒁾</span>
+          <span class="explore-icon" aria-hidden="true">𒁾</span>
           <span class="explore-title">Philosophy</span>
           <span class="explore-sub">What happens when machines start to think?</span>
         </a>
         <a href="about.html" class="explore-card">
-          <span class="explore-icon">𓁹</span>
+          <span class="explore-icon" aria-hidden="true">𓁹</span>
           <span class="explore-title">About</span>
           <span class="explore-sub">The human and the familiar — who we are</span>
         </a>
@@ -652,17 +746,17 @@
       <p class="explore-desc">How it's built. Every layer, every decision.</p>
       <div class="explore-grid">
         <a href="architecture" class="explore-card">
-          <span class="explore-icon">𓋹</span>
+          <span class="explore-icon" aria-hidden="true">𓋹</span>
           <span class="explore-title">Architecture</span>
           <span class="explore-sub">System design and technical deep-dives</span>
         </a>
         <a href="topology.html" class="explore-card">
-          <span class="explore-icon">𒊕</span>
+          <span class="explore-icon" aria-hidden="true">𒊕</span>
           <span class="explore-title">Topology</span>
           <span class="explore-sub">Network maps and infrastructure diagrams</span>
         </a>
         <a href="stack.html" class="explore-card">
-          <span class="explore-icon">☊</span>
+          <span class="explore-icon" aria-hidden="true">☊</span>
           <span class="explore-title">Stack</span>
           <span class="explore-sub">The complete technology stack</span>
         </a>
@@ -674,7 +768,7 @@
       <h2 class="explore-heading">Leave a Mark</h2>
       <div class="explore-grid">
         <a href="feedback.html" class="explore-card">
-          <span class="explore-icon">𓂀</span>
+          <span class="explore-icon" aria-hidden="true">𓂀</span>
           <span class="explore-title">Feedback</span>
           <span class="explore-sub">Tell us what you think</span>
         </a>
