@@ -94,6 +94,11 @@
     @media(min-aspect-ratio:2/1) {
       .starfield { background-size:100% 100%,100% 125%; }
     }
+    #newsOrb { padding:0; }
+    #newsOrb:focus-visible, #newsClose:focus-visible { outline:2px solid var(--glow); outline-offset:2px; }
+    @media(max-width:600px) {
+      #newsOrb { top:max(2px,env(safe-area-inset-top)); right:1rem; bottom:auto; animation:none; }
+    }
     /* Keep the opening seal and the five musical stations on one axis. */
     header { min-height:0; padding-top:clamp(5rem,9vh,7rem); padding-bottom:1.2rem; }
     .sigil-container { margin-bottom:1rem; }
@@ -643,7 +648,7 @@
   </script>
 
   <!-- AI News Feed -->
-  <div class="news-orb" id="newsOrb" title="AI News Feed">
+  <button class="news-orb" id="newsOrb" type="button" aria-label="Open AI news feed" aria-expanded="false" aria-controls="newsFloat" title="AI News Feed">
     <svg viewBox="0 0 40 40" width="40" height="40">
       <circle cx="20" cy="20" r="18" fill="none" stroke="rgba(232,168,124,0.4)" stroke-width="0.8"/>
       <circle cx="20" cy="20" r="12" fill="none" stroke="rgba(255,180,80,0.3)" stroke-width="0.5"/>
@@ -653,12 +658,12 @@
       </circle>
     </svg>
     <span class="news-orb-label">AI</span>
-  </div>
+  </button>
 
   <div class="news-float" id="newsFloat">
     <div class="news-float-header">
       <span class="news-float-title">𒀭 AI Dispatches</span>
-      <button class="news-float-close" id="newsClose">✕</button>
+      <button class="news-float-close" id="newsClose" aria-label="Close AI news feed">✕</button>
     </div>
     <div class="news-float-items" id="newsItems">
       <p class="news-loading">Scrying the feeds...</p>
@@ -713,17 +718,27 @@
     const closeBtn = document.getElementById('newsClose');
     const itemsEl = document.getElementById('newsItems');
     const updatedEl = document.getElementById('newsUpdated');
+    panel.inert = true;
+    panel.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeBtn.click();
+    });
     let isOpen = false;
 
     orb.addEventListener('click', () => {
       isOpen = !isOpen;
       panel.classList.toggle('open', isOpen);
       orb.classList.toggle('hidden', isOpen);
+      orb.setAttribute('aria-expanded', String(isOpen));
+      panel.inert = !isOpen;
+      if (isOpen) closeBtn.focus({preventScroll:true});
     });
     closeBtn.addEventListener('click', () => {
       isOpen = false;
       panel.classList.remove('open');
       orb.classList.remove('hidden');
+      orb.setAttribute('aria-expanded', 'false');
+      panel.inert = true;
+      orb.focus({preventScroll:true});
     });
 
     function timeAgo(dateStr) {

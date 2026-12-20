@@ -60,11 +60,39 @@ def run(browser, base, width):
         page.wait_for_url(base + tool + '.html*')
         if tool == 'harmony':
             assert page.locator('.hm-slot span').all_text_contents() == ['Am', 'F', 'C', 'G7']
+            assert page.inner_text('#hmTones') == 'A · C · E'
+            assert page.locator('#hmNotes button').count() == 12
+            page.click('#hmBack')
+            assert page.inner_text('#hmHear') == 'G7'
+            assert page.locator('#hmNotes .tone, #hmNotes .root').count() == 4
+            page.click('#hmForward')
+            page.click('#hmHear')
+            page.click('#hmNotes .root')
+            page.click('#hmPlay')
+            page.wait_for_selector('.hm-slot.playing')
+            page.click('#hmPlay')
+            page.wait_for_timeout(1100)
+            assert page.locator('.hm-slot.playing').count() == 0
+            assert page.inner_text('#hmPosition') == '1 of 4'
+            page.click('#hmClear')
+            assert page.is_disabled('#hmHear') and page.is_disabled('#hmPlay')
         elif tool == 'ear-training':
             page.click('#replayBtn')
             assert page.evaluate('[currentRootPc,currentAnswer.suffix]') == [9, 'min']
         else:
             assert page.input_value('#dtBpm') == '123.4'
+            page.click('#dtClear')
+            pad = page.get_by_role('button', name='Kick, step 16', exact=True)
+            pad.press('Space')
+            assert pad.get_attribute('aria-pressed') == 'true'
+            pad.press('ArrowRight')
+            assert page.locator(':focus').get_attribute('aria-label') == 'Kick, step 1'
+            for w in (320, 1024, width):
+                page.set_viewport_size(dict(width=w, height=820))
+                page.wait_for_function('document.querySelectorAll(".dt-lane").length === (innerWidth <= 600 ? 14 : 7)')
+                assert page.locator('.dt-cell').count() == 112
+                assert page.evaluate('dtGrid.scrollWidth <= dtGrid.clientWidth')
+                assert pad.get_attribute('aria-pressed') == 'true'
         assert page.evaluate('document.documentElement.scrollWidth') <= width
 
     page.goto(base + 'song-analyzer.html')
@@ -77,6 +105,12 @@ def run(browser, base, width):
     assert not page.is_checked('#publishAudio') and len(uploads) == 3
     for tool in ['index', 'privacy', 'synth']:
         page.goto(base + tool + '.html')
+        if tool == 'index':
+            page.locator('#newsOrb').press('Enter')
+            assert page.get_attribute('#newsOrb', 'aria-expanded') == 'true'
+            page.keyboard.press('Escape')
+            assert page.get_attribute('#newsOrb', 'aria-expanded') == 'false'
+            page.locator('.orbit-links a').first.click(trial=True)
         assert page.evaluate('document.documentElement.scrollWidth') <= width
     assert page.evaluate("""() => {
         const first = () => document.querySelector('.synth-slider');

@@ -140,7 +140,31 @@
       .hm-controls .hm-btn { padding:.4rem; }
       .hm-main .subtitle { line-height:1.8; letter-spacing:.22em; text-wrap:balance; }
     }
+    .hm-main .page-header h1 { font-size:clamp(1.6rem,4vw,2.7rem); letter-spacing:.12em; line-height:1.4; }
+    .hm-map { display:flex; align-items:center; justify-content:center; gap:clamp(1rem,5vw,4rem); }
+    #hmWheel { position:relative; width:min(100%,296px); flex:none; aspect-ratio:1; }
+    #hmWheel svg { width:100%; fill:none; stroke:var(--glow-warm); stroke-opacity:.5; stroke-width:.6; }
+    #hmShape { stroke:var(--glow); stroke-opacity:.8; stroke-width:1; fill:rgba(0,229,255,.065); }
+    #hmWheel button {
+      position:absolute; transform:translate(-50%,-50%); border-radius:50%; cursor:pointer;
+      aspect-ratio:1; border:1px solid transparent; color:var(--stone); background:var(--sky-deep);
+      width:14.5%; font: .82rem 'JetBrains Mono',monospace; padding:0;
+    }
+    #hmWheel button.tone { border-color:var(--glow); color:var(--glow); }
+    #hmWheel button.root { border-color:var(--glow-warm); color:var(--glow-warm); }
+    #hmWheel .hm-center { top:50%; left:50%; width:31%; font:500 .9rem 'JetBrains Mono',monospace; border-color:var(--stone-dark); color:var(--parchment); }
+    #hmWheel button:hover { box-shadow:0 0 15px rgba(232,168,124,.42); color:var(--parchment); }
+    .hm-reading { max-width:22rem; }
+    #hmTones { color:var(--parchment); font:1.4rem Cinzel,serif; text-transform:none; }
+    .hm-steps { display:flex; align-items:center; gap:1rem; margin:.85rem 0; color:var(--stone); }
+    .hm-steps button { min-width:44px; min-height:44px; font-size:1rem; }
+    .hm-slot.current { border-color:var(--glow-warm); }
+    @media(max-width:680px) {
+      .hm-map { flex-direction:column; text-align:center; }
+      .hm-steps { justify-content:center; }
+    }
   </style>
+  <link rel="stylesheet" href="observatory-tools.css?v=1">
 </head>
 <body>
 
@@ -225,16 +249,7 @@
     <main class="hm-main">
       <div class="page-header" style="padding:5.5rem 1rem 1rem;">
         <h1>Harmony Workbench</h1>
-        <div class="subtitle">Write progressions the way a composer would — by watching the voices move</div>
-      </div>
-
-      <div class="hm-panel">
-        <p class="hm-lead">
-          Most chord tools hand you symbols. This one shows you <strong>the voices</strong> — because a progression
-          doesn't sound classical or cinematic because of <em>which</em> chords it uses, but because of how the inner
-          lines move between them. Build a progression, watch the four voices, and let the suggestions tell you why a
-          chord works. Every suggestion is ranked partly on voice leading the tool actually computes.
-        </p>
+        <div class="subtitle">Build a progression · Hear how the voices move</div>
       </div>
 
       <div class="hm-panel">
@@ -259,6 +274,28 @@
         <div class="hm-label">Your Progression — tap a chord to remove it</div>
         <div class="hm-prog" id="hmProg"><span class="hm-empty">Empty. Pick a chord below, or load a starting point.</span></div>
       </div>
+
+      <section class="hm-panel hm-map" aria-label="Chord constellation">
+        <div id="hmWheel">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <circle r="84" stroke-dasharray=".6 3.798" stroke-width="4"/>
+            <circle r="76"/><circle r="49" opacity=".5"/>
+            <polygon id="hmShape"/>
+          </svg>
+          <div id="hmNotes"></div>
+          <button class="hm-center" id="hmHear" aria-label="Hear selected chord"></button>
+        </div>
+        <div class="hm-reading">
+          <div class="hm-label">Chord constellation</div>
+          <div id="hmTones"></div>
+          <div class="hm-steps">
+            <button class="hm-btn" id="hmBack" aria-label="Previous chord">←</button>
+            <span id="hmPosition"></span>
+            <button class="hm-btn" id="hmForward" aria-label="Next chord">→</button>
+          </div>
+          <p class="hm-lead">Tap a note to hear it. Tap the center to hear the chord. Gold marks the root, cyan the other chord tones.</p>
+        </div>
+      </section>
 
       <div class="hm-panel">
         <div class="hm-label">Voice Leading</div>
@@ -475,9 +512,18 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
   // ─── audio: a soft pad, enough to judge voice leading by ear ───
   let ac = null;
   function ctx() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+  const sounding = new Set();
+  let bus;
+  function output(c) {
+    if (!bus) {
+      bus = c.createGain();
+      bus.connect(c.destination);
+    }
+    return bus;
+  }
   function playChord(midi, when, dur) {
     const c = ctx(), out = c.createGain();
-    out.gain.value = 0; out.connect(c.destination);
+    out.gain.value = 0; out.connect(output(c));
     const lp = c.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.6; lp.connect(out);
     midi.forEach((n, i) => {
@@ -489,6 +535,8 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
         o.detune.value = d ? 6 : -6;
         g.gain.value = (i === 0 ? 0.22 : 0.13) / (d + 1.6);
         o.connect(g); g.connect(lp);
+        sounding.add(o);
+        o.onended = () => sounding.delete(o);
         o.start(when); o.stop(when + dur + 0.5);
       });
     });
@@ -586,7 +634,62 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
     svg.innerHTML = o;
   }
 
-  function renderAll() { renderProg(); renderVL(); renderPalette(); }
+  // Fixed chromatic dial, C at noon. Sort by pitch class to draw the perimeter.
+  let selected = 0;
+  const point = pc => [Math.sin(pc*Math.PI/6), -Math.cos(pc*Math.PI/6)];
+  const keys = SHARP_UI.map((_,pc) => {
+    const button = document.createElement('button');
+    const [x,y] = point(pc);
+    button.style.left = (50 + x*38) + '%';
+    button.style.top = (50 + y*38) + '%';
+    button.onclick = () => audition([60 + pc]);
+    $('hmNotes').appendChild(button);
+    return button;
+  });
+  function showChord(index) {
+    selected = index;
+    const chord = prog[index];
+    const root = chord ? (tonic + chord.deg) % 12 : tonic;
+    const names = spellFor(root);
+    const notes = chord ? chordPitches(tonic,chord) : [];
+    keys.forEach((button,pc) => {
+      button.textContent = names[pc];
+      button.className = !notes.includes(pc) ? '' : pc === root ? 'root' : 'tone';
+      button.setAttribute('aria-label', 'Play ' + names[pc] + (button.className ? ' · ' + button.className : ''));
+    });
+    $('hmShape').setAttribute('points', [...notes].sort((a,b)=>a-b)
+      .map(pc=>point(pc).map(v=>v*76).join(',')).join(' '));
+    const symbol = chord ? chordName(chord) : '·';
+    $('hmHear').textContent = symbol;
+    $('hmHear').style.fontSize = symbol.length > 6 ? '.67rem' : '';
+    $('hmHear').setAttribute('aria-label', chord ? 'Play ' + symbol : 'No chord selected');
+    $('hmHear').disabled = !chord;
+    $('hmTones').textContent = chord ? notes.map(pc=>names[pc]).join(' · ') : 'Choose a chord below';
+    $('hmPosition').textContent = chord ? (index+1) + ' of ' + prog.length : 'Empty';
+    $('hmBack').disabled = $('hmForward').disabled = prog.length < 2;
+    document.querySelectorAll('.hm-slot').forEach((el,i)=>el.classList.toggle('current', i===index));
+  }
+  function audition(notes) {
+    stop();
+    const c = ctx();
+    if (c.state === 'suspended') c.resume();
+    playChord(notes, c.currentTime + .01, .7);
+  }
+  function step(delta) {
+    showChord((selected + delta + prog.length) % prog.length);
+    audition(voicings()[selected]);
+  }
+  $('hmBack').onclick = () => step(-1);
+  $('hmForward').onclick = () => step(1);
+  $('hmHear').onclick = () => step(0);
+
+  window.addEventListener('pagehide', stop);
+  function renderAll() {
+    stop();
+    renderProg(); renderVL(); renderPalette();
+    showChord(Math.max(0,prog.length-1));
+    $('hmPlay').disabled = !prog.length;
+  }
   function add(c) { if (c) { prog.push(c); renderAll(); previewLast(); } }
 
   function previewLast() {
@@ -596,23 +699,35 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
   }
 
   function stop() {
+    // Cancel future voices as well as the visual timers.
+    if (bus) {
+      const end = ac.currentTime + .02;
+      bus.gain.setValueAtTime(1, ac.currentTime);
+      bus.gain.linearRampToValueAtTime(0, end);
+      for (const oscillator of sounding) oscillator.stop(end);
+      bus = null;
+    }
+    sounding.clear();
     playing = false; timers.forEach(clearTimeout); timers = [];
     document.querySelectorAll('.hm-slot.playing').forEach(e => e.classList.remove('playing'));
     $('hmPlay').textContent = '▶ Play';
   }
   function play() {
+    stop();
     const vs = voicings();
     if (!vs.length) return;
     const c = ctx(); if (c.state === 'suspended') c.resume();
     playing = true; $('hmPlay').textContent = '■ Stop';
+    const start = c.currentTime + .05;
     const beat = 60 / tempo * 2;                       // two beats a chord
     vs.forEach((vc, i) => {
-      playChord(vc, c.currentTime + 0.05 + i * beat, beat * 0.92);
+      playChord(vc, start + i * beat, beat * 0.92);
       timers.push(setTimeout(() => {
+        showChord(i);
         document.querySelectorAll('.hm-slot').forEach((e, j) => e.classList.toggle('playing', j === i));
-      }, (0.05 + i * beat) * 1000));
+      }, (start + i * beat - c.currentTime) * 1000));
     });
-    timers.push(setTimeout(stop, (0.05 + vs.length * beat) * 1000));
+    timers.push(setTimeout(stop, (start + vs.length * beat - c.currentTime) * 1000));
   }
 
   // ─── presets: the darkwave / classically-inflected vocabulary ───
@@ -651,7 +766,7 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
   });
   $('hmPlay').addEventListener('click', () => (playing ? stop() : play()));
   $('hmClear').addEventListener('click', () => { stop(); prog = []; renderAll(); });
-  const setTempo = t => { tempo = Math.max(40, Math.min(240, Math.round(t * 10) / 10)); $('hmTempo').textContent = tempo + ' BPM'; };
+  const setTempo = t => { stop(); tempo = Math.max(40, Math.min(240, Math.round(t * 10) / 10)); $('hmTempo').textContent = tempo + ' BPM'; };
   $('hmTempoDown').addEventListener('click', () => setTempo(tempo - 5));
   $('hmTempoUp').addEventListener('click', () => setTempo(tempo + 5));
   const practice = takeSongPractice();
@@ -671,6 +786,7 @@ function suggest(palette, tonic, prevChord, prevVoicing, limit = 6) {
   }
   renderAll();
 
+  showChord(0);
   window.hmState = () => ({ tonic, mode, prog: prog.map(c => c.rn), voicings: voicings() });
   })();
   </script>
