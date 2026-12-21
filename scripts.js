@@ -1,3 +1,8 @@
+/*
+ * Methodic Truth — methodictruth.com
+ * © 2026 Sergio Macedo. Source code: MIT. Written content & brand: all rights reserved. See /LICENSE.
+ * origin:mt-7f3a9e2b41
+ */
 // ─── AUDIO TOOL PAGE DETECTION ───
 // On pages with their own audio engines, suppress background music
 const audioToolPages = ['ear-training.html', 'synth.html', 'guitar.html', 'live.html', 'songwriter.html', 'song-analyzer.html'];
