@@ -92,10 +92,23 @@
     .dt-why a, .dt-links a { color: var(--glow); text-decoration: none; border-bottom: 1px solid rgba(0,229,255,0.25); }
     .dt-links { margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--stone-dark); }
     .dt-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--stone-dark); text-align: center; margin: 0.8rem 0 0; }
+    .dt-wrap { padding-block:1rem; }
+    .dt-cell { padding:0; min-width:0; width:100%; }
+    .dt-cell:focus-visible { outline:2px solid var(--parchment); outline-offset:1px; }
+    .dt-field label, .dt-hint, .dt-row .k { color:var(--stone); font-size:.66rem; letter-spacing:.08em; }
+    .dt-num { width:5.6em; }
+    .dt-half { color:var(--stone); text-align:center; font: .7rem 'JetBrains Mono',monospace; letter-spacing:.12em; padding:.45rem 0; }
+    @media(max-width:600px) {
+      .dt-grid { padding:.3rem; }
+      .dt-lane { min-width:0; grid-template-columns:56px repeat(8,minmax(0,1fr)); }
+      .dt-cell { min-height:26px; }
+      .dt-lane-label { white-space:normal; letter-spacing:.02em; font-size:.6rem; }
+    }
   </style>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+  <link rel="stylesheet" href="observatory-tools.css?v=1">
 </head>
 <body>
   <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
@@ -185,8 +198,8 @@
   <div class="dt-wrap">
     <div class="dt-transport">
       <button class="dt-btn play" id="dtPlay">▶ Play</button>
-      <div class="dt-field"><input type="number" class="dt-num" id="dtBpm" value="120" min="40" max="240"><label>BPM</label></div>
-      <div class="dt-field"><input type="range" class="dt-swing" id="dtSwing" min="0" max="60" value="0"><label>Swing <span id="dtSwingVal">0%</span></label></div>
+      <div class="dt-field"><input type="number" class="dt-num" id="dtBpm" step="0.1" value="120" min="40" max="240"><label for="dtBpm">BPM</label></div>
+      <div class="dt-field"><input type="range" class="dt-swing" id="dtSwing" min="0" max="60" value="0"><label for="dtSwing">Swing <span id="dtSwingVal">0%</span></label></div>
       <div class="dt-field">
         <select class="dt-select" id="dtPreset">
           <option value="four-on-the-floor">Four-on-the-floor</option>
@@ -199,13 +212,13 @@
           <option value="bossa">Bossa / son clave</option>
           <option value="afrobeat">Afrobeat</option>
         </select>
-        <label>Preset</label>
+        <label for="dtPreset">Preset</label>
       </div>
       <button class="dt-btn" id="dtClear">Clear</button>
     </div>
 
     <div class="dt-grid" id="dtGrid"></div>
-    <p class="dt-hint">click the squares to build a beat · press <strong>space</strong> to play/stop</p>
+    <p class="dt-hint">Tap pads to build a beat. Use arrow keys to move and Space to toggle a pad.</p>
 
     <div class="dt-theory">
       <h2>𒀭 The Theory of What You Made</h2>
@@ -293,7 +306,21 @@
       label.style.color = lane.lc;
       row.appendChild(label);
       for (let s = 0; s < STEPS; s++) {
-        const cell = document.createElement('div');
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.setAttribute('aria-label', lane.label + ', step ' + (s+1));
+        cell.tabIndex = s === 0 && lane === LANES[0] ? 0 : -1;
+        cell.addEventListener('focus', () => {
+          gridEl.querySelector('[tabindex="0"]').tabIndex = -1;
+          cell.tabIndex = 0;
+        });
+        cell.addEventListener('keydown', e => {
+          const move = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
+          if (!move) return;
+          e.preventDefault();
+          const line = (LANES.indexOf(lane) + move[1] + LANES.length) % LANES.length;
+          cells[LANES[line].id][(s + move[0] + STEPS) % STEPS].focus();
+        });
         cell.className = 'dt-cell' + (s % 4 === 0 ? ' beat' : '');
         cell.style.setProperty('--lc', lane.lc);
         cell.style.setProperty('--lg', lane.lg);
@@ -304,13 +331,43 @@
       gridEl.appendChild(row);
     });
 
+    // Move the existing pads so resizing preserves the pattern and playhead.
+    const narrow = matchMedia('(max-width:600px)');
+    const rows = Array.from(gridEl.children);
+    function arrangeGrid() {
+      const active = gridEl.contains(document.activeElement) && document.activeElement;
+      gridEl.replaceChildren();
+      const count = narrow.matches ? 8 : 16;
+      for (let start = 0; start < STEPS; start += count) {
+        if (narrow.matches) {
+          const title = document.createElement('div');
+          title.className = 'dt-half';
+          title.textContent = start ? 'Beats 3 – 4' : 'Beats 1 – 2';
+          gridEl.appendChild(title);
+        }
+        LANES.forEach(({id}, i) => {
+          const row = start ? rows[i].cloneNode(false) : rows[i];
+          if (start) row.appendChild(rows[i].firstElementChild.cloneNode(true));
+          row.append(...cells[id].slice(start, start + count));
+          gridEl.appendChild(row);
+        });
+      }
+      if (active) active.focus({preventScroll:true});
+    }
+    narrow.addEventListener('change', arrangeGrid);
+    arrangeGrid();
+
+    function paint(cell, value) {
+      cell.classList.toggle('on', !!value);
+      cell.setAttribute('aria-pressed', String(!!value));
+    }
     function toggle(laneId, s) {
       pattern[laneId][s] ^= 1;
-      cells[laneId][s].classList.toggle('on', !!pattern[laneId][s]);
+      paint(cells[laneId][s], pattern[laneId][s]);
       analyze();
     }
     function render() {
-      LANES.forEach(l => l && pattern[l.id].forEach((v, s) => cells[l.id][s].classList.toggle('on', !!v)));
+      LANES.forEach(l => l && pattern[l.id].forEach((v, s) => paint(cells[l.id][s], v)));
     }
     function clearAll() {
       LANES.forEach(l => pattern[l.id].fill(0));
@@ -587,17 +644,22 @@
     playBtn.addEventListener('click', () => { playing ? stop() : play(); });
     document.getElementById('dtClear').addEventListener('click', clearAll);
     document.getElementById('dtBpm').addEventListener('input', e => {
-      bpm = Math.max(40, Math.min(240, parseInt(e.target.value, 10) || 120));
+      bpm = Math.max(40, Math.min(240, parseFloat(e.target.value) || 120));
+      swingVal.textContent = swing + '% · ' + Math.round(swingOffset(1) * 1000) + ' ms';
     });
+    const importedTempo = Number(new URLSearchParams(location.hash.slice(1)).get('tempo'));
+    if (importedTempo >= 40 && importedTempo <= 240) {
+      document.getElementById('dtBpm').value = bpm = importedTempo;
+    }
     const swingVal = document.getElementById('dtSwingVal');
     document.getElementById('dtSwing').addEventListener('input', e => {
       swing = parseInt(e.target.value, 10) || 0;
-      swingVal.textContent = swing + '%';
+      swingVal.textContent = swing + '% · ' + Math.round(swingOffset(1) * 1000) + ' ms';
       analyze();
     });
     document.getElementById('dtPreset').addEventListener('change', e => loadPreset(e.target.value));
     document.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
       if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); }
     });
 

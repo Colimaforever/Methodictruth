@@ -1,8 +1,8 @@
 // ─── AUDIO TOOL PAGE DETECTION ───
 // On pages with their own audio engines, suppress background music
-const audioToolPages = ['synth.html', 'guitar.html', 'live.html', 'songwriter.html', 'song-analyzer.html'];
+const audioToolPages = ['ear-training.html', 'synth.html', 'guitar.html', 'live.html', 'songwriter.html', 'song-analyzer.html'];
 const currentPage = location.pathname.split('/').pop() || 'index.html';
-const isAudioToolPage = audioToolPages.includes(currentPage);
+const isAudioToolPage = audioToolPages.includes(currentPage.includes('.') ? currentPage : currentPage + '.html');
 // Mutable flag — SPA router sets this on navigation
 let musicSuppressed = isAudioToolPage;
 
@@ -815,6 +815,10 @@ ensureSkipLink();
       const url = new URL(href, window.location.origin);
       if (url.origin !== window.location.origin) return false;
       const path = url.pathname.split('/').pop() || 'index.html';
+      // These tools own their audio context. Full navigation also releases
+      // the listening chamber's microphone and scheduled notes on exit.
+      if (document.getElementById('chamber')) return false;
+      if (path === 'synth.html' || document.getElementById('synthCanvas')) return false;
       return INTERNAL_PAGES.includes(path);
     } catch { return false; }
   }

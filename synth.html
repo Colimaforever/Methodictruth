@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0e1a">
   <title>Free Online Synthesizer — Arpeggiator, Drum Machine, MIDI</title>
   <meta name="keywords" content="free online synthesizer, browser synth, online synth with arpeggiator, arpeggiator online, free synth presets, pad synth, bass synth, lead synth, modular synth online, web audio synth, MIDI synthesizer browser, drum machine online, step sequencer online, filter envelope, ADSR envelope, LFO modulation, FM synthesis, synth for beginners, scales on synth keyboard, chords on keyboard, play synth with computer keyboard, play synth on phone, tone.js, no download synth">
-  <meta name="description" content="A free online synthesizer that plays the moment you open it — no download, no signup. Arpeggiator, 60 presets, drum machine, step sequencer and MIDI.">
+  <meta name="description" content="Play a free modular synth with 60 presets, a live spectrum, drum machine and MIDI. Trace signal paths and save your patches in the browser.">
   <link rel="canonical" href="https://methodictruth.com/synth.html">
   <meta property="og:title" content="Free Online Synthesizer — Arpeggiator, 60 Presets, Drum Machine &amp; MIDI">
   <meta property="og:description" content="A free browser synth that plays the moment you open it: arpeggiator, 60 presets in six moods, filter envelope, drum machine, step sequencer, MIDI, and a theory guide that lights up any scale or chord on the keys. No download, no signup.">
@@ -24,13 +24,13 @@
        pads itself to fit — a narrow or short window no longer hides the top
        row of modules under the toolbar or the bottom row under the keys. */
     .synth-page {
-      position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+      position: relative; min-height: 100vh; min-height: 100dvh;
       padding-top: calc(var(--nav-h, 48px) + var(--toolbar-h, 62px));
       padding-bottom: calc(var(--dock-h, 0px) + 24px);
     }
 
     .synth-toolbar {
-      position: fixed; top: var(--nav-h, 48px); left: 0; right: 0; z-index: 400;
+      position: fixed; top: var(--nav-h, 48px); left: 0; right: 0; z-index: 480;
       display: flex; align-items: center; gap: 0.3rem;
       padding: 0.3rem 0.5rem;
       padding-left: max(0.5rem, env(safe-area-inset-left));
@@ -42,23 +42,9 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    .synth-toolbar-section {
-      display: flex; gap: 0.2rem; align-items: center;
-      padding-right: 0.4rem;
-      border-right: 1px solid rgba(0, 229, 255, 0.08);
-      margin-right: 0.2rem;
-      flex-shrink: 0;
-    }
-    .synth-toolbar-section:last-child { border-right: none; }
-    /* The presets are one long strip that scrolls sideways rather than
-       wrapping: the toolbar is fixed, so growing it would push modules under
-       it. A fade on the right edge says there is more. */
-    .synth-toolbar-section.presets { flex-wrap: wrap; }
     .synth-btn.preset-cat.active { border-color: var(--oracle); color: var(--oracle); background: rgba(123, 104, 238, 0.12); }
     .synth-btn.surprise { border-color: rgba(232, 168, 124, 0.35); color: rgba(232, 168, 124, 0.8); }
     .synth-btn.surprise:hover { border-color: var(--glow-warm); color: var(--glow-warm); }
-    .preset-now { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--oracle); margin-left: 0.3rem; white-space: nowrap; }
-    .preset-now:empty { display: none; }
     .preset-panel {
       position: fixed; left: 0.5rem; right: 0.5rem; z-index: 420;
       max-width: 1100px; margin: 0 auto; max-height: 62vh; overflow-y: auto;
@@ -81,15 +67,8 @@
     .preset-card b { display: block; font-family: 'Cinzel', serif; font-weight: 600; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--parchment); margin-bottom: 0.15rem; }
     .preset-card.current b { color: var(--oracle); }
     .preset-card span { font-family: 'EB Garamond', serif; font-size: 0.82rem; font-style: italic; color: var(--stone); line-height: 1.35; }
-    @media (max-width: 560px) { .preset-grid { grid-template-columns: 1fr 1fr; } .preset-now { display: none; } }
+    @media (max-width: 560px) { .preset-grid { grid-template-columns: 1fr 1fr; } }
 
-    /* ─── MODULE PALETTE (phones) ───
-       A rack has more modules than a phone toolbar has room for, and shrinking
-       the buttons until they fit is how you get a row of 6px targets nobody can
-       hit. The modules move into a sheet instead, generated from MODULE_DEFS so
-       it cannot drift from what the rack actually offers, with tap targets at a
-       size a thumb can use. */
-    .mobile-only { display: none; }
     .module-palette {
       position: fixed; left: 0.5rem; right: 0.5rem; z-index: 430;
       max-height: 68vh; overflow-y: auto;
@@ -118,12 +97,6 @@
     .mp-item span { font-size: 0.52rem; color: var(--stone-dark); margin-top: 0.1rem; }
     .mp-item .mp-glyph { font-size: 0.8rem; margin-right: 0.3rem; }
 
-    .synth-toolbar-label {
-      font-size: 0.5rem; color: var(--stone-dark);
-      letter-spacing: 0.1em; text-transform: uppercase;
-      margin-right: 0.1rem;
-    }
-
     .synth-btn {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.6rem; letter-spacing: 0.05em;
@@ -140,35 +113,6 @@
     .synth-btn.preset:hover { border-color: var(--oracle); color: var(--oracle); }
     .synth-btn.danger { border-color: rgba(180, 60, 60, 0.3); color: rgba(180, 60, 60, 0.7); }
     .synth-btn.danger:hover { border-color: rgba(220, 60, 60, 0.6); color: rgba(220, 60, 60, 1); }
-    .synth-btn.start-audio {
-      border-color: rgba(0, 229, 255, 0.5); color: var(--glow);
-      animation: pulse-border 2s ease-in-out infinite;
-    }
-    @keyframes pulse-border {
-      0%, 100% { box-shadow: 0 0 5px rgba(0, 229, 255, 0.1); }
-      50% { box-shadow: 0 0 15px rgba(0, 229, 255, 0.3); }
-    }
-
-    /* Module-category color coding — ties source/shape/mod/mix/space/out
-       buttons to the matching module card border color on the canvas. */
-    .synth-toolbar-label[data-cat="source"] { color: #00e5ff; opacity: 0.7; }
-    .synth-toolbar-label[data-cat="shape"]  { color: #e8a87c; opacity: 0.7; }
-    .synth-toolbar-label[data-cat="mod"]    { color: #7b68ee; opacity: 0.7; }
-    .synth-toolbar-label[data-cat="mix"]    { color: #6aad73; opacity: 0.7; }
-    .synth-toolbar-label[data-cat="space"]  { color: #ffa050; opacity: 0.7; }
-    .synth-toolbar-label[data-cat="out"]    { color: #f0e8d8; opacity: 0.7; }
-
-    .synth-btn[data-cat] { border-left-width: 2px; }
-    .synth-btn[data-cat="source"] { border-left-color: rgba(0,229,255,0.5); }
-    .synth-btn[data-cat="shape"]  { border-left-color: rgba(232,168,124,0.5); }
-    .synth-btn[data-cat="mod"]    { border-left-color: rgba(123,104,238,0.5); }
-    .synth-btn[data-cat="mix"]    { border-left-color: rgba(106,173,115,0.5); }
-    .synth-btn[data-cat="space"]  { border-left-color: rgba(255,160,80,0.5); }
-    .synth-btn[data-cat="out"]    { border-left-color: rgba(240,232,216,0.5); }
-
-    .synth-btn.macro { border-color: rgba(0,229,255,0.3); color: rgba(0,229,255,0.8); }
-    .synth-btn.macro:hover { border-color: var(--glow); background: rgba(0,229,255,0.08); }
-
     /* ─── CANVAS ─── */
     .synth-canvas {
       position: relative; width: 100%;
@@ -451,36 +395,6 @@
         padding: 0.25rem 0.3rem; gap: 0.2rem;
         flex-wrap: wrap;
       }
-      /* Sections are flex-shrink:0 on desktop so a group never splits mid-row.
-         On a phone that is what pushes the end of the preset row off-screen, so
-         here they are allowed to shrink and wrap inside themselves instead. */
-      .synth-toolbar-section {
-        border-right: none; padding-right: 0; margin-right: 0;
-        flex-wrap: wrap; flex-shrink: 1; min-width: 0;
-      }
-      .synth-toolbar-label { display: none; }
-      /* 6.4px was unreadable and untappable. This gives a ~26px target, which is
-         the most a dense rack toolbar can afford; the module palette below gets
-         proper full-size ones. */
-      .synth-btn { font-size: 0.58rem; padding: 0.3rem 0.42rem; }
-      /* Nineteen module buttons across two rows is most of the crowding, and they
-         are the thing you reach for most. They move into a palette sheet. */
-      .synth-toolbar-section[data-modules] { display: none; }
-      .mobile-only { display: inline-block; }
-      .midi-badge, .midi-out-select { font-size: 0.5rem; }
-      /* The Start Audio button already reads "Audio Running" — a second floating
-         readout only covers the rack. */
-      .audio-status { display: none; }
-      .synth-canvas { margin-top: 4px; }
-      .synth-module { width: 168px; }
-      .module-title { font-size: 0.55rem; }
-      .module-control { gap: 0.35rem; }
-      .module-control label { min-width: 30px; font-size: 0.5rem; letter-spacing: 0.02em; }
-      .slider-value { min-width: 28px; font-size: 0.5rem; }
-      .module-control select { font-size: 0.6rem; padding: 0.28rem 0.3rem; max-width: 100%; }
-      .module-body { padding: 0.45rem 0.5rem; }
-      /* Reorder arrows need a real tap target on a phone, not a 15px glyph.
-         30px square each still leaves room for the title in a 155px card. */
       .module-header { padding: 0.3rem 0.3rem 0.3rem 0.5rem; }
       .module-move, .module-close {
         min-width: 30px; min-height: 30px; padding: 0;
@@ -492,18 +406,6 @@
     }
 
     /* ─── KNOWLEDGE BASE PANEL ─── */
-    .kb-toggle {
-      position: fixed; bottom: 5rem; right: 1.2rem; z-index: 600;
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(10, 14, 26, 0.92); border: 1px solid rgba(0, 229, 255, 0.3);
-      color: var(--glow); font-size: 1.3rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
-      transition: all 0.2s;
-    }
-    .kb-toggle:hover { border-color: var(--glow); box-shadow: 0 0 20px rgba(0,229,255,0.2); }
-
     .kb-panel {
       position: fixed; bottom: 5rem; right: 1.2rem; z-index: 590;
       width: 380px; max-height: 70vh;
@@ -545,7 +447,6 @@
     }
     @media (max-width: 768px) {
       .kb-panel { width: calc(100vw - 2rem); right: 1rem; max-height: 60vh; }
-      .kb-toggle { bottom: 4.5rem; right: 0.8rem; }
     }
 
     /* ─── STEP SEQUENCER ─── */
@@ -833,10 +734,6 @@
       background: rgba(232, 168, 124, 0.75); box-shadow: 0 0 14px rgba(232, 168, 124, 0.45);
       border-color: var(--glow-warm);
     }
-    /* The guide button and the status pill are both fixed to the bottom of the
-       viewport, which is exactly where the pads now live. Lift them clear by
-       the pad panel's measured height rather than a guessed offset. */
-    body.pads-open .kb-toggle { bottom: calc(var(--pads-h, 0px) + 0.6rem); }
     /* Both of these bind computer keys — meaningless on a device without one. */
     body.pads-open #remapBtn,
     body.pads-open #kbLayoutSelect { display: none; }
@@ -1171,20 +1068,11 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="synth-lab.css?v=1">
 </head>
 <body>
 
-  <!-- Starfield -->
-  <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
-  <div class="nebula"></div>
-  <div class="ground"></div>
-
-  <!-- Sky glyphs -->
-  <div class="sky-glyph" style="top:12%;left:18%;font-size:2.2rem;animation-delay:0s">𒀭</div>
-  <div class="sky-glyph" style="top:22%;right:12%;font-size:1.8rem;animation-delay:5s">𒌓</div>
-  <div class="sky-glyph" style="top:38%;left:8%;font-size:2.5rem;animation-delay:10s">𒈗</div>
-  <div class="sky-glyph" style="top:8%;right:28%;font-size:1.6rem;animation-delay:3s">☍</div>
-  <div class="sky-glyph" style="top:18%;left:62%;font-size:1.9rem;animation-delay:12s">𒆳</div>
+  <div class="lab-sky" aria-hidden="true"></div>
 
   <!-- Nav -->
   <nav class="site-nav">
@@ -1263,73 +1151,58 @@
   </nav>
 
   <div class="synth-page">
-    <!-- Toolbar -->
-    <div class="synth-toolbar">
-      <div class="synth-toolbar-section">
-        <button class="synth-btn start-audio" id="startAudioBtn">◈ Start Audio</button>
-        <button class="synth-btn mobile-only" id="modulePaletteBtn" title="Add a module">⊞ Modules</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="source">Source</span>
-        <button class="synth-btn" data-cat="source" data-add="oscillator">Osc</button>
-        <button class="synth-btn" data-cat="source" data-add="noise">Noise</button>
-        <button class="synth-btn" data-cat="source" data-add="player">File</button>
-        <button class="synth-btn" data-cat="source" data-add="audioin" title="Live audio from an interface, mic or hardware instrument">Audio In</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="shape">Shape</span>
-        <button class="synth-btn" data-cat="shape" data-add="filter">Filter</button>
-        <button class="synth-btn" data-cat="shape" data-add="eq3">EQ</button>
-        <button class="synth-btn" data-cat="shape" data-add="envelope">ADSR</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="mod">Mod</span>
-        <button class="synth-btn" data-cat="mod" data-add="lfo">LFO</button>
-        <button class="synth-btn" data-cat="mod" data-add="modenv" title="A second envelope that drives any parameter — point it at the filter cutoff">Mod Env</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="mix">Mix</span>
-        <button class="synth-btn" data-cat="mix" data-add="gain">Gain</button>
-        <button class="synth-btn" data-cat="mix" data-add="pan">Pan</button>
-        <button class="synth-btn" data-cat="mix" data-add="compressor">Comp</button>
-        <button class="synth-btn" data-cat="mix" data-add="limiter">Limiter</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="space">Space FX</span>
-        <button class="synth-btn" data-cat="space" data-add="delay">Delay</button>
-        <button class="synth-btn" data-cat="space" data-add="reverb">Reverb</button>
-        <button class="synth-btn" data-cat="space" data-add="chorus">Chorus</button>
-      </div>
-      <div class="synth-toolbar-section" data-modules>
-        <span class="synth-toolbar-label" data-cat="out">Out</span>
-        <button class="synth-btn" data-cat="out" data-add="output">Output</button>
-        <button class="synth-btn macro" id="channelStripBtn">+ Channel Strip</button>
-      </div>
-      <div class="synth-toolbar-section presets">
-        <span class="synth-toolbar-label">Presets:</span>
-        <button class="synth-btn preset preset-cat" data-cat="keys" title="Pianos, bells, boxes, organs">Keys</button>
-        <button class="synth-btn preset preset-cat" data-cat="pads" title="Slow, wide chords">Pads</button>
-        <button class="synth-btn preset preset-cat" data-cat="bass" title="The floor">Bass</button>
-        <button class="synth-btn preset preset-cat" data-cat="leads" title="One voice out front">Leads</button>
-        <button class="synth-btn preset preset-cat" data-cat="plucks" title="Short notes that want to be many">Plucks &amp; Arps</button>
-        <button class="synth-btn preset preset-cat" data-cat="texture" title="Weather, machines, space">Texture &amp; FX</button>
-        <button class="synth-btn preset surprise" id="presetRandom" title="Load a sound you didn't choose">🎲 Surprise me</button>
-        <span class="preset-now" id="presetNow" title="The sound currently loaded"></span>
-      </div>
-      <div class="synth-toolbar-section">
-        <button class="synth-btn" id="kbToggleBtn">⌨ Minimize</button>
-        <button class="synth-btn" id="seqToggleBtn">🎼 Sequencer</button>
-        <span class="midi-badge" id="midiBadge">MIDI: None</span>
-        <select class="midi-out-select" id="midiOutSelect" title="Send notes out to a DAW like Logic Pro X (requires a virtual MIDI port, e.g. macOS IAC Driver)">
+    <div class="synth-toolbar" aria-label="Synth controls" role="group">
+      <button class="synth-btn start-audio" id="startAudioBtn">◈ Start Audio</button>
+      <button class="synth-btn" id="modulePaletteBtn" aria-controls="modulePalette">+ Module</button>
+      <button class="synth-btn" id="browsePresets" aria-controls="presetPanel">Presets</button>
+      <button class="synth-btn" id="openPatches" aria-haspopup="dialog">Patches</button>
+      <button class="synth-btn" id="rackMenu" aria-expanded="false" aria-controls="rackTools">More</button>
+      <div id="rackTools">
+        <button class="synth-btn" id="tidyBtn" title="Arrange modules in signal order">Tidy</button>
+        <button class="synth-btn" id="kbToggleBtn">Minimize keys</button>
+        <button class="synth-btn" id="seqToggleBtn" aria-controls="seqPanel" aria-expanded="false">Sequencer</button>
+        <button class="synth-btn" id="recordBtn" title="Record a performance to download">● Record</button>
+        <button class="synth-btn" id="saveAB" title="Remember this patch for comparison in this tab">Save A</button>
+        <button class="synth-btn" id="swapAB" disabled>Recall A</button>
+        <button class="synth-btn" id="sharePatchBtn" title="Copy a link to this patch">Share patch</button>
+        <button class="synth-btn" id="kbToggle" aria-controls="kbPanel">Guide</button>
+        <button class="synth-btn danger" id="clearAllBtn">Clear</button>
+        <button class="midi-badge synth-btn" id="midiBadge">Enable MIDI</button>
+        <select class="midi-out-select" id="midiOutSelect" hidden aria-label="MIDI output" title="Send notes to a DAW via a MIDI port">
           <option value="">MIDI Out: Off</option>
         </select>
       </div>
-      <div class="synth-toolbar-section">
-        <button class="synth-btn" id="tidyBtn" title="Lay the rack out left-to-right in signal order">⌗ Tidy</button>
-        <button class="synth-btn" id="recordBtn" title="Record your jam to an audio file you can download and share">● Record</button>
-        <button class="synth-btn" id="sharePatchBtn" title="Copy a link to this exact patch — sound design you can send to anyone">⤴ Share Patch</button>
-        <button class="synth-btn danger" id="clearAllBtn">✕ Clear</button>
+    </div>
+
+    <div class="lab-head">
+      <div class="lab-identity">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".85">
+          <circle r="46" stroke-dasharray="1 3.014" stroke-width="4"/>
+          <circle r="40"/><circle r="29" opacity=".46"/>
+          <path d="M0 -37 32 18H-32ZM0 37 32 -18H-32Z" opacity=".65"/>
+          <path d="M-44 0H-29C-15 -34 15 34 29 0H44M-29 0C-15 34 15 -34 29 0" stroke="var(--glow)" stroke-width="1.6"/>
+          <path d="M0 -48V-22M0 22V48"/><circle r="5" fill="var(--sky-deep)"/>
+        </svg>
+        <div>
+          <h1>Modular Synth</h1>
+          <div id="presetNow">Twin Saws</div>
+          <div id="routeSummary" aria-live="polite"></div>
+        </div>
       </div>
+      <section class="lab-screen" aria-label="Master output monitor">
+        <div class="lab-monitor">
+          <button id="modeFFT" aria-pressed="true">Spectrum</button>
+          <button id="modeWave" aria-pressed="false">Waveform</button>
+          <span id="scopePeak"></span>
+          <button id="freezeScope" aria-pressed="false" title="Freeze the display while audio continues">Hold</button>
+        </div>
+        <canvas id="scope" aria-label="Live master spectrum"></canvas>
+      </section>
+    </div>
+    <div id="pathBar">
+      <label for="traceModule">Signal path</label>
+      <select id="traceModule"><option value="">All modules</option></select>
+      <div id="routeLinks" aria-label="Connections"></div>
     </div>
 
     <!-- Canvas -->
@@ -1485,7 +1358,7 @@
   </div>
 
   <!-- Step Sequencer -->
-  <div class="seq-panel" id="seqPanel" aria-label="Step Sequencer">
+  <div class="seq-panel" id="seqPanel" inert aria-label="Step Sequencer">
     <div class="seq-controls">
       <div class="seq-group">
         <button class="synth-btn" id="seqPlayBtn">▶ Play</button>
@@ -1500,18 +1373,18 @@
       </div>
       <div class="seq-group">
         <span class="seq-label">BPM</span>
-        <button class="synth-btn" id="seqBpmDown">−</button>
-        <input class="seq-input" id="seqBpm" type="number" min="40" max="300" value="120" inputmode="numeric">
-        <button class="synth-btn" id="seqBpmUp">+</button>
+        <button class="synth-btn" id="seqBpmDown" aria-label="Decrease tempo">−</button>
+        <input class="seq-input" id="seqBpm" aria-label="Tempo in BPM" type="number" min="40" max="300" value="120" inputmode="numeric">
+        <button class="synth-btn" id="seqBpmUp" aria-label="Increase tempo">+</button>
       </div>
       <div class="seq-group">
         <span class="seq-label">Swing</span>
-        <input class="seq-input" id="seqSwing" type="number" min="0" max="60" value="0" inputmode="numeric">
+        <input class="seq-input" id="seqSwing" aria-label="Swing percentage" type="number" min="0" max="60" value="0" inputmode="numeric">
         <span class="seq-readout" id="seqSwingOut">0%</span>
       </div>
       <div class="seq-group">
         <span class="seq-label">Gate</span>
-        <input class="seq-input" id="seqGate" type="number" min="10" max="100" value="80" inputmode="numeric">
+        <input class="seq-input" id="seqGate" aria-label="Gate percentage" type="number" min="10" max="100" value="80" inputmode="numeric">
         <span class="seq-readout">%</span>
       </div>
       <div class="seq-group">
@@ -1564,17 +1437,40 @@
       <span class="preset-panel-blurb" id="presetPanelBlurb"></span>
       <button class="piano-oct-btn tg-close" id="presetPanelClose" title="Close">✕</button>
     </div>
+    <div class="lab-categories">
+        <button class="synth-btn preset preset-cat" data-cat="keys" title="Pianos, bells, boxes, organs">Keys</button>
+        <button class="synth-btn preset preset-cat" data-cat="pads" title="Slow, wide chords">Pads</button>
+        <button class="synth-btn preset preset-cat" data-cat="bass" title="The floor">Bass</button>
+        <button class="synth-btn preset preset-cat" data-cat="leads" title="One voice out front">Leads</button>
+        <button class="synth-btn preset preset-cat" data-cat="plucks" title="Short notes that want to be many">Plucks &amp; Arps</button>
+        <button class="synth-btn preset preset-cat" data-cat="texture" title="Weather, machines, space">Texture &amp; FX</button>
+        <button class="synth-btn preset surprise" id="presetRandom" title="Load a sound you didn't choose">Surprise me</button>
+    </div>
     <div class="preset-grid" id="presetGrid"></div>
   </div>
 
   <div class="audio-status" id="audioStatus">◇ audio suspended</div>
 
   <!-- Knowledge Base -->
-  <button class="kb-toggle" id="kbToggle" title="Synth Guide">📖</button>
+  <dialog id="patchLibrary" aria-labelledby="patchTitle">
+    <form method="dialog"><button class="synth-btn" aria-label="Close patches">✕</button></form>
+    <h2 id="patchTitle">My patches</h2>
+    <p>Save the rack, cables and modulation in this browser. Recordings, live inputs and sequencer patterns stay separate.</p>
+    <form id="patchForm">
+      <input type="text" id="patchName" aria-label="Patch name" placeholder="Name your sound" maxlength="48" required>
+      <button class="synth-btn">Save patch</button>
+    </form>
+    <p id="patchStatus" role="status"></p>
+    <div id="patchList"></div>
+  </dialog>
   <div class="kb-panel" id="kbPanel">
-    <h3>📖 Synth Guide</h3>
+    <button class="synth-btn" id="closeGuide" style="float:right">Close</button>
+    <h3>Synth Guide</h3>
+    <p>Choose <strong>Start Audio</strong> and play a note. Try Twin Saws, switch to Spectrum and lower the Filter cutoff. Watch the high frequencies fade. Hold freezes the display while you keep playing.</p>
+    <p>Choose a module under <strong>Signal path</strong> to see what feeds it and where it goes. Follow a connection by selecting its name. A dashed line means one module controls a parameter on another. Press Enter on two ports to connect them. Focus a cable and press Delete to disconnect it.</p>
+    <p>Select <strong>Patches</strong> to save a sound in this browser. Save A and Recall A let you compare two versions in the current tab. On smaller screens, look under More for these controls, the sequencer and recording.</p>
 
-    <p><strong>You don't have to wire anything.</strong> Click <code>Osc</code> and you have a working synth — an Output appears and the cable is drawn for you. Every module you add after that joins the signal path automatically, <em>at the point where it belongs</em>: sources stack in parallel at the front, then tone (Filter, EQ), then shape (Envelope), then level and position (Gain, Pan), then space (Chorus, Delay, Reverb), then the glue (Compressor, Limiter) just before the Output. Add a Filter after a Reverb and it lands <em>before</em> it, where a filter goes — the order you click things in doesn't decide the order you hear them in. Delete something and the chain closes over the gap. Hit a <strong>preset</strong> up top for a finished patch in one click.</p>
+    <p><strong>You don't have to wire anything.</strong> Choose <code>+ Module → Oscillator</code> and you have a working synth — an Output appears and the cable is drawn for you. Every module you add after that joins the signal path automatically, <em>at the point where it belongs</em>: sources stack in parallel at the front, then tone (Filter, EQ), then shape (Envelope), then level and position (Gain, Pan), then space (Chorus, Delay, Reverb), then the glue (Compressor, Limiter) just before the Output. Add a Filter after a Reverb and it lands <em>before</em> it, where a filter goes — the order you click things in doesn't decide the order you hear them in. Delete something and the chain closes over the gap. Hit a <strong>preset</strong> up top for a finished patch in one click.</p>
 
     <h3>Changing the order</h3>
     <p>Order is the whole of sound design, so it's a choice, not a consequence of what you plugged in first. Use the <code>◂</code> <code>▸</code> arrows in a module's header to walk it up and down the chain — filter before delay is a different instrument than delay before filter. <code>⌗ Tidy</code> re-lays the rack out left-to-right in signal order, so what you see matches what you hear.</p>
@@ -1744,9 +1640,9 @@
     <h3>MIDI — Controllers and DAWs</h3>
     <dl>
       <dt>Play from a MIDI controller</dt>
-      <dd>Plug in a USB MIDI keyboard and allow MIDI access when Chrome prompts you. The <code>MIDI: Connected</code> badge confirms it. CC1 (mod wheel) sweeps filter cutoff; CC74 sweeps resonance, on every <code>Filter</code> module in the patch.</dd>
+      <dd>Plug in a USB MIDI keyboard, select <code>Enable MIDI</code> (under <code>More</code> on a small screen) and allow access when Chrome prompts you. The <code>MIDI: Connected</code> badge confirms it. CC1 (mod wheel) sweeps filter cutoff; CC74 sweeps resonance, on every <code>Filter</code> module in the patch.</dd>
       <dt>Send notes out to Logic Pro X</dt>
-      <dd>The <code>MIDI Out</code> dropdown sends every note this page plays — piano keys, MIDI controller passthrough, and the step sequencer — to an external MIDI port in real time, so Logic Pro X can record or play them through one of its own instruments. Requires three things: <strong>(1) Chrome or Edge</strong> — Web MIDI isn't supported in Safari or Firefox. <strong>(2) A virtual MIDI port</strong> — on macOS, open <em>Audio MIDI Setup → Window → Show MIDI Studio</em>, double-click <em>IAC Driver</em>, check <em>Device is online</em>, and make sure it has at least one port (the default "Bus 1" is fine). <strong>(3) A Logic Pro track listening on that port</strong> — create or select a Software Instrument track, open the track's input in the inspector, and set it to receive from the IAC bus you just enabled (or "All Inputs"). Once that's done, pick the IAC bus from the <code>MIDI Out</code> dropdown here — notes play through your local patch <em>and</em> get sent to Logic at the same time.</dd>
+      <dd>After you enable MIDI, the <code>MIDI Out</code> dropdown sends every note this page plays — piano keys, MIDI controller passthrough, and the step sequencer — to an external MIDI port in real time, so Logic Pro X can record or play them through one of its own instruments. Requires three things: <strong>(1) Chrome or Edge</strong> — Web MIDI isn't supported in Safari or Firefox. <strong>(2) A virtual MIDI port</strong> — on macOS, open <em>Audio MIDI Setup → Window → Show MIDI Studio</em>, double-click <em>IAC Driver</em>, check <em>Device is online</em>, and make sure it has at least one port (the default "Bus 1" is fine). <strong>(3) A Logic Pro track listening on that port</strong> — create or select a Software Instrument track, open the track's input in the inspector, and set it to receive from the IAC bus you just enabled (or "All Inputs"). Once that's done, pick the IAC bus from the <code>MIDI Out</code> dropdown here — notes play through your local patch <em>and</em> get sent to Logic at the same time.</dd>
     </dl>
 
     <h3>Building a Sound</h3>
@@ -1767,7 +1663,7 @@
     </ul>
   </div>
 
-  <script src="scripts.js?v=69"></script>
+  <script src="scripts.js?v=70"></script>
   <script src="lib/tone.min.js"></script>
   <script>
   /* ═══════════════════════════════════════════════
@@ -2001,34 +1897,58 @@
   // Lay the rack out in reading order — sources, then the chain in signal
   // order, then modulators — wrapping to a new row when the canvas runs out
   // of width, so the picture on screen matches the path through the audio.
-  // Measured rather than assumed, because module cards are narrower on phones —
-  // a fixed desktop step would stack everything into a single column there.
-  function chainMetrics() {
+  function rackOrder() {
     const list = Object.values(modules);
-    const w = list.length ? Math.max(...list.map(m => m.el.offsetWidth || 0)) : 0;
-    const h = list.length ? Math.max(...list.map(m => m.el.offsetHeight || 0)) : 0;
-    const margin = synthCanvas.clientWidth < 600 ? 16 : 40;
-    const stepX = (w || 220) + 30;
-    const stepY = Math.max(160, h || 0) + 26;
-    return { margin, stepX, stepY, perRow: Math.max(1, Math.floor((synthCanvas.clientWidth - margin) / stepX)) };
+    const first = [...list.filter(isSource), ...actualChain()];
+    return [...first, ...list.filter(m => !first.includes(m) && !isMod(m)), ...list.filter(isMod)];
   }
-  function autoSlot(index, mx) {
-    const m = mx || chainMetrics();
-    return { x: m.margin + (index % m.perRow) * m.stepX, y: 20 + Math.floor(index / m.perRow) * m.stepY };
+
+  function sizeRack() {
+    const width = synthCanvas.clientWidth;
+    const gap = width < 760 ? 16 : 24;
+    const edge = width < 760 ? 18 : 32;
+    const usable = width - 2 * edge;
+    const cols = Math.max(1, Math.floor((usable + gap) / (205 + gap)));
+    const card = Math.min(cols === 1 ? 370 : 290, Math.floor((usable + gap) / cols) - gap);
+    synthCanvas.style.setProperty('--card', card + 'px');
+    return { cols, gap, card, width };
   }
   function tidyLayout() {
-    const sources = Object.values(modules).filter(isSource);
-    const chain = actualChain();
-    const placed = new Set([...sources, ...chain].map(m => m.id));
-    const rest = Object.values(modules).filter(m => !placed.has(m.id) && !isMod(m));
-    const mods = Object.values(modules).filter(isMod);
-    const mx = chainMetrics();
-    [...sources, ...chain, ...rest, ...mods].forEach((m, i) => {
-      const p = autoSlot(i, mx);
-      m.el.style.left = p.x + 'px';
-      m.el.style.top = p.y + 'px';
-    });
+    const { cols, gap, card, width } = sizeRack();
+    const order = rackOrder();
+    let y = 18;
+    for (let offset = 0; offset < order.length; offset += cols) {
+      const row = order.slice(offset, offset + cols);
+      const left = Math.round((width - (row.length * (card + gap) - gap)) / 2);
+      const height = Math.max(...row.map(m => m.el.offsetHeight));
+      row.forEach((m, i) => {
+        m.el.style.left = left + i * (card + gap) + 'px';
+        m.el.style.top = y + 'px';
+        if (m.redrawADSR) m.redrawADSR();
+      });
+      y += height + 54;
+    }
     updateCablePositions();
+  }
+
+  // Preserve a hand-placed rack whenever it still fits. Shared links can
+  // arrive from a much wider screen, so check for overlap as well as clipping.
+  function fitRack() {
+    if (!userMovedModules) return tidyLayout();
+    sizeRack();
+    const cards = Object.values(modules).map(m => m.el);
+    if (cards.some((el,i) => el.offsetLeft < 0 || el.offsetTop < 0 ||
+        el.offsetLeft + el.offsetWidth > synthCanvas.clientWidth ||
+        cards.slice(0,i).some(other =>
+          Math.abs(other.offsetLeft - el.offsetLeft) < el.offsetWidth &&
+          el.offsetTop < other.offsetTop + other.offsetHeight &&
+          other.offsetTop < el.offsetTop + el.offsetHeight))) {
+      userMovedModules = false;
+      tidyLayout();
+    } else {
+      Object.values(modules).forEach(m => m.redrawADSR?.());
+      updateCablePositions();
+    }
   }
 
   // ─── MODULATION TARGETS ───
@@ -2121,7 +2041,8 @@
       patchSvg.appendChild(el);
       return { from: c.from, to: c.to, param: c.param, el };
     });
-    positionModCables();
+    updateCablePositions();
+    rackChanged();
   }
   function positionModCables() {
     if (!modCables.length) return;
@@ -2163,7 +2084,7 @@
     await Tone.start();
     console.log('Audio context state:', Tone.context.state);
     console.log('Sample rate:', Tone.context.sampleRate, 'Hz');
-    document.getElementById('startAudioBtn').textContent = '◈ Audio Running';
+    document.getElementById('startAudioBtn').textContent = '◈ Audio on';
     document.getElementById('startAudioBtn').classList.add('active');
     document.getElementById('startAudioBtn').classList.remove('start-audio');
     audioStatusEl.textContent = '◈ audio running';
@@ -2178,7 +2099,7 @@
   const CATEGORY_COLORS = {
     source: '#00e5ff',
     shape:  '#e8a87c',
-    mod:    '#7b68ee',
+    mod:    '#ae98ff',
     mix:    '#6aad73',
     space:  '#ffa050',
     out:    '#f0e8d8'
@@ -2274,7 +2195,7 @@
       outputs: ['out'],
       controls: [
         { id: 'type', type: 'select', options: ['sine','sawtooth','square','triangle'], default: 'sine', label: 'Wave' },
-        { id: 'frequency', type: 'range', min: 0.1, max: 30, default: 2, step: 0.1, label: 'Rate', unit: 'Hz' },
+        { id: 'frequency', type: 'range', min: 0.01, max: 30, default: 2, step: 0.01, label: 'Rate', unit: 'Hz' },
         { id: 'min', type: 'range', min: -1000, max: 1000, default: -100, step: 1, label: 'Min', unit: '' },
         { id: 'max', type: 'range', min: -1000, max: 10000, default: 100, step: 1, label: 'Max', unit: '' },
       ],
@@ -2482,7 +2403,7 @@
     },
     limiter: {
       title: 'Limiter',
-      glyph: '⛔',
+      glyph: '⊣',
       category: 'mix',
       inputs: ['in'],
       outputs: ['out'],
@@ -2505,7 +2426,7 @@
       inputs: ['in'],
       outputs: ['out'],
       controls: [
-        { id: 'attack', type: 'range', min: 0.001, max: 2, default: 0.1, step: 0.001, label: 'Atk', unit: 's' },
+        { id: 'attack', type: 'range', min: 0.001, max: 4, default: 0.1, step: 0.001, label: 'Atk', unit: 's' },
         { id: 'decay', type: 'range', min: 0.001, max: 2, default: 0.3, step: 0.001, label: 'Dec', unit: 's' },
         { id: 'sustain', type: 'range', min: 0, max: 1, default: 0.7, step: 0.01, label: 'Sus', unit: '' },
         { id: 'release', type: 'range', min: 0.001, max: 5, default: 1, step: 0.001, label: 'Rel', unit: 's' },
@@ -2533,7 +2454,7 @@
       inputs: [],
       outputs: ['out'],
       controls: [
-        { id: 'attack', type: 'range', min: 0.001, max: 2, default: 0.005, step: 0.001, label: 'Atk', unit: 's' },
+        { id: 'attack', type: 'range', min: 0.001, max: 4, default: 0.005, step: 0.001, label: 'Atk', unit: 's' },
         { id: 'decay', type: 'range', min: 0.001, max: 2, default: 0.25, step: 0.001, label: 'Dec', unit: 's' },
         { id: 'sustain', type: 'range', min: 0, max: 1, default: 0, step: 0.01, label: 'Sus', unit: '' },
         { id: 'release', type: 'range', min: 0.001, max: 5, default: 0.2, step: 0.001, label: 'Rel', unit: 's' },
@@ -2561,7 +2482,7 @@
     },
     output: {
       title: 'Output',
-      glyph: '🔊',
+      glyph: '◉',
       category: 'out',
       inputs: ['in'],
       outputs: [],
@@ -2590,7 +2511,7 @@
     // Auto-start audio context on first interaction (mobile fix)
     if (Tone.context.state !== 'running') {
       Tone.start().then(() => {
-        document.getElementById('startAudioBtn').textContent = '◈ Audio Running';
+        document.getElementById('startAudioBtn').textContent = '◈ Audio on';
         document.getElementById('startAudioBtn').classList.add('active');
         document.getElementById('startAudioBtn').classList.remove('start-audio');
         audioStatusEl.textContent = '◈ audio running';
@@ -2600,16 +2521,15 @@
     const id = 'mod_' + (moduleIdCounter++);
     // How many of this type already exist — used to name them apart ("Filter 2")
     // in the modulation target list.
-    const num = Object.values(modules).filter(m => m.type === type).length + 1;
+    const used = new Set(Object.values(modules).filter(m => m.type === type).map(m => m.num));
+    let num = 1;
+    while (used.has(num)) num++;
 
-    // Default position: auto-added modules land in the next layout slot so the
-    // rack reads left-to-right in signal order instead of scattering.
-    if (x === undefined && opts.auto && !userMovedModules) {
-      const slot = autoSlot(Object.keys(modules).length);
-      x = slot.x; y = slot.y;
-    }
-    if (x === undefined) x = 60 + Math.random() * (synthCanvas.clientWidth - 300);
-    if (y === undefined) y = 20 + Math.random() * 200;
+    // New cards in a custom layout go below the last row.
+    if (x === undefined) x = 18;
+    if (y === undefined) y = userMovedModules
+      ? 32 + Math.max(0, ...Object.values(modules).map(m => m.el.offsetTop + m.el.offsetHeight))
+      : 18;
 
     // Collect default params
     const params = {};
@@ -2622,6 +2542,10 @@
     const el = document.createElement('div');
     el.className = 'synth-module';
     el.id = id;
+    el.tabIndex = -1;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', def.title + ' ' + num);
+    el.style.setProperty('--accent', CATEGORY_COLORS[def.category]);
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.borderLeftColor = CATEGORY_COLORS[def.category] || CATEGORY_COLORS.source;
@@ -2636,7 +2560,7 @@
 
     let html = `<div class="module-header" data-drag="${id}">
       <span class="module-title">${def.glyph} ${def.title}${num > 1 ? ' ' + num : ''}</span>
-      <span class="module-actions">${moveBtns}<button class="module-close" onclick="removeModule('${id}')">&times;</button></span>
+      <span class="module-actions">${moveBtns}<button class="module-close" aria-label="Remove ${def.title} ${num}" onclick="removeModule('${id}')">&times;</button></span>
     </div><div class="module-body">`;
 
     if (type === 'output') {
@@ -2648,7 +2572,7 @@
       if (c.type === 'select') {
         html += `<div class="module-control">
           <label>${c.label}</label>
-          <select data-module="${id}" data-param="${c.id}" onchange="updateParam('${id}','${c.id}',this.value)">
+          <select aria-label="${def.title} ${num} ${c.label}" data-module="${id}" data-param="${c.id}" onchange="updateParam('${id}','${c.id}',this.value)">
             ${c.options.map(o => `<option value="${o}"${o === c.default ? ' selected' : ''}>${o}</option>`).join('')}
           </select>
         </div>`;
@@ -2657,7 +2581,7 @@
           <button type="button" class="synth-btn audioin-btn" id="micBtn_${id}"
                   style="font-size:0.55rem;padding:0.25rem 0.4rem;"
                   onclick="openAudioIn('${id}')">Enable</button>
-          <select class="audioin-device" id="micDev_${id}" style="flex:1;min-width:0;"
+          <select aria-label="Audio input device" class="audioin-device" id="micDev_${id}" style="flex:1;min-width:0;"
                   onchange="openAudioIn('${id}', this.value)" disabled>
             <option value="">no input yet</option>
           </select>
@@ -2673,7 +2597,7 @@
         const displayVal = Number(c.default).toFixed(c.step < 1 ? (c.step < 0.01 ? 3 : 2) : 0);
         html += `<div class="module-control"${c.hint ? ` title="${c.hint}"` : ''}>
           <label>${c.label}</label>
-          <input type="range" class="synth-slider" min="${c.min}" max="${c.max}" value="${c.default}" step="${c.step}"
+          <input type="range" class="synth-slider" aria-label="${def.title} ${num} ${c.label} ${c.unit || ''}" min="${c.min}" max="${c.max}" value="${c.default}" step="${c.step}"
             data-module="${id}" data-param="${c.id}"
             oninput="updateParam('${id}','${c.id}',parseFloat(this.value)); this.nextElementSibling.textContent=parseFloat(this.value).toFixed(${c.step < 1 ? (c.step < 0.01 ? 3 : 2) : 0})+'${c.unit}'">
           <span class="slider-value">${displayVal}${c.unit}</span>
@@ -2692,7 +2616,7 @@
     if (def.category === 'mod') {
       html += `<div class="module-control mod-route">
         <label>Drives</label>
-        <select class="mod-target-select" data-modfrom="${id}" onchange="setModTarget('${id}', this.value)">
+        <select aria-label="Modulation target" class="mod-target-select" data-modfrom="${id}" onchange="setModTarget('${id}', this.value)">
           <option value="">— not routed —</option>
         </select>
       </div>`;
@@ -2702,14 +2626,14 @@
     html += `<div class="module-ports">`;
     html += `<div class="port-group inputs">`;
     def.inputs.forEach(p => {
-      html += `<div class="port input" data-module="${id}" data-port="${p}" data-dir="input">
+      html += `<div role="button" tabindex="0" aria-label="${def.title} ${num} input ${p}" class="port input" data-module="${id}" data-port="${p}" data-dir="input">
         <span class="port-circle" id="port_${id}_${p}"></span>
         <span class="port-label">${p}</span>
       </div>`;
     });
     html += `</div><div class="port-group outputs">`;
     def.outputs.forEach(p => {
-      html += `<div class="port output" data-module="${id}" data-port="${p}" data-dir="output">
+      html += `<div role="button" tabindex="0" aria-label="${def.title} ${num} output ${p}" class="port output" data-module="${id}" data-port="${p}" data-dir="output">
         <span class="port-label">${p}</span>
         <span class="port-circle" id="port_${id}_${p}"></span>
       </div>`;
@@ -2719,6 +2643,7 @@
     html += `</div>`;
     el.innerHTML = html;
     synthCanvas.appendChild(el);
+    el.querySelectorAll('.synth-slider').forEach(paintSlider);
 
     modules[id] = { id, type, def, params, audio, el, num };
     setupDrag(el, id);
@@ -2764,6 +2689,7 @@
     chainChanged();
     if (opts.auto && !opts.noPatch) rerouteHeldNotes();   // anything held plays through it too
 
+    if (opts.auto && !opts.noPatch && userMovedModules) fitRack();
     if (window.Analytics) Analytics.Synth.moduleAdded(type);
     return id;
   }
@@ -2968,12 +2894,19 @@
     live.forEach(m => {
       updateParam(m.id, 'gain', 0);
       const slider = m.el.querySelector('[data-param="gain"]');
-      if (slider) { slider.value = 0; if (slider.nextElementSibling) slider.nextElementSibling.textContent = '0.00'; }
+      if (slider) { slider.value = 0; paintSlider(slider); if (slider.nextElementSibling) slider.nextElementSibling.textContent = '0.00'; }
       micStatus(m.id, '⚠ Feedback — level cut. Use headphones, then raise it.', 'err');
     });
   }
 
   // ─── UPDATE PARAM ───
+  function paintSlider(slider) {
+    const span = Number(slider.max) - Number(slider.min);
+    slider.style.setProperty('--fill', (span ? 100 * (slider.valueAsNumber - Number(slider.min)) / span : 0) + '%');
+  }
+  synthCanvas.addEventListener('input', e => {
+    if (e.target.matches('.synth-slider')) paintSlider(e.target);
+  });
   function updateParam(moduleId, paramId, value) {
     const mod = modules[moduleId];
     if (!mod) return;
@@ -2995,7 +2928,7 @@
     const canvas = document.getElementById('adsr_' + id);
     if (!mod || !canvas) return;
     const ctx = canvas.getContext('2d');
-    const RANGE = { attack:[0.001,2], decay:[0.001,2], sustain:[0,1], release:[0.001,5] };
+    const RANGE = Object.fromEntries(mod.def.controls.map(c => [c.id, [c.min, c.max]]));
     const HOLD = 0.22; // fraction of width used for the (timeless) sustain band
 
     function dims() { return { w: canvas.clientWidth || 200, h: canvas.clientHeight || 54 }; }
@@ -3045,6 +2978,7 @@
       const slider = mod.el.querySelector(`input[data-param="${param}"]`);
       if (slider) {
         slider.value = val;
+        paintSlider(slider);
         const span = slider.nextElementSibling;
         if (span) span.textContent = param === 'sustain' ? val.toFixed(2) : val.toFixed(3) + 's';
       }
@@ -3092,6 +3026,7 @@
     if (!mod) return;
     // Note what fed this module and what it fed, so the chain can close over
     // the gap instead of going silent because one link was pulled out.
+    if (pendingPort?.moduleId === id) resetPending();
     const ups = feedersOf(id);
     const downs = cables.filter(c => c.from.moduleId === id && c.from.portName === 'out')
                         .map(c => c.to.moduleId);
@@ -3144,14 +3079,18 @@
 
   // ─── CLEAR ALL ───
   function clearAll() {
+    Array.from(activeNotes.keys()).forEach(n => voiceOff(n, true));
     killVoiceTails();
+    document.getElementById('traceModule').value = '';
+    document.getElementById('presetNow').textContent = 'Custom patch';
+    currentPreset = null;
     chainHealing = false;                       // nothing to heal when everything goes
     Object.keys(modules).forEach(id => removeModule(id));
     chainHealing = true;
     modules = {};
     cables = [];
     modConnections = [];
-    pendingPort = null;
+    resetPending();
     moduleIdCounter = 0;
     userMovedModules = false;
     chainChanged();
@@ -3176,12 +3115,12 @@
       return { t: m.type, x: parseInt(m.el.style.left) || 0, y: parseInt(m.el.style.top) || 0, p: params };
     });
     const cbl = cables
-      .map(c => [index[c.from.moduleId], c.from.portName, index[c.to.moduleId], c.to.portName])
+      .map(c => [index[c.from.moduleId], c.from.portName, index[c.to.moduleId], c.to.portName, c.auto])
       .filter(c => c[0] !== undefined && c[2] !== undefined);
     const mod = modConnections
       .map(c => [index[c.from], index[c.to], c.param])
       .filter(c => c[0] !== undefined && c[1] !== undefined);
-    return { v: 1, m: mods, c: cbl, x: mod };
+    return { v: 1, m: mods, c: cbl, x: mod, autoLayout: !userMovedModules };
   }
 
   function encodePatch(patch) {
@@ -3195,6 +3134,31 @@
     } catch (e) { return null; }
   }
 
+  // Check everything before clearing the current sound. Older shared racks
+  // omit the layout flag and the fifth (auto-routing) field on each cable.
+  function validRack(patch, allowPlaceholders = false) {
+    if (patch?.v !== 1 || !Array.isArray(patch.m) || !Array.isArray(patch.c) || !Array.isArray(patch.x)) return false;
+    const defs = [];
+    for (const m of patch.m) {
+      if (!m || !Object.hasOwn(MODULE_DEFS, m.t) || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return false;
+      const def = MODULE_DEFS[m.t];
+      if (!allowPlaceholders && def.controls.some(c => c.type === 'file' || c.type === 'device')) return false;
+      if (!m.p || typeof m.p !== 'object' || Array.isArray(m.p)) return false;
+      for (const [key, val] of Object.entries(m.p)) {
+        const ctrl = def.controls.find(c => c.id === key);
+        if (!ctrl) return false;
+        if (ctrl.type === 'select') {
+          if (!ctrl.options.includes(String(val))) return false;
+        } else if (ctrl.type !== 'range' || !Number.isFinite(val) || val < ctrl.min || val > ctrl.max) return false;
+      }
+      defs.push(def);
+    }
+    return patch.c.every(c => Array.isArray(c) && Number.isInteger(c[0]) && Number.isInteger(c[2]) &&
+        defs[c[0]]?.outputs.includes(c[1]) && defs[c[2]]?.inputs.includes(c[3])) &&
+      patch.x.every(c => Array.isArray(c) && Number.isInteger(c[0]) && Number.isInteger(c[1]) &&
+        defs[c[0]]?.category === 'mod' && MOD_TARGETS[patch.m[c[1]]?.t]?.some(t => t.param === c[2]));
+  }
+
   function buildPatch(patch) {
     if (!patch || !Array.isArray(patch.m)) return false;
     clearAll();
@@ -3203,9 +3167,10 @@
       if (id && md.p) Object.keys(md.p).forEach(k => setParam(id, k, md.p[k]));
       return id;
     });
-    (patch.c || []).forEach(c => { const a = newIds[c[0]], b = newIds[c[2]]; if (a && b) autoConnect(a, c[1], b, c[3]); });
+    (patch.c || []).forEach(c => { const a = newIds[c[0]], b = newIds[c[2]]; if (a && b) autoConnect(a, c[1], b, c[3], c[4] === true); });
     (patch.x || []).forEach(c => { const a = newIds[c[0]], b = newIds[c[1]]; if (a && b) modConnect(a, b, c[2]); });
-    userMovedModules = true;   // a shared patch carries its own layout — don't re-tidy it
+    userMovedModules = !patch.autoLayout;
+    fitRack();
     chainChanged();
     return true;
   }
@@ -3225,7 +3190,15 @@
     const m = location.hash.match(/[#&]p=([^&]+)/);
     if (!m) return;
     const patch = decodePatch(m[1]);
-    if (patch) { try { buildPatch(patch); synthToast('◈ Shared patch loaded — press a key to play'); } catch (e) { console.warn('patch restore failed', e); } }
+    if (validRack(patch, true) && patch.m.length) {
+      try {
+        buildPatch(patch);
+        document.getElementById('presetNow').textContent = 'Shared patch';
+        synthToast('Shared patch loaded. Press a key to play.');
+        return;
+      } catch (e) { clearAll(); }
+    }
+    synthToast('Could not open that patch. Loaded Twin Saws instead.');
   }
 
   let synthToastTimer = null;
@@ -3312,9 +3285,14 @@
         const s = Math.floor((Date.now() - jamStart) / 1000);
         btn.textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       }, 250);
-      synthToast('● Recording — play something, then hit the button again to stop');
+      document.getElementById('rackMenu').textContent = '● More';
+      btn.setAttribute('aria-label', 'Stop recording and download');
+      synthToast('Recording. Press the timer to stop and download.');
     } else {
       jamRecording = false;
+      document.getElementById('rackMenu').textContent = 'More';
+      btn.removeAttribute('aria-label');
+      btn.disabled = true;
       clearInterval(jamTimer);
       let blob = null;
       try { blob = await jamRecorder.stop(); } catch (e) {}
@@ -3322,6 +3300,7 @@
       try { jamRecorder.dispose(); } catch (e) {}
       jamRecorder = null;
       btn.classList.remove('recording');
+      btn.disabled = false;
       btn.textContent = '● Record';   // reset now; the save path re-labels it while encoding
       if (blob && blob.size > 0) {
         // Re-encoding a long take is not instant, so say so rather than
@@ -3381,10 +3360,16 @@
     document.querySelectorAll('.sy-pending, .sy-compatible, .sy-incompatible')
       .forEach(pt => pt.classList.remove('sy-pending', 'sy-compatible', 'sy-incompatible'));
   }
+  // Include manual cable edits in the route inspector as well as auto patches.
+  function rackChanged() {
+    synthCanvas.dispatchEvent(new Event('rackchange'));
+  }
   function connectInfos(a, b) {
     const from = a.dir === 'output' ? a : b;
     const to   = a.dir === 'output' ? b : a;
+    if (cables.some(c => c.from.el === from.el && c.to.el === to.el)) return;
     createCable(from, to);
+    rerouteHeldNotes();
   }
   function resetPending() { pendingPort = null; clearPatchHints(); }
 
@@ -3425,6 +3410,12 @@
         patchPress.previewLine.setAttribute('d', `M ${x1} ${y1} C ${x1} ${y1 + cp}, ${x2} ${y2 + cp}, ${x2} ${y2}`);
       }
     });
+    window.addEventListener('pointercancel', () => {
+      if (!patchPress) return;
+      patchPress.previewLine.remove();
+      patchPress = null;
+      resetPending();
+    });
     window.addEventListener('pointerup', (e) => {
       if (!patchPress) return;
       const { from, previewLine, dragging } = patchPress;
@@ -3458,7 +3449,7 @@
     const outNode = fromMod.audio[from.portName] || fromMod.audio.out;
     const inNode = toMod.audio[to.portName] || toMod.audio.in;
     if (outNode && inNode) {
-      try { outNode.connect(inNode); } catch(e) { console.warn('Connect error:', e); }
+      try { outNode.connect(inNode); } catch(e) { console.warn('Connect error:', e); return; }
     }
 
     const color = CABLE_COLORS[cableColorIdx % CABLE_COLORS.length];
@@ -3472,9 +3463,23 @@
     patchSvg.appendChild(line);
 
     const cable = { from, to, el: line, color, auto: !!auto };
-    line.addEventListener('click', () => removeCableByRef(cable));
+    line.setAttribute('role', 'button');
+    line.setAttribute('aria-label', 'Disconnect ' + moduleLabel(fromMod) + ' from ' + moduleLabel(toMod));
+    line.setAttribute('tabindex', '0');
+    line.addEventListener('keydown', e => {
+      if (!['Enter', ' ', 'Delete'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      line.dispatchEvent(new Event('click'));
+      from.el.closest('.port').focus();
+    });
+    line.addEventListener('click', () => {
+      removeCableByRef(cable);
+      rerouteHeldNotes();
+    });
 
     cables.push(cable);
+    rackChanged();
 
     // Mark connected
     from.el.classList.add('connected');
@@ -3500,17 +3505,21 @@
     disconnectCable(cable);
     if (cable.el) cable.el.remove();
     cables = cables.filter(c => c !== cable);
+    rackChanged();
     if (window.Analytics) Analytics.Synth.cableRemoved();
   }
 
   // ─── CABLE POSITIONS ───
   function updateCablePositions() {
+    const height = Math.max(0, ...Object.values(modules).map(m => m.el.offsetTop + m.el.offsetHeight));
+    // Absolute cards don't contribute to the canvas's intrinsic height.
+    synthCanvas.style.height = (height + 100) + 'px';
+    const canvasRect = synthCanvas.getBoundingClientRect();
     cables.forEach(cable => {
       const fromCircle = document.getElementById(`port_${cable.from.moduleId}_${cable.from.portName}`);
       const toCircle = document.getElementById(`port_${cable.to.moduleId}_${cable.to.portName}`);
       if (!fromCircle || !toCircle) return;
 
-      const canvasRect = synthCanvas.getBoundingClientRect();
       const fromRect = fromCircle.getBoundingClientRect();
       const toRect = toCircle.getBoundingClientRect();
 
@@ -3521,7 +3530,7 @@
 
       // Bezier curve for nice droop
       const dx = Math.abs(x2 - x1);
-      const cp = Math.max(50, dx * 0.4);
+      const cp = Math.min(130, Math.max(62, dx * .42));
       const d = `M ${x1} ${y1} C ${x1} ${y1 + cp}, ${x2} ${y2 + cp}, ${x2} ${y2}`;
       cable.el.setAttribute('d', d);
     });
@@ -3546,25 +3555,27 @@
       document.addEventListener('mouseup', onEnd);
       document.addEventListener('touchmove', onMove, { passive: false });
       document.addEventListener('touchend', onEnd);
+      document.addEventListener('touchcancel', onEnd);
     }
 
     function onMove(e) {
       if (!dragging) return;
       e.preventDefault();
       const pt = e.touches ? e.touches[0] : e;
-      el.style.left = (origX + pt.clientX - startX) + 'px';
-      el.style.top = (origY + pt.clientY - startY) + 'px';
+      el.style.left = Math.max(0, Math.min(synthCanvas.clientWidth - el.offsetWidth, origX + pt.clientX - startX)) + 'px';
+      el.style.top = Math.max(0, origY + pt.clientY - startY) + 'px';
       updateCablePositions();
     }
 
     function onEnd() {
-      if (dragging) userMovedModules = true;   // your positions are yours from here on
+      if (dragging && (el.offsetLeft !== origX || el.offsetTop !== origY)) userMovedModules = true;
       dragging = false;
       el.classList.remove('dragging');
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseup', onEnd);
       document.removeEventListener('touchmove', onMove);
       document.removeEventListener('touchend', onEnd);
+      document.removeEventListener('touchcancel', onEnd);
     }
 
     header.addEventListener('mousedown', onStart);
@@ -3576,7 +3587,7 @@
     // Ensure audio context is running (required on mobile)
     if (Tone.context.state !== 'running') {
       await Tone.start();
-      document.getElementById('startAudioBtn').textContent = '◈ Audio Running';
+      document.getElementById('startAudioBtn').textContent = '◈ Audio on';
       document.getElementById('startAudioBtn').classList.add('active');
       document.getElementById('startAudioBtn').classList.remove('start-audio');
       audioStatusEl.textContent = '◈ audio running';
@@ -3587,7 +3598,6 @@
     const entry = PRESET_BY_ID[name];
     if (entry && entry.build) {
       entry.build();
-      tidyLayout();   // bank presets don't place modules; lay the rack out in signal order
       if (entry.arp) { Object.assign(arp, entry.arp); arpSyncUI(); arpSetOn(true); }
     } else if (name === 'drone') {
       const osc = addModule('oscillator', 60, 40);
@@ -4048,12 +4058,15 @@
       modConnect(menv, o1, 'frequency');
       synthToast('Play it low — an octave or two under middle C');
     }
-    userMovedModules = true;   // presets place their own modules — leave the layout alone
+    userMovedModules = false;
+    tidyLayout();
     chainChanged();
     currentPreset = entry ? entry.id : null;
     const now = document.getElementById('presetNow');
     if (now) now.textContent = entry ? entry.name : '';
-    if (entry && !(entry.arp || ['arp', 'chip'].includes(name))) synthToast('◈ ' + entry.name + ' — ' + entry.desc);
+    if (entry && innerWidth >= 740 && !(entry.arp || ['arp', 'chip'].includes(name))) {
+      synthToast(entry.name + ' · ' + entry.desc);
+    }
   }
 
   // Preset shorthand: make a module with its params, and wire a chain in order.
@@ -4075,6 +4088,7 @@
     const ctrl = mod.el.querySelector(`[data-param="${paramId}"]`);
     if (ctrl) {
       ctrl.value = value;
+      if (ctrl.type === 'range') paintSlider(ctrl);
       const valSpan = ctrl.nextElementSibling;
       if (valSpan && valSpan.classList.contains('slider-value')) {
         const cDef = mod.def.controls.find(c => c.id === paramId);
@@ -4111,9 +4125,9 @@
     return pan;
   }
 
-  // Update cables on scroll/resize
-  window.addEventListener('resize', updateCablePositions);
-  window.addEventListener('scroll', updateCablePositions);
+  // The canvas and cables scroll together. Only a change in geometry needs a redraw.
+  window.addEventListener('resize', fitRack);
+  document.fonts.ready.then(fitRack);
 
   // ═══════════════════════════════════════════════
   // MIDI INPUT & MUSICAL TYPING KEYBOARD
@@ -4783,11 +4797,15 @@
       return;
     }
     try {
+      midiBadge.disabled = true;
       midiAccess = await navigator.requestMIDIAccess();
+      midiOutSelect.hidden = false;
       midiAccess.onstatechange = updateMIDIDevices;
       updateMIDIDevices();
     } catch(e) {
-      midiBadge.textContent = 'MIDI: Denied';
+      midiBadge.textContent = 'Retry MIDI';
+      midiBadge.disabled = false;
+      synthToast('MIDI unavailable. Check your browser’s MIDI permission.');
     }
   }
 
@@ -4876,7 +4894,8 @@
   function toggleKeyboard() {
     const btn = document.getElementById('kbToggleBtn');
     const minimized = pianoContainer.classList.toggle('minimized');
-    btn.textContent = minimized ? '⌨ Keyboard' : '⌨ Minimize';
+    pianoContainer.inert = minimized;
+    btn.textContent = minimized ? 'Show keys' : 'Minimize keys';
     if (window.Analytics) Analytics.Synth.kbToggled(!minimized);
   }
 
@@ -4976,7 +4995,7 @@
 
   document.addEventListener('keydown', (e) => {
     // Fast rejection paths
-    if (e.repeat) return;
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || document.getElementById('patchLibrary').open) return;
 
     const targetTag = e.target.tagName;
     if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT') return;
@@ -5288,8 +5307,6 @@
   // status pill can sit above it at any pad count or screen size.
   function tpUpdateChrome() {
     document.body.classList.toggle('pads-open', padsMode);
-    const h = padsMode ? pianoContainer.getBoundingClientRect().height : 0;
-    document.documentElement.style.setProperty('--pads-h', Math.round(h) + 'px');
     updateDockHeight();
   }
 
@@ -5342,7 +5359,8 @@
   // Init
   buildPiano();
   initTouchPads();
-  initMIDI();
+  // Opening a synth shouldn't request hardware access before the musician asks.
+  midiBadge.addEventListener('click', initMIDI);
 
   // Octave buttons — the on-screen, discoverable version of Z/X
   tapHandler(document.getElementById('octDownBtn'), () => setOctave(keyboardOctave - 1));
@@ -6603,7 +6621,7 @@
     // Respect the same audio gate the rest of the page uses
     if (Tone.context.state !== 'running') {
       await Tone.start();
-      document.getElementById('startAudioBtn').textContent = '◈ Audio Running';
+      document.getElementById('startAudioBtn').textContent = '◈ Audio on';
       document.getElementById('startAudioBtn').classList.add('active');
       document.getElementById('startAudioBtn').classList.remove('start-audio');
       audioStatusEl.textContent = '◈ audio running';
@@ -6702,10 +6720,6 @@
     if (typeof seqSyncSynthLevel === 'function') seqSyncSynthLevel();
     const minimized = pianoContainer.classList.contains('minimized');
     document.body.classList.toggle('piano-visible', !minimized);
-    if (!minimized) {
-      const h = pianoContainer.getBoundingClientRect().height;
-      document.documentElement.style.setProperty('--piano-h', h + 'px');
-    }
     updateDockHeight();
   }
 
@@ -6724,6 +6738,7 @@
     const pianoOpen = pianoContainer && !pianoContainer.classList.contains('minimized');
     // The piano container holds the pads too, so its height covers both.
     let h = pianoOpen ? pianoContainer.offsetHeight : 0;
+    document.documentElement.style.setProperty('--piano-h', h + 'px');
     // The sequencer docks on top of the piano when the piano is showing.
     if (seq && seq.classList.contains('open')) h += seq.offsetHeight;
     document.documentElement.style.setProperty('--dock-h', Math.round(h) + 'px');
@@ -6870,6 +6885,8 @@
     // Toggle panel open/close
     tapHandler(document.getElementById('seqToggleBtn'), () => {
       const open = seqPanelEl.classList.toggle('open');
+      seqPanelEl.inert = !open;
+      document.getElementById('seqToggleBtn').setAttribute('aria-expanded', String(open));
       document.getElementById('seqToggleBtn').classList.toggle('active', open);
       if (open) { seqUpdateDock(); seqSyncWidths(); }
       updateDockHeight();
@@ -6881,58 +6898,18 @@
   window.addEventListener('resize', seqUpdateDock);
   seqUpdateDock();
 
-  // ─── STARFIELD (shared with site) ───
-  (function initStars() {
-    const c = document.getElementById('stars');
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
-    resize();
-    window.addEventListener('resize', resize);
-    const stars = Array.from({length: 200}, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height,
-      r: Math.random() * 1.5, a: Math.random(), s: Math.random() * 0.005 + 0.001
-    }));
-    function draw() {
-      ctx.clearRect(0, 0, c.width, c.height);
-      stars.forEach(s => {
-        s.a += s.s;
-        const alpha = 0.3 + Math.sin(s.a) * 0.3;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(240,232,216,${alpha})`;
-        ctx.fill();
-      });
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
-
-  // ─── TOUCH-SAFE BUTTON HANDLERS ───
-  // iOS Safari eats onclick in scrollable containers. Use touchend + click with dedup.
+  // Use the native button activation. A touchend also fires when the user
+  // scrolls through the preset library and must never replace the rack.
   function tapHandler(el, fn) {
-    let touched = false;
-    el.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      touched = true;
-      fn();
-      setTimeout(() => { touched = false; }, 400);
-    }, { passive: false });
-    el.addEventListener('click', (e) => {
-      if (touched) return; // already fired via touch
-      fn();
-    });
+    el.addEventListener('click', () => fn());
   }
 
   // Start Audio
   tapHandler(document.getElementById('startAudioBtn'), startAudio);
 
-  // Add module buttons — each one wires itself into the signal chain
-  document.querySelectorAll('[data-add]').forEach(btn => {
-    tapHandler(btn, () => addModule(btn.dataset.add, undefined, undefined, { auto: true }));
-  });
 
-  // ─── MODULE PALETTE (phones) ───
+
+  // ─── MODULE PALETTE ───
   // Built from MODULE_DEFS rather than from the toolbar markup, so a module
   // added to the rack later appears here without anyone remembering to.
   const CAT_ORDER = [
@@ -6960,15 +6937,21 @@
     });
     body.innerHTML = html;
     body.querySelectorAll('[data-mp]').forEach(el => {
-      tapHandler(el, () => { addModule(el.dataset.mp, undefined, undefined, { auto: true }); modulePaletteClose(); });
+      tapHandler(el, () => {
+        const id = addModule(el.dataset.mp, undefined, undefined, { auto: true });
+        modulePaletteClose();
+        modules[id]?.el.scrollIntoView({ block: 'nearest' });
+      });
     });
     const strip = body.querySelector('[data-mp-strip]');
     if (strip) tapHandler(strip, () => { addChannelStrip(); modulePaletteClose(); });
     body.dataset.built = '1';
   }
   function modulePaletteOpen() {
+    presetPanelClose();
     modulePaletteBuild();
     const panel = document.getElementById('modulePalette');
+    panel.scrollTop = 0;
     const tb = document.querySelector('.synth-toolbar');
     if (tb) panel.style.top = (tb.getBoundingClientRect().bottom + 6) + 'px';
     panel.hidden = false;
@@ -7455,10 +7438,12 @@
   // panel of cards with a name and a line about when you'd want it.
   function presetPanelOpen(cat) {
     const panel = document.getElementById('presetPanel');
+    panel.scrollTop = 0;
     const info = PRESET_CATS[cat];
     document.querySelectorAll('.preset-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
     document.getElementById('presetPanelTitle').textContent = info.name;
     document.getElementById('presetPanelBlurb').textContent = info.blurb;
+    modulePaletteClose();
     const grid = document.getElementById('presetGrid');
     grid.innerHTML = '';
     PRESET_BANK.filter(p => p.cat === cat).forEach(p => {
@@ -7480,9 +7465,7 @@
   }
   (function initPresetBrowser() {
     document.querySelectorAll('.preset-cat').forEach(btn => tapHandler(btn, () => {
-      const panel = document.getElementById('presetPanel');
-      if (!panel.hidden && panel.dataset.cat === btn.dataset.cat) presetPanelClose();
-      else presetPanelOpen(btn.dataset.cat);
+      presetPanelOpen(btn.dataset.cat);
     }));
     tapHandler(document.getElementById('presetPanelClose'), presetPanelClose);
     tapHandler(document.getElementById('presetRandom'), () => {
@@ -7493,7 +7476,7 @@
     document.addEventListener('pointerdown', e => {
       const panel = document.getElementById('presetPanel');
       if (panel.hidden) return;
-      if (e.target.closest('#presetPanel') || e.target.closest('.preset-cat')) return;
+      if (e.target.closest('#presetPanel') || e.target.closest('#browsePresets')) return;
       presetPanelClose();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') presetPanelClose(); });
@@ -7503,8 +7486,39 @@
     tapHandler(btn, () => loadPreset(btn.dataset.preset));
   });
 
-  // Clear
-  tapHandler(document.getElementById('clearAllBtn'), clearAll);
+  // The same snapshot format as Share Patch. Never rebuild a live input
+  // or sampler from a snapshot that cannot restore its source.
+  const swapAB = document.getElementById('swapAB');
+  let comparison = null;
+  function snapshot() {
+    if (Object.values(modules).some(m => m.def.controls.some(c => ['file','device'].includes(c.type)))) {
+      synthToast('Comparison unavailable for samples and live inputs');
+      return null;
+    }
+    return structuredClone(serializePatch());
+  }
+  function rememberPatch() {
+    const patch = snapshot();
+    if (!patch) return false;
+    comparison = patch;
+    swapAB.disabled = false;
+    swapAB.textContent = 'Recall A';
+    synthToast('Patch A saved in this tab');
+    return true;
+  }
+  document.getElementById('saveAB').addEventListener('click', rememberPatch);
+  swapAB.addEventListener('click', () => {
+    const current = snapshot();
+    if (!current || !comparison) return;
+    buildPatch(comparison);
+    document.getElementById('presetNow').textContent = 'Patch ' + swapAB.textContent.slice(-1);
+    comparison = current;
+    swapAB.textContent = swapAB.textContent === 'Recall A' ? 'Recall B' : 'Recall A';
+  });
+  tapHandler(document.getElementById('clearAllBtn'), () => {
+    if (!comparison && Object.keys(modules).length) rememberPatch();
+    clearAll();
+  });
 
   // Record jam to a file
   tapHandler(document.getElementById('recordBtn'), toggleRecord);
@@ -7522,6 +7536,7 @@
   // a slow chorus — the Prophet-5 recipe, and the reason that instrument sounds
   // the way it does. Presets remain one click away.
   function loadDefaultPatch() {
+    document.getElementById('presetNow').textContent = 'Twin Saws';
     const osc1 = addModule('oscillator', undefined, undefined, { auto: true });
     setParam(osc1, 'type', 'sawtooth');
     // ±3, not ±7. Two saws fourteen cents apart is a gorgeous lead and a poor
@@ -7555,18 +7570,17 @@
   }
 
   // Only when the visitor hasn't arrived with a patch of their own.
-  if (!location.hash.match(/[#&]p=/) && Object.keys(modules).length === 0) {
+  if (Object.keys(modules).length === 0) {
     try { loadDefaultPatch(); } catch (e) { console.warn('default patch failed', e); }
   }
 
-  // Channel strip macro
-  tapHandler(document.getElementById('channelStripBtn'), addChannelStrip);
 
   // Keyboard toggle
   tapHandler(document.getElementById('kbToggleBtn'), () => { toggleKeyboard(); seqUpdateDock(); });
 
   </script>
 
+  <script src="synth-lab.js?v=1"></script>
   <!-- Analytics -->
   <script src="analytics.js?v=1"></script>
   <script>

@@ -456,7 +456,27 @@
             .sa-player { flex-direction: column; }
             .sa-video-wrap { width: 100%; flex: none; }
         }
+        .sa-section-label, .sa-status { font-size:.7rem; opacity:1; }
+        .sa-status, .sa-status em, .sa-drop { color:var(--stone); }
+        .sa-input::placeholder { color:var(--stone); opacity:.85; }
+        .sa-drop span { display:block; color:var(--parchment); font:500 1rem/1.5 Cinzel,serif; margin-bottom:.25rem; }
+        .sa-privacy { margin-top:1rem; line-height:1.45; font-size:1rem; text-align:center; color:var(--stone); }
+        .sa-privacy strong { color:var(--glow-warm); font-weight:500; }
+        .sa-privacy a { color:var(--glow); text-underline-offset:.2em; }
+        .sa-privacy label { display:inline-flex; align-items:center; gap:.6rem; text-align:left; min-height:44px; cursor:pointer; }
+        #publishAudio { accent-color:var(--glow); width:1rem; height:1rem; flex-shrink:0; }
+        .sa-page :focus-visible { outline:2px solid var(--glow-warm); outline-offset:3px; }
+        .sa-page .subtitle { line-height:1.8; text-wrap:balance; }
+        @media(max-width:560px) {
+            .sa-input-row { display:grid; grid-template-columns:minmax(0,1fr); }
+            .sa-input { min-width:0; padding-inline:.65rem; font-size:1rem; }
+            .sa-page .subtitle { letter-spacing:.18em; }
+            .sa-section { padding:1rem; }
+            .sa-drop { padding:.75rem .5rem; }
+            .sa-privacy label { margin-top:.65rem; }
+        }
     </style>
+  <link rel="stylesheet" href="observatory-tools.css?v=1">
 </head>
 <body>
 
@@ -543,7 +563,7 @@
     <main style="max-width:900px; margin:0 auto;">
       <div class="page-header" style="padding:5.5rem 2rem 1.5rem;">
         <h1>Song Analyzer</h1>
-        <div class="subtitle">Full Musical Analysis — From a YouTube Link or Your Own Audio File</div>
+        <div class="subtitle">Chords · Tempo · Key · Song Structure</div>
       </div>
 
       <!-- The tool comes first. An explainer above the input pushed it below
@@ -564,14 +584,20 @@
                 type="text"
                 id="youtubeUrl"
                 class="sa-input"
-                placeholder="Paste a YouTube link — watch, youtu.be, Shorts, Music or a video ID"
+                aria-label="YouTube link or video ID"
+                placeholder="YouTube link or ID"
             >
             <button class="sa-btn" id="analyzeBtn">Analyze</button>
         </div>
         <div class="sa-status" id="saStatus" hidden></div>
         <div class="sa-drop" id="dropZone" role="button" tabindex="0"
              aria-label="Upload an audio file to analyze">
-            ⤓ or drop an audio file here (MP3 · M4A · WAV · FLAC) — no YouTube involved, no rate limits
+            <span>Choose or drop audio</span> MP3 · M4A · WAV · FLAC · up to 30 MB
+        </div>
+        <div class="sa-privacy">
+            <strong id="uploadPrivacy" role="status">Checking private upload availability…</strong> <a href="privacy.html">Privacy</a><br>
+            <label><input id="publishAudio" type="checkbox" autocomplete="off">
+                Publish this recording, its filename and analysis in the public library</label>
         </div>
         <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" style="display:none">
 
@@ -632,6 +658,21 @@
         <div class="sa-section" style="margin-bottom:1.5rem;" id="chartSection">
             <div class="sa-section-label">② Chord Chart</div>
             <div class="sa-chart" id="chordChart"></div>
+        </div>
+        <div class="sa-section" style="margin-bottom:1.5rem">
+            <details>
+                <summary style="cursor:pointer;color:var(--glow)">Practice this song</summary>
+                <p>Edit up to 16 chord changes for practice. The original analysis stays intact.
+                Use spaces between chords, for example Am F C G.</p>
+                <input id="practiceChords" aria-label="Chords for practice" maxlength="160"
+                       style="width:100%;box-sizing:border-box;padding:.7rem;margin-bottom:.8rem;font-size:1rem">
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                    <button class="sa-share-btn" data-practice="harmony">Explore harmony</button>
+                    <button class="sa-share-btn" data-practice="ear-training">Train your ear</button>
+                    <button class="sa-share-btn" data-practice="drum-theory">Play at this tempo</button>
+                </div>
+                <p id="practiceHint" role="status"></p>
+            </details>
         </div>
 
         <div class="sa-section" style="margin-bottom:1.5rem;">
@@ -995,11 +1036,20 @@
             fileInput.value = '';
         });
 
+        let privateAvailable = false;
         async function uploadFile(file) {
             if (file.size > 30 * 1024 * 1024) {
                 showError('That file is over 30 MB — try a compressed format like MP3.');
                 return;
             }
+            const publish = document.getElementById('publishAudio');
+            const shared = publish.checked;
+            publish.checked = false;
+            if (!shared && !privateAvailable) {
+                showError('Private analysis is unavailable. Your file stayed on this device.');
+                return;
+            }
+            if (shared && !confirm('Make “' + file.name + '” available for anyone to play and download?')) return;
             document.getElementById('error').classList.remove('visible');
             document.getElementById('results').classList.remove('visible');
             document.getElementById('loading').classList.add('visible');
@@ -1009,13 +1059,16 @@
             document.getElementById('loadingText').textContent = 'Analyzing your file… (~15 seconds)';
             try {
                 const fd = new FormData();
-                fd.append('file', file);
-                const resp = await fetch(API_URL + '/upload', { method: 'POST', body: fd });
+                fd.append('file', file, shared ? file.name : 'track.audio');
+                if (shared) fd.append('publish', 'yes');
+                const resp = await fetch(API_URL + (shared ? '/upload' : '/upload-private'), { method: 'POST', body: fd });
                 const data = await resp.json();
                 if (!data.success) throw new Error(data.error || 'Analysis failed');
-                displayResults(data, data.id);
+                if (!shared && !data.private) throw new Error('Private analysis unavailable.');
+                if (!shared) data.title = file.name;
+                displayResults(data, shared ? data.id : null, shared ? null : file);
                 document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                loadLibrary();
+                if (shared) loadLibrary();
             } catch (err) {
                 showError(friendlyError(err, 'Upload failed — please try again.'));
             } finally {
@@ -1074,6 +1127,7 @@
         let serverState = 'unknown';   // 'up' | 'down' | 'unknown'
         function friendlyError(err, fallback) {
             if (err && err.name === 'TypeError') {
+                privateAvailable = false;
                 serverState = 'down';
                 return 'Can\'t reach the analyzer\'s server — it may be offline or restarting. Try again in a few minutes.';
             }
@@ -1099,6 +1153,7 @@
                 const resp = await fetch(API_URL + '/health', { signal: ctl.signal, cache: 'no-store' });
                 if (!resp.ok) throw new Error('bad status');
                 const h = await resp.json();
+                privateAvailable = h.private_uploads === true;
                 serverState = 'up';
                 const yt = h.youtube || 'unknown';
                 if (yt === 'ok') {
@@ -1111,9 +1166,13 @@
                     setStatus('ok', 'Analyzer online', (h.cached_songs > 0 ? h.cached_songs + ' songs in the library' : ''));
                 }
             } catch (_) {
+                privateAvailable = false;
                 serverState = 'down';
                 setStatus('down', 'The analyzer\'s server is offline right now', 'YouTube links and uploads will fail until it\'s back — check again in a few minutes');
             } finally {
+                document.getElementById('uploadPrivacy').textContent = privateAvailable
+                    ? 'Private by default. The server removes its temporary copy after analysis. Playback uses your original file.'
+                    : 'Private analysis unavailable. Only publish recordings you want everyone to access.';
                 clearTimeout(timer);
             }
         }
@@ -1277,15 +1336,19 @@
             if (pct !== null) bar.style.width = pct + '%';
         }
 
-        function displayResults(data, videoId) {
+        function displayResults(data, videoId, file = null) {
+            for (const id of ['shareBtn', 'fullMidiBtn']) {
+                document.getElementById(id).style.display = file ? 'none' : '';
+            }
+            pitchEl.disabled = !!file;
             currentVideoId = videoId;
             currentAnalysis = data;
             setPlaybackLevel(data.loudness);
             // Reflect the analyzed song in the URL so it's shareable/bookmarkable
             // without adding a history entry per analysis.
-            try { history.replaceState(null, '', location.pathname + '?v=' + videoId); } catch (_) {}
+            try { history.replaceState(null, '', location.pathname + (videoId ? '?v=' + videoId : '')); } catch (_) {}
             document.getElementById('songTitle').textContent = data.title;
-            document.getElementById('bpmValue').textContent = data.bpm;
+            document.getElementById('bpmValue').textContent = (data.tempo_refined ? data.bpm_precise : data.bpm) || '—';
             document.getElementById('keyValue').textContent = data.key;
 
             const minutes = Math.floor(data.duration / 60);
@@ -1300,13 +1363,17 @@
             updateCoverageNote(data.analyzed_duration || 0);
 
             currentChords = data.chords;
+            document.getElementById('practiceChords').value = currentChords.map(c => c.chord.split('/')[0])
+                .filter((name, i, names) => name !== names[i-1] && name !== 'N').slice(0, 16).join(' ');
+            document.getElementById('practiceHint').textContent = '';
             currentMeasures = data.measures || [];
             renderTimeline(currentChords);
             renderChart(currentMeasures);
             buildHowToPlay(currentChords);
             resetNowPlaying();
             initLyrics(videoId);
-            loadAudio(data.audio_url || ('/audio/' + videoId));
+            loadAudio(file ? URL.createObjectURL(file) : data.audio_url || ('/audio/' + videoId));
+            if (file) pitchNote.textContent = 'Private playback · Pitch shifting, lyrics and Full MIDI require server storage.';
 
             // Hand each metric the tool that takes it further: the key opens
             // the scale explorer already in that key, the tempo opens Tap BPM.
@@ -1361,6 +1428,39 @@
             if (!parsed) return null;
             return { name: m[1], pc: parsed.rootPc, mode: mode === 'Major' ? 'Major' : 'Minor' };
         }
+
+        document.querySelectorAll('[data-practice]').forEach(button => button.onclick = () => {
+            const tool = button.dataset.practice;
+            const hint = document.getElementById('practiceHint');
+            const bpm = currentAnalysis.tempo_refined ? currentAnalysis.bpm_precise : currentAnalysis.bpm;
+            if (tool === 'drum-theory') {
+                if (!bpm) return hint.textContent = 'No steady tempo detected.';
+                location.href = 'drum-theory.html#tempo=' + bpm;
+                return;
+            }
+            const names = document.getElementById('practiceChords').value.trim().split(/\s+/);
+            if (names.length > 16) return hint.textContent = 'Choose up to 16 chords.';
+            const qualities = new Map(Object.entries({'':'maj', m:'min', dim:'dim', aug:'aug',
+                maj7:'maj7', m7:'min7', '7':'dom7', m7b5:'m7b5'}));
+            const chords = [];
+            for (const name of names) {
+                const match = /^([A-G][#b]?)(.*)$/.exec(name);
+                const root = match && ChordShapes.parseChord(match[1]);
+                if (!root || !qualities.has(match[2])) {
+                    hint.textContent = 'Check “' + name + '”. Try C, Cm, Cdim, Caug, Cmaj7, Cm7, C7 or Cm7b5.';
+                    return;
+                }
+                chords.push({pc: root.rootPc, q: qualities.get(match[2])});
+            }
+            const key = parseKey(currentAnalysis.key);
+            try {
+                // Keep chord data out of URLs and filenames out of practice data.
+                sessionStorage.setItem('mt-practice', JSON.stringify({key, bpm, chords}));
+                location.href = tool + '.html#practice';
+            } catch (_) {
+                hint.textContent = 'Enable tab storage to transfer chords.';
+            }
+        });
 
         function qualityOf(suffix) {
             const s = suffix || '';
@@ -1506,8 +1606,8 @@
         function renderDeepAnalysis(data) {
             const bpmSub = document.getElementById('bpmSub');
             bpmSub.textContent = [
-                data.bpm_precise && data.bpm_precise !== data.bpm ? `precisely ${data.bpm_precise}` : '',
-                data.bpm_alternative ? `or ${data.bpm_alternative} half-time` : '',
+                !data.bpm ? 'No steady pulse' : data.tempo_refined ? 'Beat estimate' : 'Approximate · check by ear',
+                data.bpm_alternative ? `or ${data.bpm_alternative} ${data.bpm_alternative < data.bpm ? 'half' : 'double'}-time` : '',
                 data.meter ? `${data.meter.beats_per_bar}/4 feel` : ''
             ].filter(Boolean).join(' · ');
 
@@ -1711,6 +1811,7 @@
         function loadAudio(audioUrl) {
             loopA = loopB = null; loopOn = false;
             updateLoopUI();
+            if (currentAudioUrl?.startsWith('blob:')) URL.revokeObjectURL(currentAudioUrl);
             currentAudioUrl = audioUrl;
             currentSemitones = 0;
             pitchEl.value = 0;
@@ -1722,7 +1823,7 @@
         function applyAudioSrc(semitones, resumeAt, wasPlaying) {
             if (!currentAudioUrl) return;
             const qs = semitones ? `?st=${semitones}` : '';
-            audio.src = API_URL + currentAudioUrl + qs;
+            audio.src = currentAudioUrl.startsWith('blob:') ? currentAudioUrl : API_URL + currentAudioUrl + qs;
             audio.load();
             if (resumeAt > 0 || wasPlaying) {
                 const onReady = () => {
@@ -1916,8 +2017,8 @@
             lyricsBtn.disabled = false;
             lyricsBtn.textContent = 'Transcribe lyrics';
             setLyricsStatus('');
-            lyricsSection.style.display = '';
-            fetchLyrics(songId);
+            lyricsSection.style.display = songId ? '' : 'none';
+            if (songId) fetchLyrics(songId);
         }
 
         async function fetchLyrics(songId) {

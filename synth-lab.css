@@ -1,0 +1,197 @@
+/* The rack shares the observatory sky, with a dark work surface for cables. */
+.lab-sky {
+  position:fixed; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,8,19,.4),rgba(5,8,19,.7)),url("observatory.webp") center/100% 100%;
+}
+@media(orientation:portrait) {
+  .lab-sky { background-image:linear-gradient(rgba(5,8,19,.4),rgba(5,8,19,.72)),url("observatory-portrait.webp"); }
+}
+body::before,body::after { animation:none; opacity:.08; }
+body { overflow-x:clip; --lab-line:rgba(196,183,153,.23); --lab-mono:'JetBrains Mono',monospace; }
+.synth-page { max-width:1660px; margin:auto; }
+.synth-toolbar {
+  padding:.48rem max(.75rem,env(safe-area-inset-left)); gap:.4rem;
+  background:rgba(8,12,25,.97); justify-content:center; border-color:var(--lab-line);
+}
+#rackTools,.lab-categories { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+#rackTools { padding-left:.5rem; border-left:1px solid var(--lab-line); }
+#rackMenu { display:none; }
+.synth-toolbar .synth-btn,.lab-categories button,.synth-btn,.midi-out-select,.midi-badge {
+  font: .69rem/1.4 var(--lab-mono); letter-spacing:.015em; min-height:33px;
+  background:rgba(196,183,153,.04); padding:.4rem .65rem; border:1px solid var(--lab-line);
+  color:var(--parchment); border-radius:3px; white-space:nowrap;
+}
+.midi-out-select { max-width:9rem; background:var(--sky-deep); }
+.midi-badge { color:var(--stone); line-height:1.7; }
+.synth-btn:hover,#rackTools .synth-btn:hover,.synth-btn:focus-visible,.synth-toolbar .active {
+  color:var(--glow); background:rgba(0,229,255,.08); border-color:var(--glow);
+}
+.synth-toolbar .synth-btn:disabled { opacity:.45; cursor:default; }
+#startAudioBtn { border-color:var(--glow); color:var(--glow); animation:none; }
+#startAudioBtn.active { color:var(--moss-light); border-color:var(--moss-light); }
+#modulePaletteBtn,#openPatches,.lab-categories .synth-btn.active { color:var(--glow-warm); border-color:rgba(232,168,124,.54); }
+#clearAllBtn,#recordBtn.recording,.patch-delete { color:#ffa49d; }
+#recordBtn.recording,.synth-toolbar:has(.recording) #rackMenu { color:#ffa49d; border-color:currentColor; }
+#kbPanel,#presetPanel,#modulePalette,#rackTools.open {
+  top:calc(var(--nav-h) + var(--toolbar-h) + 5px); bottom:auto; max-height:calc(100dvh - var(--nav-h) - var(--toolbar-h) - 16px);
+  overflow:auto; background:rgba(9,13,27,.99); border:1px solid var(--lab-line);
+  box-shadow:0 20px 44px rgba(0,0,0,.45); z-index:650; overscroll-behavior:contain;
+}
+#kbPanel { right:.5rem; }
+#modulePalette { max-width:62rem; margin:auto; }
+#modulePalette .mp-grid { grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); }
+.mp-item,.preset-card { background:rgba(123,104,238,.055); }
+.mp-item:hover,.preset-card:hover { border-color:var(--glow-warm); }
+.mp-item b,.preset-card b,.mp-cat { font-size:.76rem; }
+.mp-item span,.preset-card span,.preset-panel-blurb { color:var(--stone); }
+.preset-panel-title,.preset-card.current b { color:var(--glow-warm); }
+.lab-categories { margin-bottom:.8rem; }
+.lab-categories .synth-btn.preset { color:var(--parchment); border-color:var(--lab-line); }
+.lab-categories .synth-btn:is(.active,:hover) { color:var(--glow-warm); border-color:currentColor; }
+.synth-toolbar .midi-badge:disabled { opacity:1; color:var(--stone); }
+.synth-toolbar .midi-badge.connected { color:var(--moss-light); }
+.synth-toolbar [hidden] { display:none; }
+#modulePaletteClose,#presetPanelClose { min-width:34px; height:34px; }
+#patchLibrary {
+  background:var(--sky-deep); color:var(--stone); border:1px solid var(--glow-warm);
+  width:min(30rem,94vw); max-height:80dvh; padding:1.25rem; margin:auto; line-height:1.45;
+}
+#patchLibrary::backdrop { background:rgba(3,6,14,.8); }
+#patchLibrary h2 { font:1.4rem Cinzel,serif; color:var(--parchment); }
+#patchLibrary p { margin:.7rem 0; }
+#patchLibrary form[method=dialog] { float:right; }
+#patchForm,#patchList>div { display:flex; gap:.5rem; align-items:center; }
+#patchName,#patchList span { flex:1; min-width:0; overflow-wrap:anywhere; }
+#patchName { background:var(--sky-mid); border:1px solid var(--lab-line); padding:.5rem; color:var(--star); font-size:1rem; }
+#patchStatus { color:var(--glow-warm); }
+#patchList>div { padding:.5rem 0; border-top:1px solid var(--lab-line); }
+.synth-page :focus-visible, #patchLibrary :focus-visible, .port:focus-visible, .piano-container :focus-visible {
+  outline:2px solid var(--glow-warm); outline-offset:2px;
+}
+.lab-head,#pathBar { margin:0 auto; width:calc(100% - 4rem); display:flex; align-items:center; }
+.lab-head { gap:4%; padding:1.25rem 0 1rem; }
+.lab-identity { display:flex; align-items:center; gap:1rem; padding:.6rem 1rem; text-shadow:0 2px 6px black; }
+.lab-identity svg { color:var(--glow-warm); width:clamp(64px,6.8vw,100px); flex:none; }
+.lab-identity h1 { font:500 .72rem/1.5 var(--lab-mono); letter-spacing:.26em; color:var(--glow-warm); text-transform:uppercase; }
+#presetNow { font:400 clamp(1.25rem,2.1vw,2.25rem)/1.6 Cinzel,serif; color:var(--parchment); max-width:22vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#routeSummary,#pathBar,#scopePeak,.lab-screen button { font:.69rem/1.5 var(--lab-mono); color:var(--stone); }
+.lab-screen { flex:1; min-width:0; background:rgba(6,10,22,.84); border:1px solid var(--lab-line); padding:.3rem .8rem .45rem; }
+.lab-monitor { display:flex; align-items:center; gap:.65rem; }
+.lab-screen button { border:0; background:none; padding:.35rem .15rem; cursor:pointer; border-bottom:1px solid transparent; }
+.lab-screen button[aria-pressed=true] { border-color:var(--glow); color:var(--glow); }
+#scopePeak { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--glow-warm); }
+#scope { display:block; width:100%; height:88px; }
+#pathBar {
+  position:sticky; top:calc(var(--nav-h) + var(--toolbar-h)); z-index:105;
+  padding:.45rem .8rem; gap:.7rem; background:rgba(9,13,26,.95); border-block:1px solid var(--lab-line);
+}
+#pathBar label { text-transform:uppercase; letter-spacing:.13em; color:var(--glow-warm); }
+#traceModule,#routeLinks button {
+  font:inherit; color:var(--star); padding:.38rem .6rem; border:1px solid var(--lab-line);
+  border-radius:3px; background:var(--sky-mid); cursor:pointer;
+}
+#routeLinks { min-width:0; display:flex; align-items:center; gap:.45rem; overflow-x:auto; scrollbar-width:thin; }
+#routeLinks button { white-space:nowrap; border-left:2px solid var(--accent); }
+#routeLinks button:hover,#traceModule:hover { color:var(--glow); }
+.synth-canvas { margin:0; min-height:15rem; background-image:radial-gradient(rgba(196,183,153,.16) .7px,transparent .9px); background-size:20px 20px; }
+.synth-module {
+  width:var(--card,220px); background:linear-gradient(145deg,rgba(20,24,43,.98),rgba(8,12,24,.98));
+  border:1px solid var(--lab-line); border-top:2px solid var(--accent); border-radius:5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.38); backdrop-filter:none;
+  scroll-margin-block:calc(var(--nav-h) + var(--toolbar-h) + 58px) calc(var(--dock-h) + 22px);
+}
+.synth-module.traced { outline:1px solid var(--accent); box-shadow:0 0 22px color-mix(in srgb,var(--accent) 25%,transparent); }
+.synth-module.neighbor { border-color:var(--glow-warm); }
+.patch-cable:focus-visible { stroke:var(--star); stroke-width:5; opacity:1; }
+.patch-cable.trace { stroke-width:3.5; opacity:1; }
+.patch-cable.quiet { opacity:.13; filter:none; }
+.module-header { padding:.42rem .6rem; border-color:var(--lab-line); background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent); }
+.module-title { color:var(--accent); font-size:.78rem; letter-spacing:.05em; }
+.module-move,.module-close { color:var(--stone); min-width:23px; min-height:24px; font-size:.85rem; }
+.module-body { padding:.7rem; }
+.module-control { gap:.38rem; align-items:center; margin:0 0 .3rem; min-height:24px; }
+.module-control label,.module-control.mod-route label,.port-label { font-size:.63rem; color:var(--stone); min-width:43px; letter-spacing:.025em; }
+.port-label { min-width:0; }
+.module-control select { max-width:calc(100% - 50px); font-size:.72rem; padding:.32rem; }
+.slider-value { font-size:.64rem; color:var(--parchment); min-width:40px; }
+.synth-slider {
+  --track:linear-gradient(90deg,var(--accent) var(--fill,0%),rgba(196,183,153,.23) 0);
+  background:var(--track) center / 100% 3px no-repeat; height:24px;
+}
+.synth-slider::-webkit-slider-thumb {
+  border:1px solid var(--accent); width:14px; height:14px;
+  background:radial-gradient(circle,var(--accent) 22%,var(--sky-mid) 31%);
+  box-shadow:0 0 8px color-mix(in srgb,var(--accent) 38%,transparent);
+}
+.synth-slider::-moz-range-thumb { border:1px solid var(--accent); width:13px; height:13px; background:var(--sky-mid); }
+.module-ports { border-top:1px solid rgba(196,183,153,.13); padding:.45rem 0 0; margin-top:.4rem; }
+.port-circle.connected { box-shadow:inset 0 0 0 3px var(--sky-deep),0 0 7px rgba(0,229,255,.25); background:var(--glow); }
+.audio-status { display:none; }
+.synth-toast { bottom:calc(var(--dock-h) + .7rem); font-size:.68rem; }
+.seq-panel.open {
+  max-height:calc(100dvh - var(--nav-h) - var(--toolbar-h) - var(--piano-h,0px) - 6px);
+  overflow-y:auto; overscroll-behavior:contain;
+}
+.piano-container { border-color:var(--lab-line); background:rgba(8,12,25,.98); }
+.piano-key.white:not(.active,[class*="g-"]) { background:linear-gradient(#252b3a,#424452); }
+.piano-key.black:not(.active,[class*="g-"]) { background:linear-gradient(#080b16,#11182b); box-shadow:0 3px 4px rgba(0,0,0,.65); }
+.piano-key .piano-key-label { font-size:.56rem; color:var(--parchment); }
+.piano-info-item,.piano-oct-btn { font-size:.64rem; }
+@media(max-width:1290px) {
+  #rackMenu { display:block; }
+  #rackTools { display:none; }
+  #rackTools.open { display:flex; position:absolute; top:100%; right:1rem; left:1rem; padding:.65rem; justify-content:center; }
+  #rackTools .synth-btn { min-height:38px; }
+}
+@media(max-width:740px) {
+  .lab-head,#pathBar { width:calc(100% - 1.6rem); }
+  .lab-head { display:block; padding:.55rem 0; }
+  .lab-identity { padding:.1rem 0 .5rem; gap:.65rem; }
+  .lab-identity svg { width:50px; }
+  .lab-identity h1 { font-size:.6rem; }
+  #presetNow { font-size:1.05rem; max-width:48vw; }
+  #routeSummary { font-size:.63rem; }
+  #scope { height:63px; }
+  .lab-screen { padding:.15rem .4rem .25rem; }
+  .lab-monitor { gap:.45rem; }
+  #scopePeak,.lab-screen button { font-size:.63rem; }
+  #pathBar { flex-wrap:wrap; gap:.4rem; padding:.5rem; justify-content:space-between; }
+  #routeLinks { width:100%; }
+  #routeLinks:not(:has(button)) { display:none; }
+  #pathBar:has(#routeLinks button) + .synth-canvas .synth-module {
+    scroll-margin-top:calc(var(--nav-h) + var(--toolbar-h) + 97px);
+  }
+  .lab-categories button { min-height:37px; }
+  .tp-pad { font-size:.72rem; }
+  .tp-select { font-size:.72rem; }
+  .piano-info .piano-oct-btn { min-height:30px; }
+  .synth-toolbar { gap:.23rem; padding:.35rem .2rem; }
+  .synth-toolbar .synth-btn { padding:.38rem; font-size:.65rem; min-height:37px; }
+  #rackTools.open { inset-inline:.4rem; }
+  .module-move,.module-close { min-width:32px; min-height:32px; }
+  .module-control label,.slider-value,.port-label { font-size:.7rem; }
+  .module-control { min-height:28px; }
+  .synth-slider { height:28px; }
+  .synth-slider::-webkit-slider-thumb { width:18px; height:18px; }
+  .synth-toast { width:90vw; }
+}
+body.pads-open #pianoHint { display:none; }
+@media(max-width:365px) {
+  .synth-toolbar .synth-btn { padding-inline:.23rem; font-size:.62rem; }
+  .synth-toolbar { gap:2px; }
+  .piano-info { gap:.2rem; }
+  .piano-info .piano-oct-btn,.piano-info-item { padding-inline:.28rem; }
+  .lab-monitor { gap:.18rem; }
+}
+@media(max-height:550px) {
+  #pathBar { position:static; }
+  #synthCanvas .synth-module { scroll-margin-top:calc(var(--nav-h) + var(--toolbar-h) + .5rem); }
+  .piano-container { max-height:38dvh; }
+  .lab-head { padding-block:.35rem; }
+  .lab-screen { display:none; }
+  .lab-identity { padding-block:0; }
+  .lab-identity svg { width:42px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .synth-page *, .piano-container, .seq-panel, #rackTools .recording { transition:none; animation:none; }
+}

@@ -1146,6 +1146,27 @@ def serve_audio(video_id):
     return resp
 
 
+def refine_tempo(coarse, frames, sr, hop):
+    """Estimate the slope over long beat spans, retaining the tracker's feel."""
+    if coarse <= 0 or len(frames) < 12:
+        return coarse
+    beats = np.asarray(frames, dtype=float)
+    span = len(beats) // 2
+    periods = (beats[span:] - beats[:-span]) / span
+    period = np.median(periods)
+    # Reject unstable tracking, missed pulses and octave changes.
+    expected = 60 * sr / (hop * coarse)
+    if abs(period - expected) > 0.75 or np.percentile(abs(periods - period), 80) > 0.35:
+        return coarse
+    # Fit all beats to average out frame rounding on steady recordings.
+    indices = np.arange(len(beats)) - (len(beats) - 1) / 2
+    slope = np.dot(indices, beats) / np.dot(indices, indices)
+    residuals = beats - slope * indices
+    if np.percentile(abs(residuals - np.median(residuals)), 90) > 1.5:
+        return coarse
+    return float(60 * sr / (hop * slope)) if abs(slope - expected) <= 0.75 else coarse
+
+
 def analyze_file(audio_path, emit):
     # The source-agnostic analysis core: takes any audio file (YouTube-derived
     # or user-uploaded) and returns bpm/key/chords/measures/duration. Every way
@@ -1166,7 +1187,8 @@ def analyze_file(audio_path, emit):
     # once keeps beat_track's internal result identical to before.
     onset_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)
     tempo, beat_frames = librosa.beat.beat_track(onset_envelope=onset_env, sr=sr, hop_length=hop)
-    bpm_precise = float(np.asarray(tempo).item())
+    coarse = float(np.asarray(tempo).item())
+    bpm_precise = refine_tempo(coarse, beat_frames, sr, hop)
     bpm = int(round(bpm_precise))
     # Beat trackers routinely lock onto the half- or double-time reading of
     # the same groove; surface the alternative inside the common 70-180 range
@@ -1225,6 +1247,7 @@ def analyze_file(audio_path, emit):
     return {
         'bpm': bpm,
         'bpm_precise': round(bpm_precise, 1),
+        'tempo_refined': bpm_precise != coarse,
         'bpm_alternative': bpm_alternative,
         'meter': meter,
         'key': key_info['key'],
@@ -1443,6 +1466,7 @@ def health():
         stems_enabled=STEMS_ENABLED,
         stems_service_up=stems_up,
         stems_tracks=stems_tracks,
+        private_uploads=True,
         cached_songs=songs,
         yt_proxy_configured=bool(YT_PROXY),
         cookies_present=os.path.exists(COOKIES_FILE),
@@ -1747,6 +1771,20 @@ def stems(song_id):
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
+def convert_upload(src_path, mp3_path):
+    proc = subprocess.run(
+        ['ffmpeg', '-y', '-i', src_path, '-vn', '-map_metadata', '-1',
+         '-b:a', '128k', mp3_path],
+        capture_output=True, timeout=180)
+    if proc.returncode != 0 or not os.path.isfile(mp3_path):
+        try:
+            os.remove(mp3_path)
+        except OSError:
+            pass
+        raise ValueError("Couldn't read that file as audio — try an "
+                         "MP3, M4A, WAV, OGG, or FLAC.")
+
+
 def produce_upload_result(upload_id, src_path, title, emit):
     # Upload twin of produce_result: same cache/lock/slot discipline, no
     # YouTube anywhere. Transcodes to the cache MP3 (same plain encode
@@ -1767,18 +1805,7 @@ def produce_upload_result(upload_id, src_path, title, emit):
             with analysis_slot():
                 emit({'stage': 'convert'})
                 mp3_path = os.path.join(CACHE_DIR, f'{upload_id}.mp3')
-                proc = subprocess.run(
-                    ['ffmpeg', '-y', '-i', src_path, '-vn', '-map_metadata', '-1',
-                     '-b:a', '128k', mp3_path],
-                    capture_output=True, timeout=180)
-                if proc.returncode != 0 or not os.path.isfile(mp3_path):
-                    try:
-                        os.remove(mp3_path)
-                    except OSError:
-                        pass
-                    raise ValueError("Couldn't read that file as audio — try an "
-                                     "MP3, M4A, WAV, OGG, or FLAC.")
-
+                convert_upload(src_path, mp3_path)
                 core = analyze_file(mp3_path, emit)
                 result = {
                     'success': True,
@@ -1796,6 +1823,7 @@ def produce_upload_result(upload_id, src_path, title, emit):
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
+@app.route('/upload-private', methods=['POST', 'OPTIONS'])
 @app.route('/upload', methods=['POST', 'OPTIONS'])
 def upload():
     # The no-YouTube path: analyze a file the user already has. Content-hash id
@@ -1806,10 +1834,13 @@ def upload():
     if f is None or not f.filename:
         return jsonify(success=False, error='No audio file received'), 400
 
+    private = request.path == '/upload-private'
+    if not private and request.form.get('publish') != 'yes':
+        return jsonify(success=False, error='Refresh the analyzer to choose upload privacy.'), 400
+
     data = f.read()
     if len(data) < 1024:
         return jsonify(success=False, error='That file looks empty'), 400
-    upload_id = 'up-' + hashlib.sha1(data).hexdigest()[:12]
     title = re.sub(r'\.[A-Za-z0-9]{1,5}$', '', os.path.basename(f.filename))[:120] or 'Uploaded track'
 
     workdir = tempfile.mkdtemp(prefix='song-upload-')
@@ -1817,6 +1848,16 @@ def upload():
         src = os.path.join(workdir, 'in' + os.path.splitext(f.filename)[1][:8])
         with open(src, 'wb') as out:
             out.write(data)
+        if private:
+            with analysis_slot():
+                audio = os.path.join(workdir, 'track.mp3')
+                convert_upload(src, audio)
+                core = analyze_file(audio, lambda ev: None)
+            response = jsonify(success=True, private=True, title=title,
+                               description=describe(core), **core)
+            response.headers['Cache-Control'] = 'no-store'
+            return response
+        upload_id = 'up-' + hashlib.sha1(data).hexdigest()[:12]
         result = produce_upload_result(upload_id, src, title, emit=lambda ev: None)
         return jsonify(result)
     except ValueError as exc:
