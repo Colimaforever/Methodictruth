@@ -51,6 +51,29 @@
         userAgent: navigator.userAgent.substring(0, 200)
       });
 
+      // ── Origin check (anti-clone) ──────────────────────────────────────────
+      // This beacon only ever runs on methodictruth.com. A mirror of the site
+      // that keeps this script reports from a different hostname, so any event
+      // with a foreign `host` — and especially a loud `clone_detected` event —
+      // means a copy is live somewhere. We also drop an invisible origin marker
+      // (watermark mt-7f3a9e2b41) into the DOM for copies of the rendered page.
+      try {
+        const h = (window.location.hostname || '').toLowerCase();
+        const ours = !h || h === 'methodictruth.com' || h === 'www.methodictruth.com'
+          || h === 'localhost' || h === '127.0.0.1';
+        if (!ours) {
+          track('clone_detected', { host: h, href: window.location.href });
+        }
+        if (document.body && !document.getElementById('mt-origin')) {
+          const mk = document.createElement('span');
+          mk.id = 'mt-origin';
+          mk.setAttribute('aria-hidden', 'true');
+          mk.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+          mk.textContent = 'methodictruth.com · mt-7f3a9e2b41';
+          document.body.appendChild(mk);
+        }
+      } catch (e) { /* never break the page */ }
+
       // Track session pause
       document.addEventListener('visibilitychange', function() {
         if (document.hidden) {
@@ -84,7 +107,8 @@
         session: sessionId,
         device: deviceType,
         timestamp: Date.now(),
-        page: window.location.pathname
+        page: window.location.pathname,
+        host: (window.location.hostname || '').toLowerCase()
       };
 
       // Merge custom data
