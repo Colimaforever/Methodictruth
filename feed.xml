@@ -8,6 +8,14 @@
   <atom:link href="https://methodictruth.com/feed.xml" rel="self" type="application/rss+xml"/>
 
   <item>
+    <title>Inside the listening chamber — sing a phrase back</title>
+    <link>https://methodictruth.com/ear-training.html</link>
+    <guid isPermaLink="false">ear-training-melody-2026-12-21</guid>
+    <pubDate>Mon, 21 Dec 2026 17:00:00 GMT</pubDate>
+    <description>Hear a short melody and play it back on the keys, or sing it into your microphone. Compare your answer with the original and revisit missed sounds. Pitch detection runs in your browser.</description>
+  </item>
+
+  <item>
     <title>Following a note through the modular synth</title>
     <link>https://methodictruth.com/synth.html</link>
     <guid isPermaLink="false">synth-signal-path-2026-12-21</guid>

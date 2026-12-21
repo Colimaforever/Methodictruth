@@ -1,0 +1,220 @@
+/* The listening chamber shares the observatory's stonework and open sky. */
+.starfield {
+  background:linear-gradient(90deg,rgba(6,7,19,.2),rgba(6,7,19,.34) 24% 76%,rgba(6,7,19,.2)),
+    var(--sky) center / 100% 100% no-repeat;
+}
+#chamber {
+  --line:rgba(196,183,153,.28);
+  --gold:var(--glow-warm);
+  --ice:color-mix(in srgb,var(--glow) 52%,var(--star));
+  --mono:'JetBrains Mono',monospace;
+  --engraved:Cinzel,serif;
+  max-width:min(950px,81vw);
+  margin:auto;
+  padding:calc(5rem + env(safe-area-inset-top)) 0 4rem;
+  color:var(--parchment);
+  line-height:1.35;
+}
+#chamber [hidden] { display:none; }
+#chamber :is(button,select,summary) {
+  font:.78rem/1.4 var(--mono); color:var(--parchment); cursor:pointer;
+  touch-action:manipulation; min-height:42px;
+}
+#chamber button, #chamber select {
+  border:1px solid var(--line); border-radius:3px; padding:.5rem .85rem;
+  background:rgba(196,183,153,.04); transition:background .2s,border-color .2s,color .2s;
+}
+#chamber button:disabled { cursor:default; color:var(--stone); }
+#chamber button:focus-visible,#chamber select:focus-visible { outline:2px solid var(--glow); outline-offset:3px; }
+#chamber button:not(:disabled):hover,#chamber button[aria-pressed=true] { color:var(--ice); border-color:var(--ice); }
+#chamber button.ear-primary { background:var(--ice); color:var(--sky-deep); border-color:transparent; font-weight:600; }
+#chamber button.ear-primary:not(:disabled):hover { color:var(--sky-deep); background:var(--parchment); }
+#chamber button.ear-primary:disabled { background:rgba(0,229,255,.09); color:var(--stone); border-color:var(--line); }
+.ear-heading { animation:none; display:block; min-height:0; padding:0; text-align:center; margin:0 auto 1.15rem; }
+.ear-eyebrow, .ear-round, .ear-score dt {
+  color:var(--gold); font:.7rem/1.5 var(--mono); letter-spacing:.18em; text-transform:uppercase;
+}
+.ear-eyebrow { display:flex; justify-content:center; align-items:center; gap:1rem; }
+.ear-eyebrow::before,.ear-eyebrow::after {
+  content:''; height:1px; width:min(6rem,11vw); background:linear-gradient(90deg,transparent,var(--gold));
+}
+.ear-eyebrow::after { transform:rotate(180deg); }
+.ear-heading h1 {
+  font:400 clamp(2.2rem,4vw,3.6rem)/1.25 var(--engraved); margin:.28rem 0 0;
+  text-transform:none; letter-spacing:.105em; padding-left:.105em; text-shadow:0 2px 12px var(--sky-deep);
+}
+.ear-modes { display:flex; justify-content:center; }
+#chamber .ear-modes button {
+  display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.65rem 1.65rem;
+  color:var(--stone); background:none; border:0; border-bottom:2px solid transparent;
+  text-transform:uppercase; letter-spacing:.14em; border-radius:0; font-size:.8rem;
+}
+.ear-modes svg { width:30px; stroke:currentColor; stroke-width:1.3; fill:none; }
+.ear-modes svg circle { fill:var(--sky-deep); }
+#chamber .ear-modes button[aria-pressed=true] {
+  color:var(--gold); border-color:var(--gold); background:linear-gradient(transparent,rgba(232,168,124,.09));
+}
+.ear-panel {
+  position:relative; background:linear-gradient(130deg,rgba(14,18,36,.93),rgba(8,11,23,.97));
+  border:1px solid rgba(218,185,135,.45); box-shadow:0 18px 64px rgba(0,0,0,.46);
+}
+.ear-panel::before,.ear-panel::after {
+  content:''; position:absolute; width:7px; height:7px; top:-4px; background:var(--gold);
+  transform:rotate(45deg); box-shadow:0 0 9px rgba(232,168,124,.5);
+}
+.ear-panel::before { left:-4px; }
+.ear-panel::after { right:-4px; }
+.ear-settings {
+  display:flex; justify-content:center; align-items:center; gap:clamp(1rem,4vw,3.25rem);
+  padding:.8rem 1.3rem; border-bottom:1px solid var(--line);
+}
+.ear-settings label {
+  font:.68rem/1.6 var(--mono); color:var(--stone); letter-spacing:.11em; text-transform:uppercase;
+  display:flex; align-items:center; gap:.8rem; min-width:0;
+}
+#chamber select { min-width:0; min-height:37px; padding:.38rem .6rem; background:var(--sky-mid); }
+#workbench { display:grid; grid-template-columns:38% 62%; align-items:center; min-height:390px; }
+.ear-player {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.9rem;
+  padding:1.25rem 0 1.45rem; position:relative; align-self:stretch;
+  background:radial-gradient(ellipse at 50% 40%,rgba(0,229,255,.045),transparent 74%);
+}
+.ear-player::after {
+  content:''; position:absolute; right:0; height:90%; width:1px;
+  background:linear-gradient(transparent,var(--line) 20% 80%,transparent);
+}
+#chamber #replayBtn {
+  display:flex; flex-direction:column; align-items:center; padding:0;
+  font:500 .86rem/1.65 var(--mono); text-transform:uppercase; letter-spacing:.18em;
+  color:var(--ice); border:0; background:none;
+}
+#astrolabe { width:clamp(210px,21vw,266px); height:auto; overflow:visible; margin-bottom:.2rem; }
+#soundRing { filter:drop-shadow(0 0 4px var(--glow)); opacity:.46; }
+.glass-face { filter:drop-shadow(0 0 8px rgba(0,229,255,.15)); transition:filter .25s; }
+#replayBtn:hover .glass-face,#replayBtn.sounding .glass-face { filter:drop-shadow(0 0 12px rgba(0,229,255,.6)); }
+.play-mark { filter:drop-shadow(0 0 7px var(--glow)); }
+.sounding #soundRing { opacity:1; }
+.playing-mark,.sounding .play-mark { display:none; }
+.sounding .playing-mark { display:block; }
+.ear-actions { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+#chamber .ear-player .ear-actions button { min-width:5.25rem; }
+.ear-task { padding:1.75rem clamp(1.25rem,3.5vw,3.4rem); min-width:0; }
+.ear-round { display:flex; align-items:center; gap:1.2rem; }
+#progress { display:flex; flex:1; align-items:center; gap:5px; }
+#progress i { height:3px; flex:1; background:var(--line); }
+#progress i.current { background:var(--gold); }
+#progress i.hit { background:var(--ice); }
+#progress i.miss { background:#eb937e; }
+#chamber h2 {
+  font:400 clamp(1.35rem,2.1vw,1.9rem)/1.28 var(--engraved); letter-spacing:.035em; color:var(--star);
+  margin:.75rem 0 .35rem;
+}
+#instruction,#summary p,.ear-help p,#feedback {
+  font:1.15rem/1.42 'EB Garamond',serif; color:var(--stone); text-wrap:pretty;
+}
+#slots { display:flex; gap:.55rem; align-items:center; margin:1.1rem 0 .85rem; }
+#slots span {
+  position:relative; flex:1; text-align:center; font:1.3rem/2 var(--engraved); color:var(--ice);
+  border:1px solid var(--line); background:rgba(0,0,0,.22); border-radius:3px;
+}
+#slots span.empty::after { content:''; display:block; width:6px; height:6px; transform:rotate(45deg); background:var(--stone-dark); margin:auto; }
+#slots span.empty { display:grid; height:calc(2.6rem + 2px); }
+#slots span.waiting { border-color:var(--ice); }
+#slots span.waiting::after { background:var(--ice); box-shadow:0 0 9px var(--glow); }
+#slots span.missed { color:#ffc0ac; border-color:currentColor; text-decoration:line-through; }
+#answerGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin:1rem 0; }
+#answerGrid.pair { grid-template-columns:repeat(2,1fr); }
+#answerGrid.keys { display:flex; gap:.32rem; margin:.75rem 0 1rem; }
+#chamber #answerGrid button { min-width:0; padding:.5rem .18rem; min-height:54px; font-family:var(--mono); }
+#chamber #answerGrid button small { display:block; font-size:.66rem; opacity:.85; }
+#chamber #answerGrid.keys button {
+  flex:1; border-radius:3px 3px 6px 6px; border:1px solid #f6e4ca;
+  background:linear-gradient(#b3a48e,#f3ead7 21%,#ded5bf 93%,#b6a78f 94%);
+  box-shadow:0 3px 5px rgba(0,0,0,.48); color:var(--sky-deep);
+  font:600 1.3rem/1.3 var(--engraved); padding:.55rem 0 .75rem;
+}
+#chamber #answerGrid.keys button small { font:.68rem/1.6 var(--mono); }
+#chamber #answerGrid.keys button:disabled { opacity:.75; }
+#chamber #answerGrid.keys button.played,#chamber #answerGrid.keys button:enabled:is(:hover,:active) { background:linear-gradient(#92ced0,#d3fcfb 90%,#69a8aa 91%); }
+#chamber #answerGrid.keys button.played { opacity:1; box-shadow:0 0 14px rgba(0,229,255,.42); }
+#chamber #answerGrid .right { color:var(--ice); border-color:currentColor; background:rgba(0,229,255,.08); }
+#chamber #answerGrid .wrong { color:#ffc0ac; border-color:currentColor; text-decoration:line-through; }
+#micBtn { display:flex; gap:.4rem; align-items:center; }
+#micBtn svg { fill:none; stroke:currentColor; stroke-width:1.7; width:17px; }
+#checkBtn,#nextBtn { margin-left:auto; min-width:6.25rem; }
+#micInfo { color:var(--stone); font:.66rem/1.4 var(--mono); margin-top:.7rem; }
+#feedback:not(:empty) { margin-top:.85rem; }
+#feedback strong { color:var(--ice); font-weight:500; }
+#feedback[data-result=miss] strong { color:#ffc0ac; }
+#reviewControls { margin-top:.9rem; }
+.ear-score { border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); padding:1rem 0; }
+.ear-score div { text-align:center; }
+.ear-score div+div { border-left:1px solid var(--line); }
+.ear-score dt { font-size:.66rem; letter-spacing:.13em; color:var(--stone); }
+.ear-score dd { font:1.45rem/1.2 var(--engraved); margin-top:.25rem; }
+#summary { text-align:center; padding:4rem 1.25rem; }
+#summary p { max-width:30rem; margin:1rem auto; }
+#summary .ear-actions { justify-content:center; }
+.ear-help { margin:1rem auto; max-width:42rem; padding:.4rem 1rem; }
+#chamber .ear-help summary { text-align:center; color:var(--gold); padding:.65rem; }
+.ear-help[open] { background:rgba(8,11,23,.95); border:1px solid var(--line); }
+.ear-help h3 { font:1.18rem var(--engraved); margin:.8rem 0 .35rem; }
+.ear-help p { margin-bottom:.9rem; }
+.ear-help a { color:var(--ice); }
+@media (max-width:980px) {
+  #chamber { max-width:94vw; padding-top:calc(4.5rem + env(safe-area-inset-top)); }
+  #workbench { grid-template-columns:35% 65%; }
+  .ear-task { padding:1.5rem; }
+  .ear-settings { gap:1.4rem; }
+}
+@media (max-width:740px) {
+  #chamber { padding-top:calc(3.95rem + env(safe-area-inset-top)); }
+  .ear-heading { margin-bottom:.4rem; }
+  .ear-heading h1 { font-size:clamp(1.6rem,7.7vw,2.25rem); margin-top:.12rem; }
+  .ear-eyebrow { font-size:.61rem; }
+  #chamber .ear-modes button { flex:1; padding:.5rem .1rem; font-size:.7rem; letter-spacing:.08em; gap:.3rem; }
+  .ear-modes svg { width:22px; }
+  .ear-settings { padding:.6rem .8rem; gap:.55rem; justify-content:space-between; }
+  .ear-settings label { display:grid; gap:.15rem; font-size:.61rem; flex:auto; }
+  #chamber select { font-size:.73rem; padding:.35rem .22rem; width:100%; }
+  #workbench { display:block; min-height:0; }
+  .ear-player { padding:.35rem .6rem; flex-direction:row; border-bottom:1px solid var(--line); gap:1.2rem; }
+  .ear-player::after { display:none; }
+  #astrolabe { width:clamp(92px,27vw,132px); margin:0; }
+  #playText { width:7.1rem; }
+  #chamber #replayBtn { font-size:.73rem; letter-spacing:.1em; flex-direction:row; gap:.65rem; }
+  .ear-actions { gap:.4rem; }
+  #chamber .ear-player .ear-actions { flex-direction:column; gap:.3rem; }
+  #chamber .ear-player .ear-actions button { min-height:38px; min-width:4.8rem; }
+  #chamber .ear-actions button { font-size:.74rem; padding:.45rem .62rem; }
+  .ear-task { padding:.85rem 1rem 1.15rem; }
+  #chamber h2 { margin:.45rem 0 .25rem; }
+  #instruction,#feedback { font-size:1.08rem; line-height:1.32; }
+  #slots { margin:.75rem 0; gap:.4rem; }
+  #answerGrid { gap:.4rem; }
+  #answerGrid.keys { margin:.65rem 0 .85rem; gap:3px; }
+  #chamber #answerGrid.keys button { font-size:1.12rem; padding:.35rem 0 .55rem; }
+  #chamber #answerGrid button { font-size:.74rem; }
+  #chamber #answerGrid button small { font-size:.63rem; }
+  #chamber #answerGrid.keys button small { font-size:.65rem; }
+  #micInfo { font-size:.64rem; }
+  .ear-score { padding:.75rem 0; }
+  .ear-score dt { letter-spacing:.025em; font-size:.62rem; }
+  .ear-score dd { font-size:1.2rem; }
+  .ear-help { margin:.45rem auto; }
+  #summary { padding:2rem 1rem; }
+}
+@media (max-width:370px) {
+  .ear-player { gap:.65rem; }
+  #playText { width:5.8rem; }
+  #chamber #replayBtn { font-size:.7rem; gap:.32rem; }
+  .ear-task { padding:.75rem; }
+  #chamber .ear-modes button { font-size:.66rem; letter-spacing:.02em; }
+  #chamber .ear-actions button { padding-inline:.48rem; }
+  #nextBtn,#checkBtn { min-width:4.7rem; }
+  .ear-score dt { font-size:.58rem; }
+  #chamber select { font-size:.68rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #chamber *,#chamber button { transition:none; }
+}
