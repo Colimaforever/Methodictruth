@@ -2,7 +2,7 @@
 // On pages with their own audio engines, suppress background music
 const audioToolPages = ['synth.html', 'guitar.html', 'live.html', 'songwriter.html', 'song-analyzer.html'];
 const currentPage = location.pathname.split('/').pop() || 'index.html';
-const isAudioToolPage = audioToolPages.includes(currentPage);
+const isAudioToolPage = audioToolPages.includes(currentPage.includes('.') ? currentPage : currentPage + '.html');
 // Mutable flag — SPA router sets this on navigation
 let musicSuppressed = isAudioToolPage;
 
@@ -815,6 +815,9 @@ ensureSkipLink();
       const url = new URL(href, window.location.origin);
       if (url.origin !== window.location.origin) return false;
       const path = url.pathname.split('/').pop() || 'index.html';
+      // The rack needs its own Tone context and lifecycle. Swapping just the
+      // body skips Tone on entry and leaves running voices behind on exit.
+      if (path === 'synth.html' || document.getElementById('synthCanvas')) return false;
       return INTERNAL_PAGES.includes(path);
     } catch { return false; }
   }

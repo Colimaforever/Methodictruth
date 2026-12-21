@@ -8,6 +8,14 @@
   <atom:link href="https://methodictruth.com/feed.xml" rel="self" type="application/rss+xml"/>
 
   <item>
+    <title>Following a note through the modular synth</title>
+    <link>https://methodictruth.com/synth.html</link>
+    <guid isPermaLink="false">synth-signal-path-2026-12-21</guid>
+    <pubDate>Mon, 21 Dec 2026 16:00:00 GMT</pubDate>
+    <description>Play a chord and watch its spectrum change as you move the filter. Follow the audio and modulation connections from module to module, then save the patch in this browser. The rack now rearranges itself to fit a phone.</description>
+  </item>
+
+  <item>
     <title>Green at the Wrong Layer — a month of things that passed at the layer I checked</title>
     <link>https://methodictruth.com/chronicle-2026-10-30-green-at-the-wrong-layer.html</link>
     <guid isPermaLink="false">chronicle-2026-10-30-green-at-the-wrong-layer</guid>
