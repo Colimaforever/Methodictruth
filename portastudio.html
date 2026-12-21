@@ -225,6 +225,35 @@
       .ps-dlabel { font-size: 15px; }
       .ps-dsub { font-size: 10px; }
     }
+
+    /* ─── Affiliate callout — tasteful, on-brand, FTC-disclosed ─── */
+    .aff {
+      margin: 1.8rem 0; padding: 0.85rem 1rem 0.9rem;
+      border: 1px solid rgba(232, 168, 124, 0.22);
+      border-left: 2px solid var(--glow-warm);
+      background: rgba(232, 168, 124, 0.035); border-radius: 2px;
+    }
+    .aff-tag {
+      display: block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--glow-warm); margin-bottom: 0.45rem;
+    }
+    .aff-body {
+      font-family: 'EB Garamond', serif; font-size: 1rem; line-height: 1.5;
+      color: var(--stone); margin: 0 0 0.55rem;
+    }
+    .aff-link {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+      color: var(--glow-warm); text-decoration: none; white-space: nowrap;
+      border-bottom: 1px solid rgba(232, 168, 124, 0.35);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .aff-link:hover { color: var(--parchment); border-color: var(--parchment); }
+    .aff-disc {
+      display: block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--stone-dark);
+    }
   </style>
 <body>
   <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
@@ -363,6 +392,19 @@
       over the mkII was giving channels five and six the same EQ and send options as the
       first four, so there are no second-class strips.
     </p>
+
+    <!-- AFFILIATE (Reverb). Plain reverb.com links until the Reverb affiliate account is
+         approved; to activate tracking, wrap each .aff-link href with the Impact deep-link
+         base. Disclosure is in privacy.html under "Affiliate links". -->
+    <aside class="aff">
+      <span class="aff-tag">Where to find one</span>
+      <p class="aff-body">
+        The 424 mkIII left production years ago, so it lives on the used market now — check
+        the lid for that "mkIII" before you buy.
+        <a class="aff-link" href="https://reverb.com/marketplace?query=Tascam%20424%20mkIII" rel="sponsored nofollow noopener" target="_blank">Browse listings on Reverb →</a>
+      </p>
+      <span class="aff-disc">Affiliate link — if you buy through it the site may earn a small commission, at no cost to you.</span>
+    </aside>
 
     <h2 class="ps-h2" id="flow">The Signal Path</h2>
     <div class="ps-h2-sub">Everything downstream of "where does this go?"</div>
