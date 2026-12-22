@@ -111,6 +111,35 @@
       border-bottom: 1px solid rgba(138,126,107,0.06);
     }
     .routing-table tr:hover td { color: var(--stone); }
+
+    /* ─── Affiliate callout — tasteful, on-brand, FTC-disclosed ─── */
+    .aff {
+      margin: 1.8rem 0; padding: 0.85rem 1rem 0.9rem;
+      border: 1px solid rgba(232, 168, 124, 0.22);
+      border-left: 2px solid var(--glow-warm);
+      background: rgba(232, 168, 124, 0.035); border-radius: 2px;
+    }
+    .aff-tag {
+      display: block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--glow-warm); margin-bottom: 0.45rem;
+    }
+    .aff-body {
+      font-family: 'EB Garamond', serif; font-size: 1rem; line-height: 1.5;
+      color: var(--stone); margin: 0 0 0.55rem;
+    }
+    .aff-link {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+      color: var(--glow-warm); text-decoration: none; white-space: nowrap;
+      border-bottom: 1px solid rgba(232, 168, 124, 0.35);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .aff-link:hover { color: var(--parchment); border-color: var(--parchment); }
+    .aff-disc {
+      display: block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--stone-dark);
+    }
   </style>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
@@ -452,6 +481,20 @@
         </div>
       </div>
     </div>
+
+    <!-- AFFILIATE (Reverb via Awin). awinmid=67144, awinaffid=3196197. Disclosure in privacy.html. -->
+    <aside class="aff">
+      <span class="aff-tag">Where this gear lives</span>
+      <p class="aff-body">
+        Nearly everything on this bench — current production and long discontinued — turns up on
+        Reverb's new and used market. A few that still earn their keep:
+        <a class="aff-link" href="https://www.awin1.com/cread.php?awinmid=67144&awinaffid=3196197&clickref=studio&ued=https%3A%2F%2Freverb.com%2Fmarketplace%3Fquery%3DKorg%20MS-20%20Mini" rel="sponsored nofollow noopener" target="_blank">MS-20 Mini</a>,
+        <a class="aff-link" href="https://www.awin1.com/cread.php?awinmid=67144&awinaffid=3196197&clickref=studio&ued=https%3A%2F%2Freverb.com%2Fmarketplace%3Fquery%3DKorg%20Minilogue" rel="sponsored nofollow noopener" target="_blank">Minilogue</a>,
+        <a class="aff-link" href="https://www.awin1.com/cread.php?awinmid=67144&awinaffid=3196197&clickref=studio&ued=https%3A%2F%2Freverb.com%2Fmarketplace%3Fquery%3DBehringer%20VC340" rel="sponsored nofollow noopener" target="_blank">VC340</a>,
+        <a class="aff-link" href="https://www.awin1.com/cread.php?awinmid=67144&awinaffid=3196197&clickref=studio&ued=https%3A%2F%2Freverb.com%2Fmarketplace%3Fquery%3DBoss%20RE-202" rel="sponsored nofollow noopener" target="_blank">RE-202</a>.
+      </p>
+      <span class="aff-disc">Affiliate links — if you buy through one the site may earn a small commission, at no cost to you.</span>
+    </aside>
 
     <!-- Routing Table -->
     <div class="gear-section">
