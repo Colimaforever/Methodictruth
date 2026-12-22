@@ -183,7 +183,7 @@
 
   <main class="fb-page">
     <div class="fb-form">
-      <label class="fb-label">Type</label>
+      <label class="fb-label" for="fbType">Type</label>
       <select class="fb-select" id="fbType">
         <option value="bug">𓃀 Bug Report</option>
         <option value="idea">𓇳 Feature Idea</option>
@@ -191,12 +191,12 @@
         <option value="complaint">𒈗 Complaint</option>
       </select>
 
-      <label class="fb-label">Message</label>
+      <label class="fb-label" for="fbMessage">Message</label>
       <textarea class="fb-textarea" id="fbMessage" placeholder="What's on your mind?" maxlength="2000"></textarea>
       <div class="fb-count"><span id="fbCharCount">0</span> / 2000</div>
 
-      <label class="fb-label">Email (optional — if you want a response)</label>
-      <input class="fb-email" id="fbEmail" type="email" placeholder="you@example.com" maxlength="100">
+      <label class="fb-label" for="fbEmail">Email (optional — if you want a response)</label>
+      <input class="fb-email" id="fbEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="100">
 
       <!-- Honeypot -->
       <div class="fb-hp" aria-hidden="true">
@@ -205,19 +205,18 @@
       </div>
 
       <button class="fb-submit" id="fbSubmit">Submit</button>
-      <div class="fb-status" id="fbStatus"></div>
+      <div class="fb-status" id="fbStatus" role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
   </main>
 
   <div id="musicPlayer"></div>
   <script src="scripts.js?v=69"></script>
 
-  <!-- Firebase SDK -->
   <script>
-    // This page sends one message and never reads anything back, so it does not
-    // need a database client -- db.ref(path).push(obj) is, on the wire, a POST
-    // to <path>.json. Doing that directly saves 193 KB of SDK (31 KB app +
-    // 162 KB database) on a page whose entire job is a form.
+  // Keep each navigation bound to its own form.
+  (() => {
+    'use strict';
+    // Only save here. The owner's separate notifier checks Firebase for new IDs.
     const FEEDBACK_URL =
       'https://methodictruth-default-rtdb.firebaseio.com/feedback.json';
 
@@ -235,23 +234,32 @@
     });
 
     // Rate limit: 1 submission per 5 minutes
+    let lastSubmitted = 0;
     function canSubmit() {
-      const last = parseInt(localStorage.getItem('fb-last-submit') || '0');
-      return Date.now() - last > 5 * 60 * 1000;
+      let stored = 0;
+      try {
+        stored = Number(localStorage.getItem('fb-last-submit')) || 0;
+      } catch { /* The cooldown still works on this page without storage. */ }
+      return Date.now() - Math.max(stored, lastSubmitted) > 5 * 60 * 1000;
     }
 
     function markSubmitted() {
-      localStorage.setItem('fb-last-submit', Date.now().toString());
+      lastSubmitted = Date.now();
+      try {
+        localStorage.setItem('fb-last-submit', String(lastSubmitted));
+      } catch { /* A local storage failure cannot undo a confirmed write. */ }
     }
 
     // Submit
     fbSubmit.addEventListener('click', async () => {
+      if (fbSubmit.disabled) return;
       // Honeypot check
       if (fbWebsite.value) {
-        fbStatus.textContent = '𓂀 Submitted. Thank you.';
-        fbStatus.className = 'fb-status success';
-        fbMessage.value = '';
-        return; // silently discard bot submission
+        // Autofill can fill the hidden field. Preserve the report for retry.
+        fbWebsite.value = '';
+        fbStatus.textContent = 'Your report was not sent. Please try Submit again.';
+        fbStatus.className = 'fb-status error';
+        return;
       }
 
       const msg = fbMessage.value.trim();
@@ -272,6 +280,9 @@
       }
 
       fbSubmit.disabled = true;
+      fbMessage.readOnly = true;
+      fbType.disabled = true;
+      fbEmail.readOnly = true;
       fbStatus.textContent = 'Sending...';
       fbStatus.className = 'fb-status';
 
@@ -283,29 +294,32 @@
             type: fbType.value,
             message: msg,
             email: fbEmail.value.trim() || null,
-            // ServerValue.TIMESTAMP was an SDK sentinel the server resolved.
-            // Over REST it would be stored as the literal object, so send a
-            // real time instead.
             timestamp: Date.now(),
             userAgent: navigator.userAgent.substring(0, 200),
             page: document.referrer || null
           })
         });
-        // push() rejected on failure; fetch resolves on a 4xx, so check.
         if (!res.ok) throw new Error('HTTP ' + res.status);
-
+        const receipt = await res.json();
+        if (typeof receipt?.name !== 'string' || !/^[-_a-zA-Z0-9]{20}$/.test(receipt.name)) {
+          throw new Error('Missing Firebase record ID');
+        }
         markSubmitted();
         fbMessage.value = '';
         fbCharCount.textContent = '0';
-        fbStatus.textContent = '𓂀 Received. We hear you.';
+        fbStatus.textContent = 'Report saved. Thank you.';
         fbStatus.className = 'fb-status success';
       } catch (e) {
-        fbStatus.textContent = 'Failed to send. Try again.';
+        fbStatus.textContent = 'Could not confirm receipt. Your text is still here. Please try again.';
         fbStatus.className = 'fb-status error';
+      } finally {
+        fbMessage.readOnly = false;
+        fbType.disabled = false;
+        fbEmail.readOnly = false;
+        fbSubmit.disabled = false;
       }
-
-      fbSubmit.disabled = false;
     });
+  })();
   </script>
   <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
