@@ -285,3 +285,50 @@ body::before { opacity:.05; }
 #atlas #vamp { border:none; background:none; color:var(--gold); padding:0; font-size:.78rem; }
 #atlas #vamp:hover { color:var(--ice); text-decoration:underline; }
 #atlas #vampHint { color:var(--star); border-left:2px solid var(--gold); padding-left:.9rem; }
+
+#stuckList { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.8rem 0 1.5rem; }
+#atlas #stuckList button { font:1.12rem/1.3 'EB Garamond',serif; text-align:left; padding:.75rem .95rem; }
+.stuck-start { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem 1.5rem; }
+#atlas .stuck-start p { margin:0; color:var(--stone); }
+#stuckShape { display:flex; }
+#atlas #stuckShape button { border-radius:0; }
+#atlas #stuckShape button + button { margin-left:-1px; }
+#stuck .steps { margin-top:.6rem; color:var(--stone); font:.76rem/1.5 var(--mono); }
+#atlas #stuck .steps p { font:1rem/1.45 'EB Garamond',serif; max-width:44rem; }
+#moves { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; margin-top:1.3rem; }
+#moves article {
+  display:flex; flex-direction:column; border:1px solid var(--line); border-radius:3px;
+  padding:1rem 1.1rem 1.1rem; background:rgba(196,183,153,.03);
+}
+#moves article:has(.playing) { border-color:var(--ice); }
+.move-name { display:flex; align-items:baseline; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+#atlas #moves h3 { font:500 1.28rem/1.3 var(--engraved); margin:0; color:var(--star); letter-spacing:0; text-transform:none; }
+#atlas #moves p { margin:.55rem 0 0; font-size:1.12rem; }
+#atlas #moves .move-why { color:var(--stone); }
+#atlas #moves .move-guitar { color:var(--stone); font-size:1.02rem; border-left:2px solid var(--line); padding-left:.75rem; }
+.move-guitar span { color:var(--gold); font:.68rem/1 var(--mono); letter-spacing:.05em; margin-right:.25rem; }
+#moves .actions { margin-top:auto; padding-top:.95rem; }
+#atlas #moves .after { border-color:var(--ice); color:var(--ice); }
+#atlas #moves .playing { background:var(--ice); border-color:var(--ice); color:var(--sky-deep); }
+#atlas .stuck-more { margin:1.3rem 0 0; color:var(--stone); font-size:1.05rem; }
+/* The moves run longer than a screen. Keep the keys in sight as they light. */
+#stuck:not([hidden]) ~ .keybed {
+  position:sticky; bottom:0; z-index:5; background:linear-gradient(#0e1224,#080b17);
+  padding-bottom:calc(1rem + env(safe-area-inset-bottom));
+}
+@media (max-width:840px) {
+  #stuckList,#moves { grid-template-columns:1fr; }
+}
+@media (max-width:680px) {
+  #atlas #stuckList { gap:.45rem; margin:.6rem 0 1rem; }
+  #atlas #stuckList button { font-size:1.06rem; padding:.6rem .8rem; }
+  #moves article { padding:.85rem .9rem .95rem; }
+  #stuck:not([hidden]) ~ .keybed #theoryPiano { height:76px; }
+  #stuck:not([hidden]) ~ .keybed .key-caption { margin-bottom:.45rem; }
+}
+#atlas #stuck .steps summary { margin-inline:0; }
+/* Tabbing must not leave a button hidden behind the pinned keys or the nav. */
+#stuck :is(button,summary,a) { scroll-margin:5rem 0 15rem; }
+@media (max-height:540px) {
+  #stuck:not([hidden]) ~ .keybed { position:relative; }
+}

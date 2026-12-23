@@ -150,6 +150,41 @@ def check(browser, base, width):
     page.wait_for_selector('#line strong')
     assert line.all_text_contents() == ['Em','A','D','Bm']
     assert page.input_value('#tempo') == '120'
+    page.goto(base + 'theory.html?root=D&situation=two-notes')
+    assert page.is_visible('#stuck')
+    assert page.evaluate('document.documentElement.scrollWidth') <= width
+    assert read('#stuckTitle') == 'D+A to C+G'
+    assert page.locator('#moves article').count() == 7
+    # A held bass is struck once and still lit when the chord above changes.
+    # Two octaves show on wide screens, and lower notes fold into view.
+    anchor = '#moves article:nth-child(2) button:last-child'
+    act(anchor)
+    page.wait_for_function('peak() > 0.005')
+    assert read(anchor).startswith('■')
+    page.wait_for_selector('#theoryPiano [data-pitch="0"].sounding')
+    assert page.locator('#theoryPiano [data-pitch="2"].sounding').count()
+    act(anchor)
+    page.wait_for_timeout(200)
+    assert page.evaluate('peak()') < 0.001
+    assert read(anchor).startswith('▶') and not page.locator('.playing').count()
+    # Starting one take ends the other, and Escape ends either.
+    act('#moves article:nth-child(1) button:first-child')
+    page.wait_for_selector('#moves article:nth-child(1) .playing')
+    act('#moves article:nth-child(6) button:last-child')
+    page.wait_for_selector('#moves article:nth-child(6) .playing')
+    assert page.locator('.playing').count() == 1
+    page.keyboard.press('Escape')
+    assert not page.locator('.playing').count()
+    act('[data-shape="fourths"]')
+    assert read('#stuckTitle') == 'D+G to C+F'
+    select('#rootSelect', '8')
+    assert read('#stuckTitle') == 'G♯+C♯ to F♯+B'
+    act('#stuckList button:nth-child(2)')
+    assert page.locator('#moves article').count() == 4
+    act('#stuckList button:nth-child(3)')
+    assert 'bridge' in read('#stuckCaption')
+    tab('scales')
+    assert page.is_visible('#scalePicker')
     page.goto(base + 'theory.html?root=Eb&scale=Natural%20Minor%20(Aeolian)')
     assert read('#scaleTitle') == 'E♭ Natural Minor'
     tab('progressions')

@@ -41,12 +41,13 @@
       "Blind listening exercises for each scale",
       "Chord resolutions and progression builder",
       "Interval-by-interval chord builder",
+      "Before and after listening examples for common songwriting problems, such as a song built on two-note chords",
       "Links to the same scale or chord on the Synth and the Guitar Chord Finder"
     ]
   }
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
-  <link rel="stylesheet" href="theory-atlas.css?v=1">
+  <link rel="stylesheet" href="theory-atlas.css?v=2">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -136,6 +137,7 @@
       <button data-view="progressions"><svg viewBox="0 0 32 32"><path d="m3 18 9-11 8 18 9-11"/><circle cx="3" cy="18" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="20" cy="25" r="2"/><circle cx="29" cy="14" r="2"/></svg>Progressions</button>
       <button data-view="builder"><svg viewBox="0 0 32 32"><path d="m16 2 14 8-14 8L2 10ZM2 16l14 8 14-8M2 22l14 8 14-8"/></svg>Builder</button>
       <button data-view="modes"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 3a15 15 0 0 0 0 26 15 15 0 0 0 0-26ZM3 16h26"/></svg>Modes</button>
+      <button data-view="stuck"><svg viewBox="0 0 32 32"><path d="M16 30V18M16 18 5 8M16 18 27 8M5 14V8h6M21 8h6v6"/><circle cx="16" cy="18" r="2.5"/></svg>Stuck?</button>
     </div>
     <div class="atlas-panel">
       <div class="atlas-bar">
@@ -239,6 +241,26 @@
         <p>Arabic maqam, Turkish makam and Persian dastgah each have their own tuning, melodic pathways and ornaments. These twelve-key sketches only illustrate pitch relationships.</p>
         <div id="maqamList"></div>
       </section>
+      <section id="stuck" hidden>
+        <div class="eyebrow">Where are you stuck?</div>
+        <div id="stuckList" role="group" aria-label="Choose a situation"></div>
+        <div class="stuck-start">
+          <div>
+            <h2 id="stuckTitle"></h2>
+            <p id="stuckCaption"></p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="playStuck">▶ Hear it</button>
+            <div id="stuckShape" role="group" aria-label="Distance between your two notes"></div>
+          </div>
+        </div>
+        <details class="steps">
+          <summary>Is mine a fifth or a fourth?</summary>
+          <p>Start on the key above your low note and count every key, black ones included, up to your high note. Seven is a fifth. Five is a fourth. A fourth is a fifth turned upside down, so its top note usually sounds like home.</p>
+        </details>
+        <div id="moves"></div>
+        <p class="stuck-more">Already have full chords? <a href="breaking-the-loop.html">Breaking the Loop ↗</a> gives you thirteen things to do with them.</p>
+      </section>
       <div class="keybed">
         <div class="key-caption">
           <span class="eyebrow" id="playing" aria-live="polite">Play the keys</span>
@@ -272,7 +294,8 @@
   <script src="chord-theory.js?v=2"></script>
   <script src="chord-shapes.js?v=2"></script>
   <script src="theory-data.js?v=1"></script>
-  <script src="theory-atlas.js?v=1"></script>
+  <script src="situations-data.js?v=1"></script>
+  <script src="theory-atlas.js?v=2"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

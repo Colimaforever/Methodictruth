@@ -19,6 +19,8 @@
   let scale = T.scales.find(s => s.name === query.get('scale')) || T.scales[0];
   let view = 'scales', notes, chords, selected = 0, seventh = false;
   let intervals = [0,4,7], loop = false;
+  let situation = Situations.list.find(s => s.id === query.get('situation')) || Situations.list[0];
+  let shape = query.get('shape') === 'fourths' ? 'fourths' : 'fifths', stuckKeys = [];
   const drafts = new Map();
   const base = () => 48 + root;
   const pitchName = pitch => T.pitchName(notes,pitch);
@@ -38,7 +40,7 @@
   // top of a loop, and makes Stop silence even notes scheduled in advance.
   let context, wave, bus, keysBus, generation = 0, frame;
   const held = new Map();
-  let sounding = [];
+  let sounding = [], restore = null;
   function highlight() {
     const active = [...sounding, ...held.keys()];
     const pitches = new Set(active.map(T.pc));
@@ -68,6 +70,8 @@
     all('.current').forEach(el => el.classList.remove('current'));
     $('stop').disabled = true;
     $('playLine').textContent = '▶ Play';
+    restore?.();
+    restore = null;
     status();
   }
   async function unlock() {
@@ -82,13 +86,16 @@
     output.connect(context.destination);
     return output;
   }
-  function voice(output,midi,start,seconds,level) {
+  // Held notes keep most of their level until just before they end, so a low
+  // note under a whole phrase is still there when the last chord arrives.
+  function voice(output,midi,start,seconds,level,sustain = false) {
     const osc = context.createOscillator(), env = context.createGain();
     osc.setPeriodicWave(wave);
     osc.frequency.value = AudioCore.freqFromMidi(midi);
     env.gain.setValueAtTime(0,start);
     env.gain.linearRampToValueAtTime(level,start+.014);
-    env.gain.exponentialRampToValueAtTime(level*.44,start+seconds*.76);
+    env.gain.exponentialRampToValueAtTime(level*(sustain ? .72 : .44),
+      start+(sustain ? Math.max(seconds*.76,seconds-.4) : seconds*.76));
     env.gain.exponentialRampToValueAtTime(.0001,start+seconds+.09);
     osc.connect(env).connect(output);
     osc.start(start);
@@ -125,15 +132,18 @@
       await unlock();
       if (ticket !== generation) return;
       bus = makeBus();
-      let next = context.currentTime+.02;
+      let next = context.currentTime+.02, ringing = [];
       const pending = [];
+      // An event may also start notes that outlast it: hold:[{midi,seconds}].
       function schedule() {
         for (const e of events) {
           const start = next;
           next += e.seconds;
           pending.push({...e,start});
+          const level = e.level || .18 / Math.sqrt(e.midi.length);
           e.midi.forEach((n,i) => voice(bus,n,start + (e.strum ? i*.033 : 0),
-            e.seconds*.94,.18 / Math.sqrt(e.midi.length)));
+            e.seconds*.94,level));
+          e.hold?.forEach(h => voice(bus,h.midi,start,h.seconds*.97,level,true));
         }
       }
       schedule();
@@ -149,12 +159,16 @@
           all('.current').forEach(el => el.classList.remove('current'));
           $('stop').disabled = true;
           $('playLine').textContent = '▶ Play';
+          restore?.();
+          restore = null;
           status();
           return;
         }
         while (pending.length && pending[0].start <= now) {
           const event = pending.shift();
-          sounding = event.blind ? [] : event.midi;
+          ringing = ringing.filter(h => h.end > event.start+.05);
+          event.hold?.forEach(h => ringing.push({midi:h.midi,end:event.start+h.seconds}));
+          sounding = event.blind ? [] : [...event.midi,...ringing.map(h => h.midi)];
           highlight();
           status(event.label);
           all('.current').forEach(el => el.classList.remove('current'));
@@ -189,9 +203,10 @@
   function piano() {
     const count = compact.matches ? 1 : 2;
     const total = count*7+1;
-    const picked = view === 'builder' ? intervals.map(i => T.pc(i+root)) :
+    const picked = view === 'stuck' ? stuckKeys : view === 'builder' ? intervals.map(i => T.pc(i+root)) :
       view === 'chords' ? chords[selected].tones.map(n => n.pitch) : notes.map(n => n.pitch);
-    const tonic = view === 'chords' ? chords[selected].root.pitch : root;
+    const tonic = view === 'chords' ? chords[selected].root.pitch :
+      view === 'stuck' ? T.pc(root+Situations.shapes[shape].home) : root;
     const keys = [];
     let whites = 0;
     for (let i=0; i<=count*12; i++) {
@@ -589,6 +604,67 @@
       modeRow(s,root,shortName(s),hints[i])));
   }
 
+  // Situations. Every move is a pair of takes at the same speed, one change apart.
+  const SLOT = 60/93*2;
+  Situations.list.forEach(s => $('stuckList').append(button(s.title,() => { situation = s; show('stuck'); })));
+  Object.entries(Situations.shapes).forEach(([id,s]) => {
+    const el = button(s.label,() => { shape = id; show('stuck'); });
+    el.dataset.shape = id;
+    $('stuckShape').append(el);
+  });
+  function stuck() {
+    notes = T.notesFor(root,{degrees:Situations.degrees});
+    const s = Situations.build(situation.id,shape), start = s.start;
+    const words = string => Situations.text(string,step => pitchName(root+step));
+    const name = steps => steps.map(step => pitchName(root+step)).join('+');
+    stuckKeys = (s.safe || start.flatMap(e => e.steps)).map(step => T.pc(root+step));
+    [...$('stuckList').children].forEach((el,i) => pressed(el,Situations.list[i] === situation));
+    [...$('stuckShape').children].forEach(el => pressed(el,el.dataset.shape === shape));
+    $('stuckTitle').textContent = name(start[0].steps)+' to '+name(start[1].steps);
+    $('stuckCaption').textContent = words(s.caption);
+    function hear(events,label,tile) {
+      if (tile.classList.contains('playing')) return stop();
+      // Match takes by ear, but let one big chord be big instead of hushing the rest.
+      const level = .2/Math.sqrt(Math.min(3,Situations.peak(events)));
+      const midi = step => base()+step;
+      play(events.map(e => ({tile,level,seconds:e.slots*SLOT,midi:e.steps.map(midi),
+        hold:e.hold?.map(h => ({midi:midi(h.step),seconds:h.slots*SLOT})),
+        label:[label,e.part].filter(Boolean).join(' · ')})));
+      // The Stop button may be off screen by now, so this one becomes it.
+      const text = tile.textContent;
+      tile.textContent = '■ '+text.slice(2);
+      tile.classList.add('playing');
+      restore = () => { tile.textContent = text; tile.classList.remove('playing'); };
+    }
+    $('playStuck').onclick = () => hear(start,name(start[0].steps)+' to '+name(start[1].steps),$('playStuck'));
+    $('moves').replaceChildren(...s.moves.map(m => {
+      const card = document.createElement('article');
+      const line = (tag,className,string) => {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = words(string);
+        return el;
+      };
+      const head = document.createElement('div');
+      head.className = 'move-name';
+      head.append(line('h3','',m.name),line('small','',m.term));
+      const tip = line('p','move-guitar','');
+      const tag = document.createElement('span');
+      tag.textContent = 'On guitar';
+      tip.append(tag,' '+words(m.guitar));
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      Situations.takes(m).forEach(([label,events],i) => {
+        const el = button('▶ '+label,() => hear(events,m.name+' · '+label,el));
+        el.setAttribute('aria-label','Play '+m.name+', '+label);
+        if (i) el.classList.add('after');
+        actions.append(el);
+      });
+      card.append(head,line('p','',m.say),line('p','move-why',m.why),tip,actions);
+      return card;
+    }));
+  }
+
   function show(next) {
     stop();
     closeQuiz();
@@ -602,12 +678,12 @@
       pressed(el,active);
       $(el.dataset.view).hidden = !active;
     });
-    $('rootLabel').textContent = view === 'modes' ? 'Parent key' : 'Root';
-    $('scalePicker').hidden = view === 'modes' || view === 'builder';
+    $('rootLabel').textContent = view === 'modes' ? 'Parent key' : view === 'stuck' ? 'First note' : 'Root';
+    $('scalePicker').hidden = ['modes','builder','stuck'].includes(view);
     $('tuning').hidden = !scale.approximation || $('scalePicker').hidden;
     $('chordShelf').hidden = !['chords','progressions'].includes(view);
     if (!$('chordShelf').hidden) shelf();
-    ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes})[view]();
+    ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes,stuck})[view]();
     piano();
   }
   T.sharps.forEach((s,i) => $('rootSelect').add(option(s===T.flats[i] ? s : s+' / '+T.flats[i],i)));
@@ -637,6 +713,6 @@
       return show('progressions');
     }
   }
-  const start = all('[data-view]').find(el => el.dataset.view===location.hash.slice(1));
+  const start = all('[data-view]').find(el => el.dataset.view===(query.has('situation') ? 'stuck' : location.hash.slice(1)));
   show(start?.dataset.view || view);
 })();
