@@ -305,6 +305,13 @@ to you through the monitor matrix instead.
 
 Map: `studio-patchbay.csv`.
 
+**Naming when talking patches:** the owner reads the labels on the hardware, so
+the **letter is the row** (A = upper jack, B = lower jack) and **top / bottom is
+which bay** (top bay = interface, SSL, tape; bottom bay = instruments). This file
+and the CSV use the letter for the bay instead. To translate: CSV `A8` bottom
+jack = "B8 top bay" (Fostex in), CSV `B7` top jack = "A7 bottom bay" (JV-1010 L
+out). Use the owner's names in instructions.
+
 **Bay A is the spine:** Logic (Clarett) ⇄ SSL ⇄ 424 ⇄ effect sends, plus the SSL
 channel and mix-bus inserts.
 **Bay B is the sources:** the four bay instruments, the guitar chain, and the
