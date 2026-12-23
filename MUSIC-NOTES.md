@@ -2,6 +2,7 @@
 
 **Chords:** G+D, then D+A. Both are fifths. 94 BPM.
 **Sound:** Roland Juno DS, World, Wr:008 **TroubadorEns** (preset 1033, Plucked), octave 0, level 79.
+**Intro drone:** Roland JV-1010, Patch mode, Synth/Pad **022**, one long D6 over bars 1-9. Midi Quest reads the patch as **On the move!** Its file is saved as **Wholesomeintro**.
 
 | Move | In this song |
 | --- | --- |
