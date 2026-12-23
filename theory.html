@@ -16,369 +16,6 @@
   <meta property="og:image" content="https://methodictruth.com/og/theory.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css?v=77">
-  <style>
-    /* ─── THEORY PAGE ─── */
-    .theory-page { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; padding-bottom: 4rem; }
-
-    /* ─── SECTION SYSTEM ─── */
-    .theory-section {
-      background: linear-gradient(135deg, rgba(26, 18, 10, 0.85), rgba(15, 20, 15, 0.75));
-      border: 1px solid rgba(0, 229, 255, 0.1); padding: 1.5rem;
-      margin-bottom: 1.5rem; position: relative;
-    }
-    .theory-section-label {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--glow); letter-spacing: 0.2em; text-transform: uppercase;
-      margin-bottom: 0.8rem; opacity: 0.6;
-    }
-    .theory-section-title {
-      font-family: 'Cinzel', serif; font-size: clamp(1rem, 1.5vw, 1.2rem); color: var(--parchment);
-      letter-spacing: 0.08em; margin-bottom: 0.4rem;
-    }
-
-    /* ─── SELECTORS ─── */
-    .theory-controls {
-      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .theory-select-group { display: flex; flex-direction: column; gap: 0.3rem; }
-    .theory-select-label {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
-      color: var(--stone-dark); letter-spacing: 0.15em; text-transform: uppercase;
-    }
-    .theory-select {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
-      color: var(--parchment); background: rgba(10, 14, 26, 0.8);
-      border: 1px solid rgba(0, 229, 255, 0.2); padding: 0.6rem 1rem;
-      outline: none; cursor: pointer; letter-spacing: 0.05em;
-      transition: border-color 0.3s; min-width: 160px;
-      -webkit-appearance: none; appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300e5ff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 0.8rem center;
-      padding-right: 2.5rem;
-    }
-    .theory-select option { background: #0a0e1a; color: var(--parchment); }
-    .theory-select optgroup { background: #0a0e1a; color: rgba(0,229,255,0.6); font-style: normal; font-size: 0.7rem; letter-spacing: 0.08em; }
-    .theory-select:focus { border-color: var(--glow); box-shadow: 0 0 15px rgba(0, 229, 255, 0.1); }
-
-    /* ─── CROSS-LINKS: take this to an instrument ─── */
-    .theory-xlinks { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.6rem 0 0.2rem; }
-    .theory-xlink {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--glow-warm); text-decoration: none; padding: 0.3rem 0.7rem;
-      border: 1px solid rgba(232, 168, 124, 0.3); border-radius: 2px; transition: all 0.2s;
-    }
-    .theory-xlink:hover { border-color: var(--glow-warm); background: rgba(232, 168, 124, 0.08); box-shadow: 0 0 12px rgba(232, 168, 124, 0.15); }
-    .theory-xlink[hidden] { display: none; }
-
-    /* ─── SCALE MOOD ─── */
-    .scale-mood {
-      font-family: 'EB Garamond', Georgia, serif; font-size: 1rem;
-      color: var(--stone); line-height: 1.6; text-align: center;
-      margin-bottom: 1.2rem; font-style: italic; max-width: min(600px, 90vw);
-      margin-left: auto; margin-right: auto;
-    }
-    .scale-mood .mood-emoji { font-style: normal; margin-right: 0.3rem; }
-    .maqam-context {
-      font-family: 'EB Garamond', Georgia, serif; font-size: 0.9rem;
-      color: var(--glow-warm); line-height: 1.5; text-align: center;
-      margin-top: 0.8rem; opacity: 0.8; padding: 0.8rem;
-      border-top: 1px solid rgba(232, 168, 124, 0.15);
-    }
-
-    /* ─── SCALE NOTES DISPLAY ─── */
-    .scale-notes-row {
-      display: flex; justify-content: center; gap: 0.3rem; flex-wrap: wrap;
-      margin-bottom: 0.6rem;
-    }
-    .scale-note {
-      display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
-      padding: 0.5rem 0.7rem; border: 1px solid rgba(0, 229, 255, 0.1);
-      background: rgba(0, 229, 255, 0.03); min-width: 44px; transition: all 0.2s;
-    }
-    .scale-note.root { border-color: rgba(0, 229, 255, 0.4); background: rgba(0, 229, 255, 0.08);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.15); }
-    .scale-note-name {
-      font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--parchment);
-    }
-    .scale-note-degree {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--glow); letter-spacing: 0.1em; opacity: 0.7;
-    }
-    .scale-intervals {
-      display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
-    }
-    .scale-interval {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
-      color: var(--glow-warm); letter-spacing: 0.05em; padding: 0.2rem 0.5rem;
-      opacity: 0.5;
-    }
-
-    /* ─── KEYBOARD (FULL-WIDTH VISUAL) ─── */
-    .keyboard-strip {
-      margin: 1rem -1.5rem; padding: 1rem 1.5rem; overflow-x: auto;
-      background: rgba(0,0,0,0.2); border-top: 1px solid rgba(0,229,255,0.06);
-      border-bottom: 1px solid rgba(0,229,255,0.06);
-      -webkit-overflow-scrolling: touch;
-    }
-    .keyboard-inner {
-      display: flex; position: relative; height: 110px; justify-content: center;
-      min-width: fit-content; margin: 0 auto;
-    }
-    .tp-key {
-      position: relative; display: flex; align-items: flex-end; justify-content: center;
-      padding-bottom: 0.3rem; user-select: none; transition: background 0.15s, box-shadow 0.15s;
-      flex-shrink: 0;
-    }
-    .tp-key.white {
-      width: 28px; height: 110px; background: rgba(200, 195, 180, 0.1);
-      border: 1px solid rgba(138, 126, 107, 0.15); border-radius: 0 0 3px 3px;
-      margin-right: 1px; z-index: 1;
-    }
-    .tp-key.black {
-      width: 18px; height: 68px; background: rgba(10, 14, 26, 0.9);
-      border: 1px solid rgba(138, 126, 107, 0.2); border-radius: 0 0 2px 2px;
-      margin-left: -10px; margin-right: -10px; z-index: 2;
-    }
-    .tp-key.scale-note { border-color: rgba(0, 229, 255, 0.6); border-width: 2px; }
-    .tp-key.white.scale-note { background: rgba(0, 229, 255, 0.22); }
-    .tp-key.black.scale-note { background: rgba(0, 229, 255, 0.42); }
-    .tp-key.chord-root { background: rgba(232, 168, 124, 0.7) !important;
-      box-shadow: 0 0 14px rgba(232, 168, 124, 0.65); border: 2px solid #e8a87c !important; }
-    .tp-key.chord-third { background: rgba(123, 104, 238, 0.65) !important;
-      box-shadow: 0 0 14px rgba(123, 104, 238, 0.65); border: 2px solid #a594f7 !important; }
-    .tp-key.chord-fifth { background: rgba(106, 173, 115, 0.65) !important;
-      box-shadow: 0 0 14px rgba(106, 173, 115, 0.6); border: 2px solid #6aad73 !important; }
-    .tp-key.chord-seventh { background: rgba(255, 220, 120, 0.6) !important;
-      box-shadow: 0 0 14px rgba(255, 220, 120, 0.55); border: 2px solid #ffdc78 !important; }
-    .tp-key-label {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.46rem; font-weight: 700;
-      color: #ddd4c2; text-shadow: 0 1px 2px rgba(0,0,0,0.9); pointer-events: none;
-    }
-    .tp-key.black .tp-key-label { color: #cfc6b3; font-size: 0.4rem; }
-    .tp-key.scale-note .tp-key-label,
-    .tp-key.chord-root .tp-key-label,
-    .tp-key.chord-third .tp-key-label,
-    .tp-key.chord-fifth .tp-key-label,
-    .tp-key.chord-seventh .tp-key-label {
-      color: #ffffff; text-shadow: 0 0 3px rgba(0,0,0,0.95), 0 1px 1px rgba(0,0,0,0.9);
-    }
-    .tp-key-finger {
-      position: absolute; top: 4px; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.52rem; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,0.9);
-      pointer-events: none; font-weight: bold;
-    }
-    .keyboard-legend {
-      display: flex; justify-content: center; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap;
-    }
-    .keyboard-legend-item {
-      display: flex; align-items: center; gap: 0.35rem;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--stone); letter-spacing: 0.05em;
-    }
-    .keyboard-legend-dot {
-      width: 11px; height: 11px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 0 4px rgba(0,0,0,0.6);
-    }
-
-    /* ─── CHORD SECTION ─── */
-    .chord-controls {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
-    }
-    .chord-toggle {
-      display: flex; gap: 0.4rem;
-    }
-    .chord-toggle-btn {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
-      color: var(--stone); background: none;
-      border: 1px solid rgba(138, 126, 107, 0.2); padding: 0.35rem 1rem;
-      cursor: pointer; letter-spacing: 0.08em; transition: all 0.2s;
-    }
-    .chord-toggle-btn:hover { border-color: var(--glow); color: var(--glow); }
-    .chord-toggle-btn.active { border-color: var(--glow); color: var(--glow); background: rgba(0, 229, 255, 0.08); }
-
-    .chord-hint {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--stone-dark); letter-spacing: 0.05em; opacity: 0.6;
-    }
-
-    .chord-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 0.8rem; margin-bottom: 0;
-    }
-    .chord-card {
-      background: linear-gradient(135deg, rgba(26, 18, 10, 0.7), rgba(15, 20, 15, 0.6));
-      border: 1px solid rgba(138, 126, 107, 0.12); padding: 1rem 0.6rem;
-      text-align: center; cursor: pointer; transition: all 0.3s; position: relative;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .chord-card:hover {
-      border-color: rgba(0, 229, 255, 0.3);
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
-    }
-    .chord-card.active {
-      border-color: rgba(0, 229, 255, 0.5);
-      box-shadow: 0 0 25px rgba(0, 229, 255, 0.15), 0 0 50px rgba(0, 229, 255, 0.05);
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.06), rgba(15, 20, 15, 0.7));
-    }
-    .chord-card-numeral {
-      font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--parchment);
-      letter-spacing: 0.05em; margin-bottom: 0.2rem;
-    }
-    .chord-card-name {
-      font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--glow);
-      margin-bottom: 0.2rem;
-    }
-    .chord-card-quality {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.5rem;
-      color: var(--stone-dark); letter-spacing: 0.1em; text-transform: uppercase;
-      margin-bottom: 0.3rem;
-    }
-    .chord-card-notes {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
-      color: var(--glow-warm); letter-spacing: 0.05em; opacity: 0.7;
-    }
-
-    /* ─── VOICING DETAIL (appears when chord selected) ─── */
-    .voicing-detail {
-      max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease,
-        margin 0.3s ease, padding 0.3s ease;
-      opacity: 0; margin-top: 0;
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.03), rgba(26, 18, 10, 0.85));
-      border: 1px solid rgba(0, 229, 255, 0.15); border-top: none;
-    }
-    .voicing-detail.open {
-      max-height: 800px; opacity: 1; margin-top: 1rem; padding: 1.5rem;
-    }
-    .voicing-detail-header {
-      text-align: center; margin-bottom: 1.2rem;
-    }
-    .voicing-chord-name {
-      font-family: 'Cinzel', serif; font-size: 1.4rem; color: var(--parchment);
-      letter-spacing: 0.08em;
-    }
-    .voicing-chord-formula {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
-      color: var(--glow); letter-spacing: 0.08em; margin-top: 0.3rem; opacity: 0.7;
-    }
-    .voicing-chord-character {
-      font-family: 'EB Garamond', Georgia, serif; font-size: 0.9rem;
-      color: var(--stone); margin-top: 0.4rem; font-style: italic;
-    }
-    .voicing-instruments {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
-    }
-    .voicing-instrument {
-      text-align: center;
-    }
-    .voicing-instrument-title {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
-      color: var(--glow); letter-spacing: 0.15em; text-transform: uppercase;
-      margin-bottom: 0.8rem; opacity: 0.6;
-    }
-    .voicing-piano-mini {
-      display: flex; position: relative; height: 90px; justify-content: center;
-      margin-bottom: 0.5rem;
-    }
-    .voicing-piano-mini .tp-key.white { width: 24px; height: 90px; }
-    .voicing-piano-mini .tp-key.black { width: 16px; height: 56px; margin-left: -9px; margin-right: -9px; }
-    .voicing-piano-mini .tp-key-label { font-size: 0.4rem; }
-    .voicing-piano-mini .tp-key.black .tp-key-label { font-size: 0.35rem; }
-    .guitar-voicing-tabs {
-      display: flex; justify-content: center; gap: 0.3rem; margin-bottom: 0.6rem;
-    }
-    .guitar-voicing-tab {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--stone-dark); background: none;
-      border: 1px solid rgba(138, 126, 107, 0.12); padding: 0.2rem 0.6rem;
-      cursor: pointer; letter-spacing: 0.08em; transition: all 0.2s;
-    }
-    .guitar-voicing-tab:hover { border-color: var(--glow); color: var(--glow); }
-    .guitar-voicing-tab.active { border-color: var(--glow); color: var(--glow); background: rgba(0, 229, 255, 0.06); }
-    .guitar-diagram-container {
-      display: flex; justify-content: center; min-height: 160px; align-items: center;
-    }
-    .guitar-placeholder {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
-      color: var(--stone-dark); letter-spacing: 0.1em; text-align: center;
-    }
-
-    /* ─── MODES & MAQAM (DEEPER SECTION) ─── */
-    .deeper-section {
-      background: linear-gradient(135deg, rgba(26, 18, 10, 0.85), rgba(15, 20, 15, 0.75));
-      border: 1px solid rgba(123, 104, 238, 0.1); padding: 1.2rem 1.5rem;
-      margin-bottom: 1rem;
-    }
-    .deeper-header {
-      display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
-    }
-    .deeper-title {
-      font-family: 'Cinzel', serif; font-size: 1rem; color: var(--parchment);
-      letter-spacing: 0.08em;
-    }
-    .deeper-toggle {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
-      color: var(--oracle); transition: transform 0.3s;
-    }
-    .deeper-toggle.open { transform: rotate(180deg); }
-    .deeper-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
-    .deeper-body.open { max-height: 1200px; }
-    .deeper-desc {
-      font-family: 'EB Garamond', Georgia, serif; font-size: 0.95rem;
-      color: var(--stone); margin: 1rem 0; line-height: 1.6;
-    }
-    .modes-table { width: 100%; border-collapse: collapse; }
-    .modes-table th {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--glow); letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 0.5rem; text-align: left; border-bottom: 1px solid rgba(0, 229, 255, 0.1);
-    }
-    .modes-table td {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
-      color: var(--stone); padding: 0.5rem; border-bottom: 1px solid rgba(138, 126, 107, 0.08);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .modes-table td:hover { color: var(--glow); background: rgba(0, 229, 255, 0.03); }
-    .modes-table .mode-name { font-family: 'Cinzel', serif; color: var(--parchment); font-size: 0.8rem; }
-
-    .maqam-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
-    .maqam-table th {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
-      color: var(--glow-warm); letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 0.5rem; text-align: left; border-bottom: 1px solid rgba(232, 168, 124, 0.15);
-    }
-    .maqam-table td {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
-      color: var(--stone); padding: 0.5rem; border-bottom: 1px solid rgba(138, 126, 107, 0.06);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .maqam-table td:hover { color: var(--glow-warm); background: rgba(232, 168, 124, 0.03); }
-    .maqam-table .maqam-name { font-family: 'Cinzel', serif; color: var(--parchment); font-size: 0.8rem; }
-
-    /* ─── RESPONSIVE ─── */
-    @media (max-width: 768px) {
-      .theory-section { padding: 1rem; }
-      .voicing-instruments { grid-template-columns: 1fr; }
-      .chord-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 0.6rem; }
-      .chord-card { padding: 0.8rem 0.4rem; }
-      .chord-card-numeral { font-size: 0.9rem; }
-      .chord-card-name { font-size: 0.7rem; }
-      .scale-note { padding: 0.35rem 0.5rem; min-width: 36px; }
-      .scale-note-name { font-size: 0.95rem; }
-      .keyboard-strip { margin: 0.8rem -1rem; padding: 0.8rem 1rem; }
-      .keyboard-inner { height: 90px; }
-      .tp-key.white { width: 22px; height: 90px; }
-      .tp-key.black { width: 14px; height: 56px; margin-left: -8px; margin-right: -8px; }
-      .tp-key-label { font-size: 0.4rem; }
-      .tp-key.black .tp-key-label { font-size: 0.34rem; }
-      .voicing-detail.open { padding: 1rem; }
-      .voicing-chord-name { font-size: 1.2rem; }
-      .deeper-section { padding: 1rem; }
-      .scale-mood { font-size: 0.9rem; }
-    }
-  </style>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
@@ -400,20 +37,20 @@
       "Any key, 20 scales: major, natural minor, all seven modes, harmonic and melodic minor, pentatonics, blues, and maqam scales",
       "Scale shown on a piano keyboard with audio playback",
       "Chords in the key with roman numerals, as triads or 7th chords",
-      "Piano and guitar voicings for every chord",
+      "Piano inversions and playable guitar diagrams",
+      "Blind listening exercises for each scale",
       "Chord resolutions and progression builder",
       "Interval-by-interval chord builder",
+      "Before and after listening examples for common songwriting problems, such as a song built on two-note chords",
       "Links to the same scale or chord on the Synth and the Guitar Chord Finder"
     ]
   }
   </script>
+  <link rel="stylesheet" href="observatory-tools.css?v=1">
+  <link rel="stylesheet" href="theory-atlas.css?v=2">
 </head>
 <body>
-
-  <div class="starfield"><canvas id="stars" aria-hidden="true" role="presentation"></canvas></div>
-  <div class="nebula"></div>
-  <div class="ground"></div>
-
+  <div class="starfield" aria-hidden="true"></div>
   <nav class="site-nav">
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
     <div class="nav-links" id="navLinks">
@@ -489,1346 +126,176 @@
     </div>
   </nav>
 
-  <div class="theory-page">
-    <main style="max-width:960px; margin:0 auto;">
-    <div class="page-header" style="padding:5.5rem 2rem 1.5rem;">
-      <h1>Music Theory Explorer</h1>
-      <div class="subtitle">Scales · Chords · Voicings</div>
+  <main id="atlas">
+    <div class="atlas-title">
+      <div class="eyebrow">The Harmonic Atlas</div>
+      <h1>Music Theory</h1>
     </div>
-
-      <!-- ═══ SECTION 1: THE SOUND ═══ -->
-      <div class="theory-section" id="soundSection">
-        <div class="theory-section-label">① Choose Your Sound</div>
-        <div class="theory-controls">
-          <div class="theory-select-group">
-            <span class="theory-select-label">Root</span>
-            <select id="rootSelect" class="theory-select"></select>
-          </div>
-          <div class="theory-select-group">
-            <span class="theory-select-label">Scale</span>
-            <select id="scaleSelect" class="theory-select"></select>
-          </div>
-        </div>
-
-        <!-- Mood / character description -->
-        <div class="scale-mood" id="scaleMood"></div>
-
-        <!-- Scale notes -->
-        <div class="theory-section-title" id="scaleTitle" style="text-align:center; margin-bottom:0.8rem;">C Major</div>
-        <div class="scale-notes-row" id="scaleNotes"></div>
-        <div class="scale-intervals" id="scaleIntervals"></div>
-
-        <!-- Maqam context (only visible for maqam scales) -->
-        <div class="maqam-context" id="maqamContext" style="display:none;"></div>
-
-        <!-- Full keyboard visualization -->
-        <div class="keyboard-strip">
-          <div class="keyboard-inner" id="theoryPiano"></div>
-        </div>
-        <div class="keyboard-legend" id="pianoLegend">
-          <div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:rgba(0,229,255,0.4)"></div>Scale tone</div>
-        </div>
-        <div class="theory-xlinks">
-          <a class="theory-xlink" id="scaleSynthLink" href="synth.html" title="Open the Synth with this scale lit up on the keys">♪ Play this scale on the Synth ↗</a>
-        </div>
+    <div class="atlas-tabs" role="group" aria-label="Explore theory">
+      <button data-view="scales"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 3 27 23H5ZM5 9H27L16 29Z"/></svg>Scales</button>
+      <button data-view="chords"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="9"/><circle cx="10" cy="21" r="9"/><circle cx="22" cy="21" r="9"/></svg>Chords</button>
+      <button data-view="progressions"><svg viewBox="0 0 32 32"><path d="m3 18 9-11 8 18 9-11"/><circle cx="3" cy="18" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="20" cy="25" r="2"/><circle cx="29" cy="14" r="2"/></svg>Progressions</button>
+      <button data-view="builder"><svg viewBox="0 0 32 32"><path d="m16 2 14 8-14 8L2 10ZM2 16l14 8 14-8M2 22l14 8 14-8"/></svg>Builder</button>
+      <button data-view="modes"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 3a15 15 0 0 0 0 26 15 15 0 0 0 0-26ZM3 16h26"/></svg>Modes</button>
+      <button data-view="stuck"><svg viewBox="0 0 32 32"><path d="M16 30V18M16 18 5 8M16 18 27 8M5 14V8h6M21 8h6v6"/><circle cx="16" cy="18" r="2.5"/></svg>Stuck?</button>
+    </div>
+    <div class="atlas-panel">
+      <div class="atlas-bar">
+        <label><span id="rootLabel">Root</span><select id="rootSelect"></select></label>
+        <label id="scalePicker">Scale<select id="scaleSelect"></select></label>
+        <button id="stop" aria-label="Stop playback" title="Stop playback (Esc)" disabled>■ <span>Stop</span></button>
       </div>
-
-      <!-- ═══ SECTION 2: THE CHORDS ═══ -->
-      <div class="theory-section" id="chordSection">
-        <div class="theory-section-label">② Explore the Harmony</div>
-        <div class="chord-controls">
-          <div class="chord-toggle">
-            <button class="chord-toggle-btn active" data-mode="triads">Triads</button>
-            <button class="chord-toggle-btn" data-mode="sevenths">7th Chords</button>
+      <section id="scales">
+        <div id="wheel" role="group" aria-label="Chromatic circle. Play any of the twelve notes."></div>
+        <div class="scale-info">
+          <div class="eyebrow" id="scaleFamily"></div>
+          <h2 id="scaleTitle"></h2>
+          <div id="scaleNotes" role="group" aria-label="Play a scale degree"></div>
+          <details class="steps">
+            <summary id="scaleIntervals"></summary>
+            <p>H means a half step, the next piano key in either color. W means a whole step, two keys away. A step of 1½ spans three half steps. The last step brings you back to the tonic an octave higher.</p>
+          </details>
+          <p id="lesson"></p>
+          <div class="actions">
+            <button class="primary" id="playScale">▶ Play scale</button>
+            <button id="compare">⇄ Compare</button>
+            <button id="quiz">Test my ear</button>
           </div>
-          <div class="chord-hint" id="chordHint">tap a chord to see voicings ↓</div>
-        </div>
-        <div class="chord-grid" id="chordGrid"></div>
-
-        <!-- ═══ VOICING DETAIL (expands inline) ═══ -->
-        <div class="voicing-detail" id="voicingDetail">
-          <div class="voicing-detail-header">
-            <div class="voicing-chord-name" id="voicingName"></div>
-            <div class="voicing-chord-formula" id="voicingFormula"></div>
-            <div class="voicing-chord-character" id="voicingCharacter"></div>
+          <div id="challenge" hidden>
+            <p id="question" role="status"></p>
+            <div class="actions"><button id="choiceA"></button><button id="choiceB"></button><button id="repeat">Replay</button></div>
           </div>
-          <div class="voicing-instruments">
-            <div class="voicing-instrument">
-              <div class="voicing-instrument-title">Keyboard</div>
-              <div class="voicing-piano-mini" id="voicingPiano"></div>
-            </div>
-            <div class="voicing-instrument">
-              <div class="voicing-instrument-title">Guitar</div>
-              <div class="guitar-voicing-tabs" id="guitarTabs">
-                <button class="guitar-voicing-tab active" data-voicing="0">Open</button>
-                <button class="guitar-voicing-tab" data-voicing="1">Barre</button>
-                <button class="guitar-voicing-tab" data-voicing="2">Jazz</button>
-              </div>
-              <div class="guitar-diagram-container" id="guitarDiagram"></div>
-            </div>
-          </div>
-          <div class="theory-xlinks">
-            <a class="theory-xlink" id="chordSynthLink" href="synth.html" title="Open the Synth with this chord lit up on the keys">♪ On the Synth keys ↗</a>
-            <a class="theory-xlink" id="chordGuitarLink" href="chord-voicings.html" title="Every way to finger this chord on a guitar">🎸 Guitar voicings ↗</a>
+          <div class="scale-links">
+            <button id="vamp"></button>
+            <a id="scaleSynthLink" href="synth.html">Play on the synth ↗</a>
           </div>
         </div>
+      </section>
+      <div id="chordShelf" hidden>
+        <div class="shelf-title">
+          <span class="eyebrow" id="shelfHint"></span>
+          <div class="actions"><button id="triads">Triads</button><button id="sevenths">Sevenths</button></div>
+        </div>
+        <div id="chordGrid"></div>
+        <p class="fine" id="stackHint"></p>
       </div>
-
-      <!-- ═══ SECTION: CADENCE & RESOLUTION GUIDE ═══ -->
-      <div class="theory-section" id="resolutionSection">
-        <div class="theory-section-label">③ Resolve &amp; Progress</div>
-        <div class="theory-section-title" style="text-align:center;">Cadence &amp; Resolution Guide</div>
-        <p class="deeper-desc" style="text-align:center; margin-bottom:1rem;">
-          Pick a chord from your key. The guide shows where it naturally wants to go next, and why — click a suggestion to follow it and build a progression.
-        </p>
-
-        <div class="resolution-pick-wrap" id="resolutionPickWrap">
-          <svg class="resolution-arrows" id="resolutionArrows">
-            <defs>
-              <marker id="resArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#00e5ff"></path>
-              </marker>
-            </defs>
-            <g id="resolutionArrowPaths"></g>
-          </svg>
-          <div class="resolution-pick-row" id="resolutionPickRow"></div>
+      <section id="chords" hidden>
+        <div>
+          <div class="eyebrow">Piano voicing</div>
+          <h2 id="voicingName"></h2>
+          <p id="voicingFormula"></p>
+          <div class="actions">
+            <select id="inversion" aria-label="Inversion"></select>
+            <button id="playChord" class="primary">▶ Chord</button><button id="broken">Arpeggio</button>
+          </div>
+          <a id="chordSynthLink" href="synth.html">Play on the synth ↗</a>
+          <button id="appendChord">Add to progression</button>
         </div>
-
-        <div id="resolutionBody"></div>
+        <div class="guitar">
+          <div id="guitarDiagram"></div>
+          <div>
+            <div class="eyebrow">Guitar</div>
+            <select id="shape" aria-label="Guitar shape"></select>
+            <div id="frets" class="fine"></div>
+            <button id="playGuitar">▶ Strum</button>
+            <a href="chord-voicings.html" id="chordGuitarLink">Voicings ↗</a>
+          </div>
+        </div>
+      </section>
+      <section id="progressions" hidden>
+        <div class="shelf-title"><h2>Your progression</h2>
+          <select id="preset" aria-label="Load example progression"></select>
+        </div>
+        <div id="line" role="group" aria-label="Play or remove individual chords"></div>
+        <div class="actions">
+          <button id="playLine" class="primary">▶ Play</button>
+          <button id="loop" aria-pressed="false">↻ Loop</button>
+          <button id="undo">Undo</button><button id="clearLine">Clear</button>
+          <label id="tempoPicker">BPM <select id="tempo"></select></label>
+          <span id="length" class="fine"></span>
+        </div>
+        <p id="vampHint" hidden></p>
+        <div id="next"></div>
+        <div class="actions">
+          <button data-target="harmony">Open in Harmony ↗</button>
+          <button data-target="ear-training">Train by ear ↗</button>
+        </div>
+        <p class="fine" id="transferHint" role="status"></p>
+      </section>
+      <section id="builder" hidden>
+        <div class="eyebrow">Build a chord</div>
+        <h2 id="chordBuilderName" aria-live="polite"></h2>
+        <p id="builtNotes"></p>
+        <div class="actions" id="recipes"></div>
+        <div id="intervalButtons" role="group" aria-label="Toggle intervals above the root"></div>
+        <div class="actions">
+          <button class="primary" id="playBuiltChord">▶ Play chord</button>
+          <button id="builtArp">Arpeggio</button><button id="clearBuiltChord">Clear</button>
+        </div>
+      </section>
+      <section id="modes" hidden>
+        <h2 id="modeTitle"></h2>
+        <p>Keep the same seven notes and move the tonal center. Sing each new home note over the bass, then follow the scale back to it.</p>
+        <div id="modeList"></div>
+        <h2>Maqam &amp; related traditions</h2>
+        <p>Arabic maqam, Turkish makam and Persian dastgah each have their own tuning, melodic pathways and ornaments. These twelve-key sketches only illustrate pitch relationships.</p>
+        <div id="maqamList"></div>
+      </section>
+      <section id="stuck" hidden>
+        <div class="eyebrow">Where are you stuck?</div>
+        <div id="stuckList" role="group" aria-label="Choose a situation"></div>
+        <div class="stuck-start">
+          <div>
+            <h2 id="stuckTitle"></h2>
+            <p id="stuckCaption"></p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="playStuck">▶ Hear it</button>
+            <div id="stuckShape" role="group" aria-label="Distance between your two notes"></div>
+          </div>
+        </div>
+        <details class="steps">
+          <summary>Is mine a fifth or a fourth?</summary>
+          <p>Start on the key above your low note and count every key, black ones included, up to your high note. Seven is a fifth. Five is a fourth. A fourth is a fifth turned upside down, so its top note usually sounds like home.</p>
+        </details>
+        <div id="moves"></div>
+        <p class="stuck-more">Already have full chords? <a href="breaking-the-loop.html">Breaking the Loop ↗</a> gives you thirteen things to do with them.</p>
+      </section>
+      <div class="keybed">
+        <div class="key-caption">
+          <span class="eyebrow" id="playing" aria-live="polite">Play the keys</span>
+          <span class="fine">A W S E D F T G Y H U J K</span>
+        </div>
+        <div id="theoryPiano" role="group" aria-label="Playable piano"></div>
       </div>
-
-      <!-- ═══ SECTION: CHORD BUILDER ═══ -->
-      <div class="theory-section">
-        <div class="theory-section-label">Chord Builder</div>
-        <div class="theory-section-title" style="text-align:center;">Build & Identify Chords</div>
-        <p class="deeper-desc" style="text-align:center; margin-bottom:1.5rem;">
-          Click intervals to build a chord from the root, or see what metal's favorite two-note power moves sound like.
-        </p>
-
-        <div class="chord-builder-controls">
-          <div class="theory-select-group">
-            <label class="theory-select-label">Root Note</label>
-            <select class="theory-select" id="chordBuilderRoot">
-              <option value="C">C</option>
-              <option value="C#">C# / D♭</option>
-              <option value="D">D</option>
-              <option value="D#">D# / E♭</option>
-              <option value="E">E</option>
-              <option value="F">F</option>
-              <option value="F#">F# / G♭</option>
-              <option value="G">G</option>
-              <option value="G#">G# / A♭</option>
-              <option value="A">A</option>
-              <option value="A#">A# / B♭</option>
-              <option value="B">B</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="interval-buttons" id="intervalButtons">
-          <button class="interval-btn" data-semitone="0">Root</button>
-          <button class="interval-btn" data-semitone="1">♭2</button>
-          <button class="interval-btn" data-semitone="2">2</button>
-          <button class="interval-btn" data-semitone="3">♭3</button>
-          <button class="interval-btn" data-semitone="4">3</button>
-          <button class="interval-btn" data-semitone="5">4</button>
-          <button class="interval-btn" data-semitone="6">♭5</button>
-          <button class="interval-btn" data-semitone="7">5</button>
-          <button class="interval-btn" data-semitone="8">♭6</button>
-          <button class="interval-btn" data-semitone="9">6</button>
-          <button class="interval-btn" data-semitone="10">♭7</button>
-          <button class="interval-btn" data-semitone="11">7</button>
-        </div>
-
-        <div class="chord-builder-result" id="chordBuilderResult">
-          <div class="chord-builder-name" id="chordBuilderName">—</div>
-          <div class="chord-builder-fullname" id="chordBuilderFullName">Select intervals to build a chord</div>
-        </div>
-
-        <div class="chord-builder-actions">
-          <button class="theory-btn" id="playBuiltChord">▶ Play Chord</button>
-          <button class="theory-btn" id="clearBuiltChord">Clear</button>
-        </div>
-      </div>
-
-      <!-- ═══ SECTION 4: GO DEEPER ═══ -->
-      <div class="theory-section" style="background:none; border:none; padding:0;">
-        <div class="theory-section-label" style="padding-left:1.5rem;">④ Go Deeper</div>
-
-        <!-- Modes -->
-        <div class="deeper-section">
-          <div class="deeper-header" id="modesHeader">
-            <div class="deeper-title">Modes of the Major Scale</div>
-            <span class="deeper-toggle" id="modesIcon">▾</span>
-          </div>
-          <div class="deeper-body" id="modesBody">
-            <p class="deeper-desc">
-              Same seven notes, seven different starting points — each with its own emotional gravity.
-              Click any mode to hear its world.
-            </p>
-            <table class="modes-table" id="modesTable"></table>
-          </div>
-        </div>
-
-        <!-- Maqam reference -->
-        <div class="deeper-section">
-          <div class="deeper-header" id="maqamHeader">
-            <div class="deeper-title">Maqam · مقام</div>
-            <span class="deeper-toggle" id="maqamIcon">▾</span>
-          </div>
-          <div class="deeper-body" id="maqamBody">
-            <p class="deeper-desc">
-              <strong>Maqam</strong> isn't just a scale — it's a melodic personality. Where Western theory
-              defines static note sets, maqam prescribes <em>movement</em>: how you ascend, descend,
-              ornament, and resolve. Each maqam carries centuries of emotional meaning.
-            </p>
-            <p class="deeper-desc" style="margin-top:0; opacity:0.7; font-size:0.85rem;">
-              ⚠ These are 12-tone approximations. True maqam uses quarter tones and microtonal
-              inflections that live between piano keys.
-            </p>
-            <table class="maqam-table">
-              <thead><tr><th>Maqam</th><th>Feeling</th><th>Tradition</th></tr></thead>
-              <tbody>
-                <tr data-scale="Hijaz"><td class="maqam-name">Hijaz</td><td>Yearning, devotional</td><td>Arabic · Turkish · Flamenco</td></tr>
-                <tr data-scale="Rast (approx.)"><td class="maqam-name">Rast</td><td>Stately, foundational</td><td>Arabic — "the major scale of maqam"</td></tr>
-                <tr data-scale="Bayati (approx.)"><td class="maqam-name">Bayati</td><td>Tender, melancholic</td><td>Arabic — most common maqam</td></tr>
-                <tr data-scale="Chahargah"><td class="maqam-name">Chahargah</td><td>Dramatic, fiery</td><td>Persian · Azerbaijani</td></tr>
-                <tr data-scale="Nikriz"><td class="maqam-name">Nikriz</td><td>Mysterious, wandering</td><td>Turkish · Ottoman classical</td></tr>
-                <tr data-scale="Double Harmonic Major"><td class="maqam-name">Double Harmonic</td><td>Byzantine grandeur</td><td>Greek · Armenian · Middle Eastern</td></tr>
-                <tr data-scale="Hungarian Minor"><td class="maqam-name">Hungarian Minor</td><td>Dark, ornate</td><td>Eastern European · Romani</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-        <!-- ═══ FROM KNOWING TO PLAYING ═══ -->
-        <div class="theory-section" id="applySection" style="text-align:center;">
-          <div class="theory-section-label">⑤ Now use it</div>
-          <div class="theory-section-title" style="margin-bottom:0.6rem;">Knowing this and playing it are different skills</div>
-          <p style="max-width:58ch;margin:0 auto 1rem;font-size:0.92rem;line-height:1.75;opacity:0.88;">
-            Everything above is stored as facts, and playing does not run on facts — it runs on reflexes. That is why
-            it is possible to know every chord in a key and still reach for the same four every time you pick up an
-            instrument. <strong>Breaking the Loop</strong> takes a progression you actually play and hands it back
-            thirteen different ways, on guitar and keyboard, so the theory becomes something your hands do.
-          </p>
-          <div class="theory-xlinks">
-            <a class="theory-xlink" href="breaking-the-loop.html" title="Turn the theory on this page into chords you have not played">◈ Break your chord rut ↗</a>
-            <a class="theory-xlink" href="harmony-guide.html" title="Voice leading, borrowed chords and the classical sound">✎ Writing Harmony ↗</a>
-          </div>
-        </div>
-
-    </main>
+      <p class="fine" id="tuning" hidden>Keyboard approximation · Explore the tuning and melodic traditions in Modes.</p>
+    </div>
+    <div class="atlas-links">
+      <a href="breaking-the-loop.html">Breaking the Loop ↗</a>
+      <a href="harmony-guide.html">Writing Harmony ↗</a>
+      <a href="ear-training.html">Ear Training ↗</a>
+    </div>
+  </main>
 
     <footer>
       <p class="roots">⌿ ⌿ ⌿</p>
       <p>Methodic Truth · a logical pursuit of music, AI, and knowledge · 2026</p>
       <a href="https://paypal.me/weknowdatruthh" class="donate-link" target="_blank" rel="noopener">☽ support this work ☾</a>
     </footer>
-  </div>
 
-  <script src="scripts.js?v=69"></script>
-  <script src="chord-theory.js?v=1"></script>
-  <script src="audio-core.js?v=2"></script>
   <script>
-  // ═══════════════════════════════════════════════════════════
-  // MUSIC THEORY ENGINE
-  // ═══════════════════════════════════════════════════════════
-
-  const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-  const NOTE_NAMES_FLAT = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
-  const FLAT_KEYS = new Set(['F','Bb','Eb','Ab','Db','Gb']);
-
-  function noteIndex(n) {
-    let i = NOTES.indexOf(n);
-    if (i === -1) i = NOTE_NAMES_FLAT.indexOf(n);
-    return i;
-  }
-
-  function noteName(idx, useFlats) {
-    idx = ((idx % 12) + 12) % 12;
-    return useFlats ? NOTE_NAMES_FLAT[idx] : NOTES[idx];
-  }
-
-  // ─── Scale definitions ───
-  const SCALES = {
-    'Major (Ionian)':       [0,2,4,5,7,9,11],
-    'Natural Minor (Aeolian)': [0,2,3,5,7,8,10],
-    'Dorian':               [0,2,3,5,7,9,10],
-    'Phrygian':             [0,1,3,5,7,8,10],
-    'Lydian':               [0,2,4,6,7,9,11],
-    'Mixolydian':           [0,2,4,5,7,9,10],
-    'Locrian':              [0,1,3,5,6,8,10],
-    'Harmonic Minor':       [0,2,3,5,7,8,11],
-    'Melodic Minor':        [0,2,3,5,7,9,11],
-    'Pentatonic Major':     [0,2,4,7,9],
-    'Pentatonic Minor':     [0,3,5,7,10],
-    'Blues':                 [0,3,5,6,7,10],
-  };
-
-  const MAQAM_SCALES = {
-    'Hijaz':                  [0,1,4,5,7,8,10],
-    'Rast (approx.)':         [0,2,3,5,7,9,10],
-    'Bayati (approx.)':       [0,1,3,5,7,8,10],
-    'Chahargah':              [0,2,3,6,7,8,11],
-    'Nikriz':                 [0,2,3,6,7,9,10],
-    'Phrygian Dominant':      [0,1,4,5,7,8,10],
-    'Double Harmonic Major':  [0,1,4,5,7,8,11],
-    'Hungarian Minor':        [0,2,3,6,7,8,11],
-  };
-  Object.assign(SCALES, MAQAM_SCALES);
-
-  // ─── Scale mood descriptions ───
-  const SCALE_MOODS = {
-    'Major (Ionian)':         { emoji: '☀️', text: 'Bright, resolved, and optimistic — the foundation of Western harmony. Home base.' },
-    'Natural Minor (Aeolian)':{ emoji: '🌙', text: 'Melancholic and introspective. The shadow side of major — same notes, different gravity.' },
-    'Dorian':                 { emoji: '🎷', text: 'Minor with a bright spot. The raised 6th gives it a jazzy, sophisticated warmth. Think Santana, Miles Davis.' },
-    'Phrygian':               { emoji: '🏛️', text: 'Dark and exotic. That flat 2nd creates instant tension — Spanish guitar, metal riffs, ancient temples.' },
-    'Lydian':                 { emoji: '✨', text: 'Dreamy and floating. The raised 4th lifts everything skyward. Film scores love this mode.' },
-    'Mixolydian':             { emoji: '🎸', text: 'Major with a bluesy edge. That flat 7th is pure rock and roll. Grateful Dead, AC/DC territory.' },
-    'Locrian':                { emoji: '⚡', text: 'The unstable one. Diminished root chord means nothing feels resolved. Useful for tension, rare as a home key.' },
-    'Harmonic Minor':         { emoji: '🎻', text: 'Classical drama. The raised 7th creates a leading tone that pulls you home with urgency. Baroque, flamenco, metal.' },
-    'Melodic Minor':          { emoji: '🌊', text: 'Jazz\'s secret weapon. Smooth, sophisticated, slightly ambiguous. The bridge between major and minor worlds.' },
-    'Pentatonic Major':       { emoji: '🪕', text: 'Five notes, zero wrong choices. Universal across cultures — blues, country, rock, Chinese classical, African music.' },
-    'Pentatonic Minor':       { emoji: '🔥', text: 'The rock and blues backbone. Every guitar solo you\'ve ever hummed probably lives here.' },
-    'Blues':                   { emoji: '🎹', text: 'Pentatonic minor plus the "blue note" — that flat 5th that makes everything sound cool and slightly dangerous.' },
-    'Hijaz':                  { emoji: '🕌', text: 'Yearning and devotional. The augmented 2nd interval is instantly recognizable — desert caravans, call to prayer, flamenco.' },
-    'Rast (approx.)':         { emoji: '🏰', text: 'The "major scale" of the maqam world. Stately and foundational — but with quarter-tone inflections that Western notation can\'t capture.' },
-    'Bayati (approx.)':       { emoji: '💧', text: 'The most common Arabic maqam. Tender, meditative, melancholic. Opens with a half-flat that lives between the cracks of a piano.' },
-    'Chahargah':              { emoji: '🔥', text: 'Fire and drama. Persian in origin — the augmented 2nd between 3rd and 4th degrees creates intense forward motion.' },
-    'Nikriz':                 { emoji: '🌀', text: 'Mysterious and wandering. Ottoman classical music\'s signature sound — the tritone gives it an unsettled, searching quality.' },
-    'Phrygian Dominant':      { emoji: '💃', text: 'Flamenco\'s heart. Same as Hijaz, different name — the augmented 2nd between ♭2 and 3 is pure Spanish fire.' },
-    'Double Harmonic Major':  { emoji: '⛪', text: 'Byzantine grandeur. TWO augmented 2nds create a sound that\'s simultaneously ancient and cinematic. Dick Dale\'s "Misirlou."' },
-    'Hungarian Minor':        { emoji: '🏔️', text: 'Dark, ornate, Eastern European. A harmonic minor with a raised 4th — Romani music, Liszt, dramatic film scores.' },
-  };
-
-  // ─── Chord quality descriptions ───
-  const CHORD_CHARACTERS = {
-    'Major':      'Stable, bright, resolved',
-    'minor':      'Soft, melancholic, introspective',
-    'diminished': 'Tense, unstable — wants to resolve',
-    'augmented':  'Suspended, dreamlike, unresolved',
-    'Major 7':    'Lush, sophisticated, jazzy warmth',
-    'minor 7':    'Smooth, contemplative, cool',
-    'Dominant 7': 'Bluesy tension — pulls toward resolution',
-    'half-dim 7': 'Bittersweet longing — jazz\'s favorite tension',
-    'diminished 7': 'Maximum tension — every note wants to move',
-    'aug maj7':   'Ethereal, unusual, otherworldly',
-    'min maj7':   'Dark sophistication — noir jazz',
-  };
-
-  // ─── Cadence & Resolution Guide ───
-  // Named cadences, keyed by "fromDegree-toDegree" (degrees are 0-indexed scale steps).
-  const CADENCE_LABELS = {
-    '4-0': 'Authentic Cadence (V → I)',
-    '4-5': 'Deceptive Cadence (V → vi)',
-    '3-4': 'Half Cadence (IV → V)',
-    '3-0': 'Plagal Cadence (IV → I)',
-    '6-0': 'Leading-Tone Resolution (vii° → I)',
-  };
-
-  function getSuggestions(fromDeg, len) {
-    if (len < 7) return [];
-    const out = [];
-    const seen = new Set();
-    function add(toDeg, tip, strength) {
-      if (toDeg === fromDeg || seen.has(toDeg)) return;
-      seen.add(toDeg);
-      out.push({ toDeg, tip, strength });
+    // Older cached navigation only copies inline styles, skipping the instrument's CSS.
+    if (!document.querySelector('link[href^="theory-atlas.css"]')) {
+      setTimeout(() => location.reload(), 0);
     }
-    if (fromDeg !== 0) add(0, 'Resolve straight home to the tonic — the simplest way to close a phrase.', 'strong');
-    add((fromDeg + 3) % 7, 'Root motion down a fifth — the strongest, most common pull in tonal harmony (think ii → V → I).', 'strong');
-    add((fromDeg + 1) % 7, 'Root motion up a step — a softer, more surprising move, good for avoiding too obvious a resolution.', 'medium');
-    if (fromDeg !== 4) add(4, 'Move to the dominant — builds tension and sets up a strong pull back to the tonic.', 'medium');
-    return out.slice(0, 4);
-  }
-
-  // ─── Maqam context blurbs ───
-  const MAQAM_CONTEXT = {
-    'Hijaz':             'In Arabic music, Hijaz often begins phrases on the 2nd degree. It shares DNA with Phrygian Dominant in flamenco and Freygish in klezmer — the same intervals, filtered through different cultures.',
-    'Rast (approx.)':    'Rast (راست) means "straight" or "correct" — it\'s the reference point for the entire maqam system. The true Rast uses a three-quarter-tone E that doesn\'t exist on a piano.',
-    'Bayati (approx.)':  'Bayati opens with a half-flat 2nd degree — a note that lives exactly between D and D♭. This quarter tone is the soul of Arabic music and can\'t be played on fretted instruments.',
-    'Chahargah':         'Chahargah (چهارگاه) means "fourth position" in Persian. It\'s one of the twelve principal dastgah in Persian classical music — dramatic, ascending, full of fire.',
-    'Nikriz':            'Nikriz features prominently in Ottoman classical music and Turkish makam. The tritone interval gives it a restless, philosophical quality.',
-    'Phrygian Dominant': 'Called Hijaz in Arabic theory, Freygish in Yiddish music, and Phrygian Dominant in Western theory. One scale, many homes — proof that music transcends borders.',
-    'Double Harmonic Major': 'Also called Byzantine scale or Arabic scale. Dick Dale brought it to surf rock with "Misirlou" (1962), which Tarantino later used in Pulp Fiction.',
-    'Hungarian Minor':   'Popularized by Liszt and Brahms, this scale is deeply rooted in Romani musical traditions of Central and Eastern Europe.',
-  };
-
-  function getIntervalLabels(intervals) {
-    const labels = [];
-    for (let i = 0; i < intervals.length - 1; i++) {
-      const diff = intervals[i+1] - intervals[i];
-      if (diff === 1) labels.push('H');
-      else if (diff === 2) labels.push('W');
-      else if (diff === 3) labels.push('W+H');
-      else labels.push(diff + 'H');
-    }
-    const wrap = 12 - intervals[intervals.length - 1] + intervals[0];
-    if (wrap === 1) labels.push('H');
-    else if (wrap === 2) labels.push('W');
-    else if (wrap === 3) labels.push('W+H');
-    else labels.push(wrap + 'H');
-    return labels;
-  }
-
-  function chordQuality(intervals) {
-    const s = intervals.join(',');
-    if (s === '0,4,7') return { quality: 'Major', symbol: '' };
-    if (s === '0,3,7') return { quality: 'minor', symbol: 'm' };
-    if (s === '0,3,6') return { quality: 'diminished', symbol: '°' };
-    if (s === '0,4,8') return { quality: 'augmented', symbol: '+' };
-    if (s === '0,4,7,11') return { quality: 'Major 7', symbol: 'maj7' };
-    if (s === '0,3,7,10') return { quality: 'minor 7', symbol: 'm7' };
-    if (s === '0,4,7,10') return { quality: 'Dominant 7', symbol: '7' };
-    if (s === '0,3,6,10') return { quality: 'half-dim 7', symbol: 'ø7' };
-    if (s === '0,3,6,9') return { quality: 'diminished 7', symbol: '°7' };
-    if (s === '0,4,8,11') return { quality: 'aug maj7', symbol: '+maj7' };
-    if (s === '0,3,7,11') return { quality: 'min maj7', symbol: 'mM7' };
-    return { quality: 'other', symbol: '?' };
-  }
-
-  const ROMAN_UPPER = ['I','II','III','IV','V','VI','VII'];
-  const ROMAN_LOWER = ['i','ii','iii','iv','v','vi','vii'];
-
-  function romanNumeral(degree, quality) {
-    const isMajor = quality === 'Major' || quality === 'Major 7' || quality === 'Dominant 7' || quality === 'augmented' || quality === 'aug maj7';
-    return isMajor ? ROMAN_UPPER[degree] : ROMAN_LOWER[degree];
-  }
-
-  function buildDiatonicChords(scaleIntervals, rootIdx, useFlats, useSeventh) {
-    const len = scaleIntervals.length;
-    if (len < 7) return [];
-    const chords = [];
-    for (let deg = 0; deg < Math.min(len, 7); deg++) {
-      const ci = [0];
-      const third = scaleIntervals[(deg + 2) % len] - scaleIntervals[deg];
-      ci.push(((third % 12) + 12) % 12);
-      const fifth = scaleIntervals[(deg + 4) % len] - scaleIntervals[deg];
-      ci.push(((fifth % 12) + 12) % 12);
-      if (useSeventh && len >= 7) {
-        const sev = scaleIntervals[(deg + 6) % len] - scaleIntervals[deg];
-        ci.push(((sev % 12) + 12) % 12);
-      }
-      const q = chordQuality(ci);
-      const notes = ci.map(i => noteName(rootIdx + scaleIntervals[deg] + i, useFlats));
-      chords.push({
-        degree: deg, roman: romanNumeral(deg, q.quality), symbol: q.symbol,
-        quality: q.quality, notes, chordIntervals: ci,
-        rootNote: noteName(rootIdx + scaleIntervals[deg], useFlats),
-        rootMidi: rootIdx + scaleIntervals[deg],
-      });
-    }
-    return chords;
-  }
-
-  function buildPentatonicChords(scaleIntervals, rootIdx, useFlats, useSeventh) {
-    const scaleNotes = scaleIntervals.map(i => (rootIdx + i) % 12);
-    const chords = [];
-    for (let i = 0; i < scaleIntervals.length; i++) {
-      const root = (rootIdx + scaleIntervals[i]) % 12;
-      let third = -1, fifth = -1, seventh = -1;
-      for (const n of scaleNotes) {
-        const diff = ((n - root) % 12 + 12) % 12;
-        if (diff === 3 || diff === 4) third = diff;
-        if (diff === 7) fifth = 7;
-        if (diff === 6 && fifth < 0) fifth = 6;
-      }
-      if (third < 0 || fifth < 0) continue;
-      const ci = [0, third, fifth];
-      if (useSeventh) {
-        for (const n of scaleNotes) {
-          const diff = ((n - root) % 12 + 12) % 12;
-          if (diff === 10 || diff === 11) { seventh = diff; break; }
-        }
-        if (seventh > 0) ci.push(seventh);
-      }
-      const q = chordQuality(ci);
-      const notes = ci.map(iv => noteName(root + iv, useFlats));
-      chords.push({
-        degree: i,
-        roman: (q.quality === 'Major' || q.quality === 'Dominant 7') ? ROMAN_UPPER[chords.length] || '' : ROMAN_LOWER[chords.length] || '',
-        symbol: q.symbol, quality: q.quality, notes, chordIntervals: ci,
-        rootNote: noteName(root, useFlats), rootMidi: root,
-      });
-    }
-    return chords;
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // GUITAR VOICING ENGINE
-  // ═══════════════════════════════════════════════════════════
-  const GUITAR_TUNING = [40, 45, 50, 55, 59, 64];
-
-  function findGuitarVoicings(chordNotes, type) {
-    const noteSet = new Set(chordNotes);
-    const root = chordNotes[0];
-    const voicings = [];
-    const startFrets = type === 0 ? [0] : type === 1 ? [1,2,3,4,5,6,7] : [3,4,5,6,7,8,9];
-    const maxSpan = 4;
-
-    for (const baseFret of startFrets) {
-      const frets = [];
-      let hasRoot = false;
-      let minFret = 99, maxFret = 0;
-
-      for (let s = 0; s < 6; s++) {
-        let bestFret = -1;
-        for (let f = baseFret; f <= baseFret + maxSpan; f++) {
-          const pitch = (GUITAR_TUNING[s] + f) % 12;
-          if (noteSet.has(pitch)) {
-            if (bestFret < 0 || (s < 3 && pitch === root)) bestFret = f;
-            else if (bestFret < 0) bestFret = f;
-          }
-        }
-        if (baseFret > 0) {
-          const openPitch = GUITAR_TUNING[s] % 12;
-          if (noteSet.has(openPitch) && bestFret < 0) bestFret = 0;
-        }
-        frets.push(bestFret);
-        if (bestFret >= 0) {
-          if (bestFret > 0) { minFret = Math.min(minFret, bestFret); maxFret = Math.max(maxFret, bestFret); }
-          if ((GUITAR_TUNING[s] + bestFret) % 12 === root) hasRoot = true;
-        }
-      }
-
-      if (maxFret - minFret > maxSpan) continue;
-      if (frets.filter(f => f >= 0).length < 4) continue;
-      if (!hasRoot) continue;
-
-      const fretted = frets.map((f, i) => ({ fret: f, string: i })).filter(x => x.fret > 0).sort((a, b) => a.fret - b.fret);
-      const fingerMap = new Array(6).fill(0);
-      let fingerNum = 1;
-      const fretCounts = {};
-      fretted.forEach(x => { fretCounts[x.fret] = (fretCounts[x.fret] || 0) + 1; });
-      const barreFret = Object.entries(fretCounts).find(([f, c]) => c >= 2)?.[0];
-
-      for (const x of fretted) {
-        if (barreFret && x.fret == barreFret) {
-          fingerMap[x.string] = 1;
-        } else {
-          fingerNum = fingerNum <= 1 ? 2 : fingerNum + 1;
-          if (fingerNum > 4) fingerNum = 4;
-          fingerMap[x.string] = Math.min(fingerNum, 4);
-        }
-      }
-
-      voicings.push({ frets, fingers: fingerMap, baseFret: minFret > 2 ? minFret : 0 });
-      if (voicings.length >= 3) break;
-    }
-
-    return voicings.length > 0 ? voicings : [{ frets: [-1,-1,-1,-1,-1,-1], fingers: [0,0,0,0,0,0], baseFret: 0 }];
-  }
-
-  function renderGuitarSVG(voicing) {
-    const { frets, fingers, baseFret } = voicing;
-    const numFrets = 5;
-    const startFret = baseFret > 0 ? baseFret : 1;
-    const w = 140, h = 180;
-    const left = 35, top = 30, stringSpacing = 18, fretSpacing = 28;
-    const right = left + 5 * stringSpacing;
-
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
-
-    if (startFret <= 1) {
-      svg += `<line x1="${left}" y1="${top}" x2="${right}" y2="${top}" stroke="rgba(196,183,153,0.6)" stroke-width="3"/>`;
-    } else {
-      svg += `<text x="${left - 8}" y="${top + fretSpacing * 0.7}" fill="rgba(0,229,255,0.6)" font-family="JetBrains Mono" font-size="9" text-anchor="end">${startFret}</text>`;
-      svg += `<line x1="${left}" y1="${top}" x2="${right}" y2="${top}" stroke="rgba(196,183,153,0.2)" stroke-width="1"/>`;
-    }
-
-    for (let f = 1; f <= numFrets; f++) {
-      const y = top + f * fretSpacing;
-      svg += `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="rgba(196,183,153,0.15)" stroke-width="1"/>`;
-    }
-
-    for (let s = 0; s < 6; s++) {
-      const x = left + s * stringSpacing;
-      svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + numFrets * fretSpacing}" stroke="rgba(196,183,153,0.25)" stroke-width="${s < 3 ? 1.5 : 1}"/>`;
-    }
-
-    for (let s = 0; s < 6; s++) {
-      const x = left + s * stringSpacing;
-      if (frets[s] < 0) {
-        svg += `<text x="${x}" y="${top - 8}" fill="rgba(196,183,153,0.4)" font-family="JetBrains Mono" font-size="10" text-anchor="middle">×</text>`;
-      } else if (frets[s] === 0) {
-        svg += `<circle cx="${x}" cy="${top - 10}" r="4" fill="none" stroke="rgba(0,229,255,0.5)" stroke-width="1"/>`;
-      } else {
-        const displayFret = frets[s] - startFret + 1;
-        if (displayFret >= 1 && displayFret <= numFrets) {
-          const y = top + (displayFret - 0.5) * fretSpacing;
-          svg += `<circle cx="${x}" cy="${y}" r="7" fill="rgba(0,229,255,0.25)" stroke="rgba(0,229,255,0.6)" stroke-width="1"/>`;
-          svg += `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="rgba(0,229,255,0.15)" stroke-width="3" opacity="0.5"/>`;
-          if (fingers[s] > 0) {
-            svg += `<text x="${x}" y="${y + 3}" fill="rgba(240,232,216,0.9)" font-family="JetBrains Mono" font-size="8" text-anchor="middle" font-weight="bold">${fingers[s]}</text>`;
-          }
-        }
-      }
-    }
-
-    const stringNames = ['E','A','D','G','B','E'];
-    for (let s = 0; s < 6; s++) {
-      const x = left + s * stringSpacing;
-      svg += `<text x="${x}" y="${top + numFrets * fretSpacing + 15}" fill="rgba(196,183,153,0.3)" font-family="JetBrains Mono" font-size="7" text-anchor="middle">${stringNames[s]}</text>`;
-    }
-
-    svg += `</svg>`;
-    return svg;
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // STATE & UI
-  // ═══════════════════════════════════════════════════════════
-  let currentRoot = 0;
-  let currentScale = 'Major (Ionian)';
-  let chordMode = 'triads';
-  let selectedChord = null;
-  let currentChords = [];
-  let currentVoicingIdx = 0;
-  let currentVoicings = [];
-  let progression = [];
-  let resolutionAudioContext = null;
-
-  const rootSelect = document.getElementById('rootSelect');
-  const scaleSelect = document.getElementById('scaleSelect');
-
-  // Populate root selector
-  NOTES.forEach((n, i) => {
-    const opt = document.createElement('option');
-    opt.value = i; opt.textContent = n;
-    rootSelect.appendChild(opt);
-  });
-
-  // Populate scale selector with groups
-  const westernGroup = document.createElement('optgroup');
-  westernGroup.label = 'Western Scales';
-  Object.keys(SCALES).filter(n => !MAQAM_SCALES[n]).forEach(name => {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    westernGroup.appendChild(opt);
-  });
-  scaleSelect.appendChild(westernGroup);
-
-  const maqamGroup = document.createElement('optgroup');
-  maqamGroup.label = 'Middle Eastern / Maqam';
-  Object.keys(MAQAM_SCALES).forEach(name => {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    maqamGroup.appendChild(opt);
-  });
-  scaleSelect.appendChild(maqamGroup);
-
-  // Event listeners
-  rootSelect.addEventListener('change', () => { currentRoot = parseInt(rootSelect.value); selectedChord = null; progression = []; update(); });
-  scaleSelect.addEventListener('change', () => { currentScale = scaleSelect.value; selectedChord = null; progression = []; update(); });
-
-  document.querySelectorAll('.chord-toggle-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.chord-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      chordMode = btn.dataset.mode;
-      selectedChord = null;
-      progression = [];
-      update();
-    });
-  });
-
-  document.getElementById('guitarTabs').addEventListener('click', e => {
-    const tab = e.target.closest('.guitar-voicing-tab');
-    if (!tab) return;
-    document.querySelectorAll('.guitar-voicing-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    currentVoicingIdx = parseInt(tab.dataset.voicing);
-    renderGuitar();
-  });
-
-  document.getElementById('modesHeader').addEventListener('click', () => {
-    document.getElementById('modesBody').classList.toggle('open');
-    document.getElementById('modesIcon').classList.toggle('open');
-  });
-
-  document.getElementById('maqamHeader').addEventListener('click', () => {
-    document.getElementById('maqamBody').classList.toggle('open');
-    document.getElementById('maqamIcon').classList.toggle('open');
-  });
-
-  // Maqam table: click to select scale
-  document.querySelectorAll('.maqam-table tr[data-scale]').forEach(row => {
-    row.addEventListener('click', () => {
-      const scaleName = row.dataset.scale;
-      if (SCALES[scaleName]) {
-        scaleSelect.value = scaleName;
-        currentScale = scaleName;
-        selectedChord = null;
-        update();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-  });
-
-  // ═══════════════════════════════════════════════════════════
-  // RENDER
-  // ═══════════════════════════════════════════════════════════
-  function update() {
-    const useFlats = FLAT_KEYS.has(NOTES[currentRoot]) || FLAT_KEYS.has(NOTE_NAMES_FLAT[currentRoot]);
-    const scaleIntervals = SCALES[currentScale];
-    const scaleNoteIndices = scaleIntervals.map(i => (currentRoot + i) % 12);
-    const scaleNoteNames = scaleIntervals.map(i => noteName(currentRoot + i, useFlats));
-    const isMaqam = !!MAQAM_SCALES[currentScale];
-
-    // Scale title
-    document.getElementById('scaleTitle').textContent = noteName(currentRoot, useFlats) + ' ' + currentScale;
-
-    // Hand this scale to the Synth's guide (it knows the Western and the
-    // approximated maqam scales; the true quarter-tone ones it can't draw).
-    const synthLink = document.getElementById('scaleSynthLink');
-    const synthScale = SYNTH_GUIDE_SCALES[currentScale];
-    synthLink.hidden = !synthScale;
-    if (synthScale) synthLink.href = 'synth.html?root=' + encodeURIComponent(NOTES[currentRoot]) + '&scale=' + encodeURIComponent(synthScale);
-
-    // Scale mood
-    const mood = SCALE_MOODS[currentScale];
-    const moodEl = document.getElementById('scaleMood');
-    if (mood) {
-      moodEl.innerHTML = `<span class="mood-emoji">${mood.emoji}</span> ${mood.text}`;
-      moodEl.style.display = '';
-    } else {
-      moodEl.style.display = 'none';
-    }
-
-    // Maqam context
-    const maqamCtx = document.getElementById('maqamContext');
-    if (isMaqam && MAQAM_CONTEXT[currentScale]) {
-      maqamCtx.textContent = MAQAM_CONTEXT[currentScale];
-      maqamCtx.style.display = '';
-    } else {
-      maqamCtx.style.display = 'none';
-    }
-
-    // Scale notes
-    const notesDiv = document.getElementById('scaleNotes');
-    notesDiv.innerHTML = '';
-    scaleNoteNames.forEach((n, i) => {
-      const el = document.createElement('div');
-      el.className = 'scale-note' + (i === 0 ? ' root' : '');
-      el.innerHTML = `<span class="scale-note-name">${n}</span><span class="scale-note-degree">${i + 1}</span>`;
-      notesDiv.appendChild(el);
-    });
-
-    // Intervals
-    const intervalsDiv = document.getElementById('scaleIntervals');
-    intervalsDiv.innerHTML = getIntervalLabels(scaleIntervals).map(l => `<span class="scale-interval">${l}</span>`).join('');
-
-    // Full keyboard (scale view)
-    renderKeyboard(scaleNoteIndices, null);
-
-    // Update legend
-    const legend = document.getElementById('pianoLegend');
-    if (selectedChord !== null) {
-      legend.innerHTML = `
-        <div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:#e8a87c"></div>Root</div>
-        <div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:#a594f7"></div>3rd</div>
-        <div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:#6aad73"></div>5th</div>
-        <div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:#ffdc78"></div>7th</div>
-      `;
-    } else {
-      legend.innerHTML = `<div class="keyboard-legend-item"><div class="keyboard-legend-dot" style="background:rgba(0,229,255,0.55)"></div>Scale tone</div>`;
-    }
-
-    // Chords
-    const useSeventh = chordMode === 'sevenths';
-    currentChords = scaleIntervals.length < 7
-      ? buildPentatonicChords(scaleIntervals, currentRoot, useFlats, useSeventh)
-      : buildDiatonicChords(scaleIntervals, currentRoot, useFlats, useSeventh);
-
-    const grid = document.getElementById('chordGrid');
-    grid.innerHTML = '';
-    currentChords.forEach((chord, i) => {
-      const card = document.createElement('div');
-      card.className = 'chord-card' + (selectedChord === i ? ' active' : '');
-      card.innerHTML = `
-        <div class="chord-card-numeral">${chord.roman}${chord.symbol}</div>
-        <div class="chord-card-name">${chord.rootNote}${chord.symbol}</div>
-        <div class="chord-card-quality">${chord.quality}</div>
-        <div class="chord-card-notes">${chord.notes.join(' · ')}</div>
-      `;
-      card.addEventListener('click', () => {
-        if (selectedChord === i) {
-          // Deselect
-          selectedChord = null;
-        } else {
-          selectedChord = i;
-          currentVoicingIdx = 0;
-          document.querySelectorAll('.guitar-voicing-tab').forEach((t, ti) => t.classList.toggle('active', ti === 0));
-        }
-        update();
-        if (selectedChord !== null) {
-          // Scroll voicing detail into view
-          setTimeout(() => {
-            document.getElementById('voicingDetail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }, 50);
-        }
-      });
-      grid.appendChild(card);
-    });
-
-    // Hint
-    document.getElementById('chordHint').textContent = selectedChord !== null ? 'tap again to deselect' : 'tap a chord to see voicings ↓';
-
-    // Voicing detail
-    const detail = document.getElementById('voicingDetail');
-    if (selectedChord !== null && currentChords[selectedChord]) {
-      const chord = currentChords[selectedChord];
-      detail.classList.add('open');
-
-      document.getElementById('voicingName').textContent = chord.rootNote + chord.symbol;
-      document.getElementById('voicingFormula').textContent = chord.notes.join(' — ');
-      document.getElementById('voicingCharacter').textContent = CHORD_CHARACTERS[chord.quality] || '';
-
-      // Same chord on the other instruments. Both pages read the same suffix
-      // vocabulary (m7, maj7, m7b5 …), so the link carries the chord itself.
-      const suffix = SYNTH_CHORD_SUFFIX[chord.chordIntervals.join(',')];
-      const rootParam = encodeURIComponent(NOTES[((chord.rootMidi % 12) + 12) % 12]);
-      const synthChordLink = document.getElementById('chordSynthLink');
-      const guitarChordLink = document.getElementById('chordGuitarLink');
-      synthChordLink.hidden = guitarChordLink.hidden = suffix === undefined;
-      if (suffix !== undefined) {
-        synthChordLink.href = 'synth.html?root=' + rootParam + '&chord=' + encodeURIComponent(suffix);
-        guitarChordLink.href = 'chord-voicings.html?root=' + rootParam + '&q=' + encodeURIComponent(suffix);
-      }
-
-      // Update full keyboard with chord highlights
-      const chordNoteIndices = chord.chordIntervals.map(iv => (chord.rootMidi + iv) % 12);
-      renderKeyboard(scaleNoteIndices, { root: chordNoteIndices[0], third: chordNoteIndices[1], fifth: chordNoteIndices[2], seventh: chordNoteIndices[3] });
-
-      // Mini piano in voicing detail
-      renderVoicingPiano(chord);
-
-      // Guitar
-      currentVoicings = [
-        findGuitarVoicings(chordNoteIndices, 0)[0],
-        findGuitarVoicings(chordNoteIndices, 1)[0],
-        findGuitarVoicings(chordNoteIndices, 2)[0],
-      ];
-      renderGuitar();
-    } else {
-      detail.classList.remove('open');
-    }
-
-    // Modes
-    renderModes(useFlats);
-
-    // Cadence & Resolution Guide
-    renderResolutionGuide();
-  }
-
-  // ═══════════════════════════════════════════════════════════
-  // CADENCE & RESOLUTION GUIDE
-  // ═══════════════════════════════════════════════════════════
-  function playChordAudio(chord, when) {
-    if (!resolutionAudioContext) {
-      resolutionAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    const ctx = resolutionAudioContext;
-    AudioCore.resume(ctx);   // some browsers create the context suspended until a gesture
-    const now = ctx.currentTime + (when || 0);
-    const baseMidi = 60 + (((chord.rootMidi % 12) + 12) % 12);
-    chord.chordIntervals.forEach(interval => {
-      const midiNote = baseMidi + interval;
-      const freq = AudioCore.freqFromMidi(midiNote);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 1.3);
-      osc.start(now);
-      osc.stop(now + 1.3);
-    });
-  }
-
-  function playProgressionAudio() {
-    if (!progression.length) return;
-    progression.forEach((deg, i) => {
-      const chord = currentChords[deg];
-      if (chord) playChordAudio(chord, i * 0.9);
-    });
-  }
-
-  function clearResolutionArrows() {
-    const g = document.getElementById('resolutionArrowPaths');
-    if (g) g.innerHTML = '';
-  }
-
-  function drawResolutionArrows(curDeg, suggestions) {
-    const wrap = document.getElementById('resolutionPickWrap');
-    const svg = document.getElementById('resolutionArrows');
-    const g = document.getElementById('resolutionArrowPaths');
-    if (!wrap || !svg || !g) return;
-    g.innerHTML = '';
-
-    const wrapRect = wrap.getBoundingClientRect();
-    svg.setAttribute('width', wrapRect.width);
-    svg.setAttribute('height', wrapRect.height);
-
-    const fromBtn = wrap.querySelector(`.resolution-pick-btn[data-deg="${curDeg}"]`);
-    if (!fromBtn) return;
-    const fromRect = fromBtn.getBoundingClientRect();
-    const fromX = fromRect.left + fromRect.width / 2 - wrapRect.left;
-    const fromY = fromRect.top - wrapRect.top;
-
-    suggestions.forEach(s => {
-      const toBtn = wrap.querySelector(`.resolution-pick-btn[data-deg="${s.toDeg}"]`);
-      if (!toBtn) return;
-      const toRect = toBtn.getBoundingClientRect();
-      const toX = toRect.left + toRect.width / 2 - wrapRect.left;
-      const toY = toRect.top - wrapRect.top;
-      const midX = (fromX + toX) / 2;
-      const arcHeight = Math.min(fromY, toY) - 22 - Math.abs(toX - fromX) * 0.06;
-
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', `M ${fromX} ${fromY} Q ${midX} ${arcHeight} ${toX} ${toY}`);
-      path.setAttribute('stroke', '#00e5ff');
-      path.setAttribute('stroke-width', s.strength === 'strong' ? 2 : 1.2);
-      path.setAttribute('fill', 'none');
-      path.setAttribute('opacity', s.strength === 'strong' ? 0.8 : 0.4);
-      path.setAttribute('stroke-dasharray', s.strength === 'strong' ? '' : '4,3');
-      path.setAttribute('marker-end', 'url(#resArrowHead)');
-      g.appendChild(path);
-    });
-  }
-
-  let lastArrowState = null;
-  window.addEventListener('resize', () => {
-    if (lastArrowState) drawResolutionArrows(lastArrowState.curDeg, lastArrowState.suggestions);
-  });
-
-  function renderResolutionGuide() {
-    const pickRow = document.getElementById('resolutionPickRow');
-    const body = document.getElementById('resolutionBody');
-    if (!pickRow || !body) return;
-
-    if (currentChords.length < 7) {
-      pickRow.innerHTML = '';
-      clearResolutionArrows();
-      lastArrowState = null;
-      body.innerHTML = '<p class="resolution-hint">The Resolution Guide needs a full 7-degree scale — try a major, minor, or modal scale above.</p>';
-      return;
-    }
-
-    // Drop any progression entries that no longer map to a valid chord (e.g. after a scale change)
-    progression = progression.filter(d => currentChords[d]);
-
-    const curDeg = progression.length ? progression[progression.length - 1] : null;
-    const suggestions = curDeg !== null ? getSuggestions(curDeg, currentChords.length) : [];
-    const suggestedDegs = new Set(suggestions.map(s => s.toDeg));
-
-    pickRow.innerHTML = '';
-    currentChords.forEach((chord, deg) => {
-      const btn = document.createElement('button');
-      const classes = ['resolution-pick-btn'];
-      if (deg === curDeg) classes.push('current');
-      if (suggestedDegs.has(deg)) classes.push('suggested');
-      btn.className = classes.join(' ');
-      btn.dataset.deg = deg;
-      btn.textContent = chord.roman + chord.symbol;
-      btn.title = chord.rootNote + chord.symbol;
-      btn.addEventListener('click', () => {
-        progression = [deg];
-        playChordAudio(chord);
-        renderResolutionGuide();
-      });
-      pickRow.appendChild(btn);
-    });
-
-    if (curDeg === null) {
-      clearResolutionArrows();
-      lastArrowState = null;
-      body.innerHTML = '<p class="resolution-hint">Pick a chord above to see where it wants to resolve.</p>';
-      return;
-    }
-
-    const curChord = currentChords[curDeg];
-    const prevDeg = progression.length > 1 ? progression[progression.length - 2] : null;
-    const cadence = prevDeg !== null ? CADENCE_LABELS[prevDeg + '-' + curDeg] : null;
-
-    body.innerHTML = `
-      <div class="resolution-current">
-        <div class="resolution-current-label">Now Playing</div>
-        <div class="resolution-current-chord">${curChord.rootNote}${curChord.symbol} <span style="opacity:0.5;font-size:0.8em;">(${curChord.roman}${curChord.symbol})</span></div>
-        ${cadence ? `<div class="resolution-cadence-tag">${cadence}</div>` : ''}
-      </div>
-      <div class="resolution-suggestions-label">Where It Wants To Go</div>
-      <div class="resolution-suggestions" id="resolutionSuggestions"></div>
-      <div class="resolution-progression">
-        <div class="resolution-progression-label">Your Progression</div>
-        <div class="progression-chips" id="progressionChips"></div>
-        <div class="resolution-progression-actions">
-          <button class="theory-btn" id="playProgressionBtn">▶ Play Progression</button>
-          <button class="theory-btn" id="undoProgressionBtn">↶ Undo</button>
-          <button class="theory-btn" id="clearProgressionBtn">Clear</button>
-        </div>
-      </div>
-    `;
-
-    const suggEl = document.getElementById('resolutionSuggestions');
-    suggestions.forEach(s => {
-      const targetChord = currentChords[s.toDeg];
-      if (!targetChord) return;
-      const cLabel = CADENCE_LABELS[curDeg + '-' + s.toDeg];
-      const card = document.createElement('div');
-      card.className = 'resolution-suggestion-card';
-      card.innerHTML = `
-        ${cLabel ? `<div class="resolution-suggestion-cadence">${cLabel}</div>` : ''}
-        <div class="resolution-suggestion-chord">${targetChord.roman}${targetChord.symbol} — ${targetChord.rootNote}${targetChord.symbol}</div>
-        <div class="resolution-suggestion-tip">${s.tip}</div>
-      `;
-      card.addEventListener('click', () => {
-        progression.push(s.toDeg);
-        playChordAudio(targetChord);
-        renderResolutionGuide();
-      });
-      suggEl.appendChild(card);
-    });
-
-    const chipsEl = document.getElementById('progressionChips');
-    chipsEl.innerHTML = progression.map((deg, i) => {
-      const c = currentChords[deg];
-      const arrow = i > 0 ? '<span class="progression-chip-arrow">→</span>' : '';
-      return arrow + '<span class="progression-chip">' + c.roman + c.symbol + '</span>';
-    }).join('');
-
-    document.getElementById('playProgressionBtn').addEventListener('click', playProgressionAudio);
-    document.getElementById('undoProgressionBtn').addEventListener('click', () => {
-      progression.pop();
-      renderResolutionGuide();
-    });
-    document.getElementById('clearProgressionBtn').addEventListener('click', () => {
-      progression = [];
-      renderResolutionGuide();
-    });
-
-    lastArrowState = { curDeg, suggestions };
-    requestAnimationFrame(() => drawResolutionArrows(curDeg, suggestions));
-  }
-
-  function renderKeyboard(scaleNotes, chordHighlight) {
-    const piano = document.getElementById('theoryPiano');
-    piano.innerHTML = '';
-    const useFlats = FLAT_KEYS.has(NOTES[currentRoot]);
-    const whiteNotes = [0,2,4,5,7,9,11];
-    const blackNotes = [1,3,6,8,10];
-    const fingerNums = { root: '1', third: '2', fifth: '3', seventh: '5' };
-
-    for (let octave = 0; octave < 2; octave++) {
-      for (let i = 0; i < 12; i++) {
-        const isBlack = blackNotes.includes(i);
-        const isWhite = whiteNotes.includes(i);
-        if (!isWhite && !isBlack) continue;
-
-        const key = document.createElement('div');
-        key.className = 'tp-key ' + (isBlack ? 'black' : 'white');
-
-        const isInScale = scaleNotes.includes(i);
-        let chordRole = null;
-        if (chordHighlight) {
-          if (i === chordHighlight.root) chordRole = 'chord-root';
-          else if (i === chordHighlight.third) chordRole = 'chord-third';
-          else if (i === chordHighlight.fifth) chordRole = 'chord-fifth';
-          else if (i === chordHighlight.seventh) chordRole = 'chord-seventh';
-        }
-
-        if (chordRole) key.classList.add(chordRole);
-        else if (isInScale) key.classList.add('scale-note');
-
-        const label = document.createElement('span');
-        label.className = 'tp-key-label';
-        label.textContent = noteName(i, useFlats);
-        key.appendChild(label);
-
-        if (chordRole && octave === 0) {
-          const finger = document.createElement('span');
-          finger.className = 'tp-key-finger';
-          const roleKey = chordRole.replace('chord-', '');
-          finger.textContent = fingerNums[roleKey] || '';
-          key.appendChild(finger);
-        }
-
-        piano.appendChild(key);
-      }
-    }
-  }
-
-  function renderVoicingPiano(chord) {
-    const piano = document.getElementById('voicingPiano');
-    piano.innerHTML = '';
-    const useFlats = FLAT_KEYS.has(NOTES[currentRoot]);
-    const whiteNotes = [0,2,4,5,7,9,11];
-    const blackNotes = [1,3,6,8,10];
-    const chordNoteIndices = chord.chordIntervals.map(iv => (chord.rootMidi + iv) % 12);
-
-    const roleColors = ['chord-root', 'chord-third', 'chord-fifth', 'chord-seventh'];
-    const fingerNums = ['1', '2', '3', '5'];
-
-    for (let i = 0; i < 12; i++) {
-      const isBlack = blackNotes.includes(i);
-      const isWhite = whiteNotes.includes(i);
-      if (!isWhite && !isBlack) continue;
-
-      const key = document.createElement('div');
-      key.className = 'tp-key ' + (isBlack ? 'black' : 'white');
-
-      const chordIdx = chordNoteIndices.indexOf(i);
-      if (chordIdx >= 0) {
-        key.classList.add(roleColors[chordIdx] || 'chord-root');
-        const finger = document.createElement('span');
-        finger.className = 'tp-key-finger';
-        finger.textContent = fingerNums[chordIdx] || '';
-        key.appendChild(finger);
-      }
-
-      const label = document.createElement('span');
-      label.className = 'tp-key-label';
-      label.textContent = noteName(i, useFlats);
-      key.appendChild(label);
-
-      piano.appendChild(key);
-    }
-  }
-
-  function renderGuitar() {
-    const container = document.getElementById('guitarDiagram');
-    if (!currentVoicings || !currentVoicings[currentVoicingIdx]) {
-      container.innerHTML = '<div class="guitar-placeholder">No voicing found</div>';
-      return;
-    }
-    container.innerHTML = renderGuitarSVG(currentVoicings[currentVoicingIdx]);
-  }
-
-  function renderModes(useFlats) {
-    const table = document.getElementById('modesTable');
-    const modeNames = ['Ionian', 'Dorian', 'Phrygian', 'Lydian', 'Mixolydian', 'Aeolian', 'Locrian'];
-    const majorIntervals = SCALES['Major (Ionian)'];
-    const chars = ['Bright, happy', 'Smooth, jazzy', 'Dark, exotic', 'Dreamy, floating', 'Bluesy, dominant', 'Sad, natural', 'Tense, unstable'];
-
-    table.innerHTML = `
-      <thead><tr><th>°</th><th>Mode</th><th>Root</th><th>Character</th></tr></thead>
-      <tbody>${modeNames.map((mode, i) => {
-        const modeRoot = noteName(currentRoot + majorIntervals[i], useFlats);
-        return `<tr data-mode="${mode}" data-degree="${i}">
-          <td>${i + 1}</td>
-          <td class="mode-name">${mode}</td>
-          <td>${modeRoot}</td>
-          <td>${chars[i]}</td>
-        </tr>`;
-      }).join('')}</tbody>
-    `;
-
-    table.querySelectorAll('tr[data-mode]').forEach(row => {
-      row.addEventListener('click', () => {
-        const modeMap = {
-          'Ionian': 'Major (Ionian)', 'Dorian': 'Dorian', 'Phrygian': 'Phrygian',
-          'Lydian': 'Lydian', 'Mixolydian': 'Mixolydian', 'Aeolian': 'Natural Minor (Aeolian)',
-          'Locrian': 'Locrian'
-        };
-        const degree = parseInt(row.dataset.degree);
-        const newRoot = (currentRoot + SCALES['Major (Ionian)'][degree]) % 12;
-        const modeName = modeMap[row.dataset.mode];
-        if (modeName) {
-          rootSelect.value = newRoot;
-          scaleSelect.value = modeName;
-          currentRoot = newRoot;
-          currentScale = modeName;
-          selectedChord = null;
-          update();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      });
-    });
-  }
-
-  // What the Synth's guide calls these scales, and the chord suffixes both the
-  // Synth and the Chord Voicings page understand.
-  const SYNTH_GUIDE_SCALES = {
-    'Major (Ionian)': 'Major', 'Natural Minor (Aeolian)': 'Natural Minor', 'Dorian': 'Dorian', 'Phrygian': 'Phrygian',
-    'Lydian': 'Lydian', 'Mixolydian': 'Mixolydian', 'Locrian': 'Locrian', 'Harmonic Minor': 'Harmonic Minor',
-    'Melodic Minor': 'Melodic Minor', 'Pentatonic Major': 'Major Pentatonic', 'Pentatonic Minor': 'Minor Pentatonic',
-    'Blues': 'Blues', 'Phrygian Dominant': 'Phrygian Dominant', 'Double Harmonic Major': 'Double Harmonic',
-    'Hungarian Minor': 'Hungarian Minor', 'Hijaz': 'Phrygian Dominant',
-  };
-  const SYNTH_CHORD_SUFFIX = {
-    '0,4,7': '', '0,3,7': 'm', '0,3,6': 'dim', '0,4,8': 'aug', '0,4,7,11': 'maj7', '0,3,7,10': 'm7',
-    '0,4,7,10': '7', '0,3,6,10': 'm7b5', '0,3,6,9': 'dim7', '0,4,8,11': 'maj7#5', '0,3,7,11': 'mMaj7',
-  };
-
-  // Arriving from the Synth or the Chord Voicings page: open on their scale.
-  (function readUrl() {
-    try {
-      const q = new URLSearchParams(location.search);
-      const rootQ = (q.get('root') || '').replace('♯', '#').replace('♭', 'b');
-      const sharpIdx = NOTES.indexOf(rootQ);
-      const flatIdx = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'].indexOf(rootQ);
-      const idx = sharpIdx >= 0 ? sharpIdx : flatIdx;
-      if (idx >= 0) { currentRoot = idx; rootSelect.value = idx; }
-      const scaleQ = q.get('scale');
-      if (scaleQ && SCALES[scaleQ]) { currentScale = scaleQ; scaleSelect.value = scaleQ; }
-    } catch (e) {}
-  })();
-
-  // Initial render
-  update();
-
-  // ═══════════════════════════════════════════════════════════
-  // CHORD BUILDER
-  // ═══════════════════════════════════════════════════════════
-  let chordBuilderRoot = 'C';
-  let chordBuilderIntervals = [0]; // Always include root
-  let chordBuilderAudioContext = null;
-
-  function initChordBuilder() {
-    const rootSelect = document.getElementById('chordBuilderRoot');
-    const intervalButtons = document.querySelectorAll('.interval-btn');
-    const playBtn = document.getElementById('playBuiltChord');
-    const clearBtn = document.getElementById('clearBuiltChord');
-
-    rootSelect.addEventListener('change', () => {
-      chordBuilderRoot = rootSelect.value;
-      updateChordBuilderDisplay();
-    });
-
-    intervalButtons.forEach(btn => {
-      const semitone = parseInt(btn.dataset.semitone);
-      if (semitone === 0) {
-        btn.classList.add('active'); // Root always active
-      }
-      
-      btn.addEventListener('click', () => {
-        if (semitone === 0) return; // Can't deselect root
-        
-        if (chordBuilderIntervals.includes(semitone)) {
-          chordBuilderIntervals = chordBuilderIntervals.filter(i => i !== semitone);
-          btn.classList.remove('active');
-        } else {
-          chordBuilderIntervals.push(semitone);
-          chordBuilderIntervals.sort((a, b) => a - b);
-          btn.classList.add('active');
-        }
-        updateChordBuilderDisplay();
-      });
-    });
-
-    playBtn.addEventListener('click', playBuiltChord);
-    clearBtn.addEventListener('click', () => {
-      chordBuilderIntervals = [0];
-      intervalButtons.forEach(btn => {
-        if (parseInt(btn.dataset.semitone) === 0) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
-      });
-      updateChordBuilderDisplay();
-    });
-
-    updateChordBuilderDisplay();
-  }
-
-  function updateChordBuilderDisplay() {
-    const rootIdx = noteIndex(chordBuilderRoot);
-    const midiNotes = chordBuilderIntervals.map(i => (rootIdx + i) % 12);
-    
-    // Use the chord identification from chord-theory.js (if available)
-    let chord;
-    if (typeof identifyChord === 'function') {
-      chord = identifyChord(chordBuilderIntervals);
-      chord.root = chordBuilderRoot;
-    } else {
-      // Fallback if chord-theory.js not loaded
-      chord = {
-        root: chordBuilderRoot,
-        name: chordBuilderIntervals.length === 1 ? '' : '?',
-        fullName: chordBuilderIntervals.length === 1 ? 'Single Note' : 'Chord'
-      };
-    }
-    
-    const nameEl = document.getElementById('chordBuilderName');
-    const fullnameEl = document.getElementById('chordBuilderFullName');
-    
-    if (chordBuilderIntervals.length === 1) {
-      nameEl.textContent = chord.root;
-      fullnameEl.textContent = 'Single Note';
-    } else {
-      nameEl.textContent = chord.root + chord.name;
-      fullnameEl.textContent = chord.fullName;
-    }
-  }
-
-  function playBuiltChord() {
-    if (!chordBuilderAudioContext) {
-      chordBuilderAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    const ctx = chordBuilderAudioContext;
-    AudioCore.resume(ctx);   // some browsers create the context suspended until a gesture
-    const rootIdx = noteIndex(chordBuilderRoot);
-    const now = ctx.currentTime;
-
-    // Play each interval as a note
-    chordBuilderIntervals.forEach(interval => {
-      const midiNote = 60 + rootIdx + interval; // C4 + root + interval
-      const freq = AudioCore.freqFromMidi(midiNote);
-      
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
-      
-      osc.start(now);
-      osc.stop(now + 1.5);
-    });
-  }
-
-  // Initialize chord builder when DOM loads
-  if (document.getElementById('chordBuilderRoot')) {
-    initChordBuilder();
-  }
-
-  // ─── STARFIELD ───
-  (function(){
-    const c = document.getElementById('stars');
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    let w, h, stars = [];
-    function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
-    function init() {
-      resize(); stars = [];
-      for (let i = 0; i < 200; i++) {
-        stars.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.2+0.3,
-          a: Math.random()*0.5+0.2, d: Math.random()*0.02+0.005, p: Math.random()*Math.PI*2 });
-      }
-    }
-    function draw() {
-      ctx.clearRect(0,0,w,h);
-      const t = Date.now()*0.001;
-      stars.forEach(s => {
-        const f = s.a + Math.sin(t*s.d*10+s.p)*0.15;
-        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-        ctx.fillStyle = `rgba(240,232,216,${Math.max(0.05,f)})`; ctx.fill();
-      });
-      requestAnimationFrame(draw);
-    }
-    init(); window.addEventListener('resize', resize); draw();
-  })();
   </script>
-<!-- Analytics -->
+  <script src="scripts.js?v=72"></script>
+  <script src="audio-core.js?v=2"></script>
+  <script src="chord-theory.js?v=2"></script>
+  <script src="chord-shapes.js?v=2"></script>
+  <script src="theory-data.js?v=1"></script>
+  <script src="situations-data.js?v=1"></script>
+  <script src="theory-atlas.js?v=2"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

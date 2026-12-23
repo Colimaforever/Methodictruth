@@ -1,0 +1,334 @@
+/* The engraved scales and brass markings share the Listening Chamber's sky. */
+.starfield {
+  background:linear-gradient(90deg,rgba(6,7,19,.18),rgba(6,7,19,.34) 24% 76%,rgba(6,7,19,.18)),
+    var(--sky) center / 100% 100% no-repeat;
+}
+body::before { opacity:.05; }
+#atlas {
+  --line:rgba(196,183,153,.26);
+  --gold:var(--glow-warm);
+  --ice:color-mix(in srgb,var(--glow) 46%,var(--star));
+  --mono:'JetBrains Mono',monospace;
+  --engraved:Cinzel,serif;
+  --pad:clamp(1.25rem,3vw,2.35rem);
+  max-width:min(980px,82vw); margin:auto;
+  padding:calc(4.5rem + env(safe-area-inset-top)) 0 3rem;
+  color:var(--parchment); line-height:1.4;
+}
+#atlas [hidden] { display:none!important; }
+#atlas :is(button,select) {
+  font:.8rem/1.35 var(--mono); color:var(--parchment); cursor:pointer; min-height:42px;
+  border:1px solid var(--line); border-radius:3px; padding:.55rem .88rem;
+  background:rgba(196,183,153,.04); transition:background .14s,border-color .14s,color .14s;
+  touch-action:manipulation; max-width:100%; min-width:0;
+}
+#atlas select { color-scheme:dark; background-color:var(--sky-mid); padding-right:.5rem; }
+#atlas button:disabled { cursor:default; color:var(--stone-dark); }
+#atlas button[aria-pressed=true] { background:rgba(90,215,232,.09); border-color:var(--ice); color:var(--ice); }
+#atlas :is(button,select):focus-visible { outline:2px solid var(--glow); outline-offset:3px; z-index:4; }
+#atlas button.primary { background:var(--ice); color:var(--sky-deep); font-weight:700; border:0; }
+#atlas button.primary:disabled { background:var(--sky-mid); color:var(--stone); }
+#atlas a { color:var(--gold); text-decoration:none; font:.76rem/1.4 var(--mono); }
+#atlas a:hover { color:var(--ice); text-decoration:underline; }
+#atlas .eyebrow, #atlas .atlas-bar label {
+  color:var(--gold); font:.7rem/1.45 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+}
+#atlas .fine,#atlas small { color:var(--stone); font:.72rem/1.55 var(--mono); letter-spacing:.035em; }
+#atlas .fine:empty { display:none; }
+#atlas h2 { font:400 clamp(1.55rem,3vw,2.05rem)/1.25 var(--engraved); margin:.42rem 0 .7rem; }
+#atlas p { font-size:1.18rem; line-height:1.45; margin:.85rem 0 1.1rem; }
+#atlas strong { display:block; font:500 1.25rem/1.35 var(--engraved); }
+.atlas-title { text-align:center; margin-bottom:1.2rem; }
+.atlas-title .eyebrow { display:flex; justify-content:center; align-items:center; gap:1rem; }
+.atlas-title .eyebrow::before,.atlas-title .eyebrow::after {
+  content:''; height:1px; width:min(6rem,11vw); background:linear-gradient(90deg,transparent,var(--gold));
+}
+.atlas-title .eyebrow::after { transform:rotate(180deg); }
+.atlas-title h1 {
+  font:400 clamp(2rem,4vw,3.6rem)/1.25 var(--engraved); margin:.25rem 0 0;
+  text-transform:none; letter-spacing:.105em; padding-left:.105em; text-shadow:0 2px 12px var(--sky-deep);
+}
+.atlas-tabs { display:flex; justify-content:center; }
+#atlas .atlas-tabs button {
+  display:flex; align-items:center; justify-content:center; gap:.6rem; padding:.72rem clamp(.75rem,1.7vw,1.65rem);
+  color:var(--stone); background:none; border:0; border-bottom:2px solid transparent;
+  text-transform:uppercase; letter-spacing:.12em; border-radius:0; font-size:.78rem;
+}
+.atlas-tabs svg { width:26px; stroke:currentColor; stroke-width:1.3; fill:none; overflow:visible; }
+.atlas-tabs svg circle { fill:var(--sky-deep); fill-opacity:.33; }
+#atlas .atlas-tabs button[aria-pressed=true] {
+  color:var(--gold); border-color:var(--gold); background:linear-gradient(transparent,rgba(232,168,124,.13));
+}
+.atlas-panel {
+  position:relative; background:linear-gradient(128deg,rgba(14,18,36,.95),rgba(8,11,23,.97));
+  border:1px solid rgba(218,185,135,.45); box-shadow:0 18px 64px rgba(0,0,0,.46);
+}
+.atlas-panel::before,.atlas-panel::after {
+  content:''; position:absolute; width:7px; height:7px; top:-4px; background:var(--gold);
+  transform:rotate(45deg); box-shadow:0 0 9px rgba(232,168,124,.5);
+}
+.atlas-panel::before { left:-4px; }
+.atlas-panel::after { right:-4px; }
+.atlas-bar,.atlas-bar label,.atlas-links,.actions,.shelf-title,.key-caption {
+  display:flex; align-items:center; gap:.65rem;
+}
+.atlas-bar {
+  padding:.75rem var(--pad); justify-content:center; gap:clamp(1rem,2.3vw,2rem);
+  border-bottom:1px solid var(--line);
+}
+#atlas .atlas-bar label { color:var(--stone); min-width:0; }
+#atlas #rootSelect { width:6.5rem; }
+#atlas #scaleSelect { width:16rem; }
+#atlas #stop:enabled { color:var(--gold); border-color:var(--gold); }
+.actions { flex-wrap:wrap; }
+#atlas section,#chordShelf { padding:1.6rem var(--pad); }
+#atlas #scales {
+  display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr); align-items:center; gap:5%;
+  padding-block:1.25rem; background:radial-gradient(ellipse 25% 65% at 22% 50%,rgba(14,136,173,.13),transparent);
+}
+#wheel {
+  width:min(100%,350px); aspect-ratio:1; position:relative; margin:auto;
+  background:radial-gradient(circle,rgba(47,139,179,.16),transparent 70%);
+}
+#wheel svg { width:100%; height:100%; fill:none; stroke:var(--gold); stroke-width:.68; stroke-opacity:.48; }
+#wheel .outer { stroke-opacity:.88; }
+#wheel .constellation { stroke:var(--ice); stroke-width:.85; stroke-opacity:.52; }
+#wheel .constellation polygon { stroke-opacity:.88; fill:rgba(53,183,213,.06); stroke-width:1.3; }
+#wheel .core { fill:var(--sky-deep); stroke:var(--ice); stroke-width:1.3; filter:drop-shadow(0 0 6px #367b90); }
+#wheel .rim { stroke-opacity:.82; fill:var(--sky-mid); }
+#wheel .star { fill:var(--gold); }
+#atlas #wheel button,.center-note {
+  position:absolute; transform:translate(-50%,-50%); display:grid; place-content:center; text-align:center;
+}
+.center-note {
+  left:50%; top:50%; color:var(--star); font:400 clamp(1.45rem,2.7vw,2.15rem)/1.15 var(--engraved);
+  text-shadow:0 0 10px rgba(120,226,255,.4);
+}
+#atlas .center-note small { font-size:.58rem; color:var(--gold); text-transform:uppercase; letter-spacing:.16em; }
+#atlas #wheel button {
+  border-radius:50%; width:12.5%; aspect-ratio:1; min-height:0; padding:0;
+  font:500 1.02rem/1 var(--engraved); background:var(--sky-deep); color:#aea695;
+}
+#atlas #wheel .included { color:var(--ice); background:#122532; border-color:var(--ice); }
+#atlas #wheel .tonic { border-color:var(--gold); color:var(--gold); background:#2c2223; box-shadow:0 0 16px #e8a87c36; }
+#scaleNotes,#chordGrid,#intervalButtons { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.4rem; }
+#atlas :is(#scaleNotes,#chordGrid,#intervalButtons) button { padding:.5rem .12rem; }
+#atlas #scaleNotes button:first-child { border-color:var(--gold); color:var(--gold); }
+#atlas #scaleNotes small { color:var(--ice); }
+#atlas :is(#wheel,#scaleNotes) button.sounding {
+  background:var(--ice); color:var(--sky-deep); box-shadow:0 0 18px #77eaff70; border-color:var(--ice);
+}
+#atlas #scaleNotes .sounding small { color:var(--sky-deep); }
+#scaleIntervals {
+  color:var(--stone); font:.72rem/1.5 var(--mono); word-spacing:.32em; margin-top:.6rem;
+  white-space:pre-wrap; cursor:help;
+}
+#atlas #chordSynthLink { display:inline-block; margin-top:1.1rem; }
+#challenge { border-top:1px solid var(--line); margin-top:1rem; }
+.keybed { border-top:1px solid var(--line); padding:1rem var(--pad) 1.55rem; }
+.key-caption,.shelf-title { justify-content:space-between; flex-wrap:wrap; margin-bottom:.7rem; }
+#atlas #playing { color:var(--ice); }
+#theoryPiano {
+  height:112px; position:relative; box-shadow:0 6px 18px #03040988; background:#090c16;
+  user-select:none; -webkit-user-select:none;
+}
+#atlas #theoryPiano button {
+  height:100%; padding:0 0 .6rem; border:1px solid #101320; border-radius:0 0 4px 4px;
+  position:absolute; display:flex; align-items:flex-end; justify-content:center;
+  background:linear-gradient(#998f80,#dcd5c7 17%,#f4eee3 92%,#c5b9a9 96%,#948c7e);
+  color:#292a31; font-size:.78rem;
+}
+#atlas #theoryPiano .ebony {
+  height:61%; background:linear-gradient(90deg,#050811,#1a2030 50%,#0a0d16);
+  color:var(--stone); z-index:1; box-shadow:0 3px 3px #0008,inset 0 -4px 1px #040712;
+  font-size:.68rem;
+}
+#theoryPiano :is(.included,.tonic)::before {
+  content:''; position:absolute; bottom:2rem; width:8px; height:8px; background:#237487; border-radius:50%;
+}
+#theoryPiano .ebony.included::before { background:var(--ice); }
+#theoryPiano .tonic::before { background:#a75827; border-radius:0; transform:rotate(45deg); }
+#theoryPiano .ebony.tonic::before { background:var(--gold); }
+#atlas #theoryPiano button.sounding,#atlas #theoryPiano button:active {
+  background:linear-gradient(#28889c,var(--ice)); color:var(--sky-deep); box-shadow:0 0 18px #73e4ff55;
+}
+#atlas #tuning { padding:0 var(--pad); margin:0 auto 1rem; }
+.atlas-links { justify-content:center; flex-wrap:wrap; gap:.75rem 2rem; margin-top:1.5rem; }
+#atlas .atlas-links a { text-shadow:0 1px 3px black,0 0 12px black; }
+
+
+#chordShelf { border-bottom:1px solid var(--line); }
+#atlas #chordShelf { padding-block:1rem; }
+#atlas #chordGrid small { display:block; }
+#atlas #chordGrid small:first-child,#atlas #line small { color:var(--gold); }
+#atlas #chordGrid strong { font-family:var(--mono); font-size:1rem; margin:.25rem 0; overflow-wrap:anywhere; }
+#atlas #stackHint,#atlas #transferHint { margin:.75rem 0 0; }
+#chords,.guitar { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1.1rem; }
+.guitar { grid-template-columns:minmax(110px,.8fr) minmax(0,1fr); }
+#atlas #shape { width:100%; margin:.65rem 0; }
+#atlas #playGuitar { margin:.6rem .35rem 0 0; }
+#atlas #appendChord { margin:1rem 0 0 .8rem; }
+#atlas #line { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.9rem; }
+#line > div { display:flex; border:1px solid var(--line); }
+#atlas #line button { border:none; font-size:1.1rem; padding:.35rem .65rem; }
+#atlas #line button + button { color:var(--stone); border-left:1px solid var(--line); }
+#atlas #line strong { font:1rem/1.4 var(--mono); }
+#line .current { background:#17596a; outline:1px solid var(--ice); }
+#next:not(:empty) { display:grid; gap:.55rem; margin:1.4rem 0 1.3rem; }
+#atlas #next button { font:1.06rem/1.4 'EB Garamond',serif; text-align:left; }
+#next b { color:var(--ice); font:500 .83rem/1.4 var(--mono); margin-right:1em; }
+#intervalButtons { margin:1rem 0; }
+#atlas #intervalButtons button:first-child { color:var(--gold); border-color:var(--gold); }
+#modeList { margin-bottom:2rem; }
+#modeList > div,#maqamList > div {
+  display:grid; grid-template-columns:12rem 1fr auto; column-gap:1.25rem; align-items:center;
+  padding:.45rem 0; border-top:1px solid var(--line); color:var(--stone); font-size:1.1rem;
+}
+#atlas :is(#modeList,#maqamList) button:first-child { text-align:left; color:var(--ice); }
+@media (hover:hover) {
+  #atlas button:not(:disabled):hover { color:var(--ice); border-color:var(--ice); background:#132434; }
+  #atlas button.primary:not(:disabled):hover { color:var(--sky-deep); background:var(--parchment); }
+  #atlas #wheel button:hover { box-shadow:0 0 16px #77eaff70; }
+  #atlas #theoryPiano button:hover { filter:brightness(1.12); }
+}
+@media (max-width:1050px) {
+  #atlas { max-width:92vw; }
+  #atlas #scales { grid-template-columns:38% 1fr; gap:4%; }
+  #atlas .atlas-tabs button { padding-inline:1.3vw; }
+  #atlas #chordGrid { grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); grid-auto-flow:row; }
+  #atlas #wheel button { font-size:.95rem; }
+}
+@media (max-width:840px) {
+  #atlas { --pad:1rem; max-width:95vw; }
+  #atlas .atlas-tabs button { flex-direction:column; gap:.35rem; font-size:.71rem; padding:.5rem 2.3vw; }
+  #atlas .atlas-bar,#atlas .actions { gap:.45rem; }
+  #atlas :is(button,select) { font-size:.75rem; padding:.5rem .65rem; }
+  #atlas #scales { grid-template-columns:37% 1fr; gap:3%; }
+  #atlas #intervalButtons { grid-template-columns:repeat(6,1fr); grid-auto-flow:row; }
+  #chords { grid-template-columns:1fr; }
+  .guitar { grid-template-columns:minmax(95px,155px) minmax(0,1fr); }
+  #atlas #shape { max-width:280px; display:block; }
+  #atlas #wheel button { font-size:.86rem; }
+  #atlas #theoryPiano .ebony { font-size:.59rem; }
+}
+@media (max-width:680px) {
+  #atlas { padding-top:calc(4rem + env(safe-area-inset-top)); --pad:.9rem; max-width:94vw; }
+  .atlas-title { margin-bottom:.5rem; }
+  .atlas-title h1 { font-size:clamp(1.7rem,8vw,2.3rem); }
+  #atlas .eyebrow,.atlas-title .eyebrow { font-size:.65rem; }
+  #atlas .atlas-tabs { justify-content:space-evenly; }
+  #atlas .atlas-tabs button { font-size:clamp(.57rem,2.5vw,.72rem); padding:.52rem .8vw; letter-spacing:.03em; }
+  .atlas-tabs svg { width:22px; }
+  #atlas .atlas-bar { gap:.55rem; align-items:flex-end; padding:.6rem var(--pad); }
+  #atlas .atlas-bar label { flex-direction:column; align-items:stretch; gap:.2rem; font-size:.6rem; }
+  #atlas #rootSelect { width:5.8rem; }
+  #atlas #scaleSelect { width:100%; }
+  #atlas #scalePicker { flex:1; }
+  #atlas #stop { min-width:40px; }
+  #atlas #stop span,.key-caption .fine { display:none; }
+  #atlas #scales {
+    grid-template-columns:100%; justify-items:center; gap:.65rem; padding-block:.65rem 1rem;
+    background:radial-gradient(ellipse 60% 40% at 50% 25%,rgba(14,136,173,.15),transparent);
+  }
+  .scale-info { width:100%; text-align:center; }
+  #atlas #wheel { width:min(64vw,252px); }
+  #atlas #wheel button { width:14%; font-size:.82rem; }
+  #atlas .center-note small { font-size:.48rem; }
+  #atlas strong { font-size:1.1rem; }
+  #atlas small { font-size:.68rem; }
+  #atlas h2 { font-size:1.4rem; margin:.3rem 0 .5rem; }
+  #atlas #scaleNotes { gap:.25rem; }
+  #atlas #scaleNotes button { padding:.28rem .05rem; }
+  #scaleIntervals { word-spacing:.08em; font-size:.64rem; }
+  #atlas p { font-size:1.08rem; margin:.65rem 0 .8rem; }
+  #atlas #scales .actions { justify-content:center; }
+  #atlas #scales .actions button { padding:.48rem; font-size:.71rem; }
+  #atlas .scale-links { justify-content:center; gap:1rem; }
+  #atlas .keybed { padding-block:.7rem 1rem; }
+  #theoryPiano { height:100px; }
+  #atlas #theoryPiano .ebony { font-size:.64rem; }
+  #atlas #chordGrid { grid-template-columns:repeat(auto-fit,minmax(75px,1fr)); }
+  #atlas #chordGrid small { font-size:.61rem; }
+  #atlas #chordGrid strong { font-size:.84rem; }
+  #modeList > div,#maqamList > div { grid-template-columns:1fr auto; gap:.3rem; }
+  #modeList span,#maqamList span { grid-column:1/-1; grid-row:2; font-size:1rem; }
+  #atlas #appendChord { display:block; margin:.7rem 0 0; }
+  .guitar { grid-template-columns:40% minmax(0,1fr); gap:.5rem; }
+  .atlas-links { column-gap:1rem; }
+  #atlas #chordShelf,#atlas section { padding-block:1rem; }
+}
+@media (max-width:365px) {
+  #atlas { --pad:.6rem; }
+  #atlas #scales .actions button { padding:.4rem .32rem; font-size:.65rem; }
+  #atlas #rootSelect { width:5.3rem; }
+  #atlas #wheel button { font-size:.72rem; }
+  #atlas #scaleNotes strong { font-size:.98rem; }
+  #atlas .atlas-bar { gap:.3rem; }
+  #atlas #intervalButtons strong { font-size:.95rem; }
+  #atlas #chordGrid { grid-template-columns:repeat(auto-fit,minmax(65px,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #atlas * { transition:none!important; }
+}
+#atlas #tempoPicker { color:var(--stone); font:.72rem/1.4 var(--mono); }
+#atlas #tempo { margin-left:.15rem; }
+#atlas .steps summary { cursor:pointer; width:fit-content; }
+#atlas .steps summary:hover { color:var(--ice); }
+#atlas .steps p { color:var(--stone); font-size:1rem; }
+@media(max-width:680px) {
+  #atlas .steps summary { margin-inline:auto; }
+  #atlas #scalePicker { min-width:0; }
+  #atlas #rootSelect { flex-shrink:0; }
+}
+
+.scale-links { margin-top:.5rem; display:flex; align-items:center; flex-wrap:wrap; gap:1.6rem; }
+#atlas #vamp { border:none; background:none; color:var(--gold); padding:0; font-size:.78rem; }
+#atlas #vamp:hover { color:var(--ice); text-decoration:underline; }
+#atlas #vampHint { color:var(--star); border-left:2px solid var(--gold); padding-left:.9rem; }
+
+#stuckList { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.8rem 0 1.5rem; }
+#atlas #stuckList button { font:1.12rem/1.3 'EB Garamond',serif; text-align:left; padding:.75rem .95rem; }
+.stuck-start { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.4rem 1.5rem; }
+#atlas .stuck-start p { margin:0; color:var(--stone); }
+#stuckShape { display:flex; }
+#atlas #stuckShape button { border-radius:0; }
+#atlas #stuckShape button + button { margin-left:-1px; }
+#stuck .steps { margin-top:.6rem; color:var(--stone); font:.76rem/1.5 var(--mono); }
+#atlas #stuck .steps p { font:1rem/1.45 'EB Garamond',serif; max-width:44rem; }
+#moves { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; margin-top:1.3rem; }
+#moves article {
+  display:flex; flex-direction:column; border:1px solid var(--line); border-radius:3px;
+  padding:1rem 1.1rem 1.1rem; background:rgba(196,183,153,.03);
+}
+#moves article:has(.playing) { border-color:var(--ice); }
+.move-name { display:flex; align-items:baseline; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+#atlas #moves h3 { font:500 1.28rem/1.3 var(--engraved); margin:0; color:var(--star); letter-spacing:0; text-transform:none; }
+#atlas #moves p { margin:.55rem 0 0; font-size:1.12rem; }
+#atlas #moves .move-why { color:var(--stone); }
+#atlas #moves .move-guitar { color:var(--stone); font-size:1.02rem; border-left:2px solid var(--line); padding-left:.75rem; }
+.move-guitar span { color:var(--gold); font:.68rem/1 var(--mono); letter-spacing:.05em; margin-right:.25rem; }
+#moves .actions { margin-top:auto; padding-top:.95rem; }
+#atlas #moves .after { border-color:var(--ice); color:var(--ice); }
+#atlas #moves .playing { background:var(--ice); border-color:var(--ice); color:var(--sky-deep); }
+#atlas .stuck-more { margin:1.3rem 0 0; color:var(--stone); font-size:1.05rem; }
+/* The moves run longer than a screen. Keep the keys in sight as they light. */
+#stuck:not([hidden]) ~ .keybed {
+  position:sticky; bottom:0; z-index:5; background:linear-gradient(#0e1224,#080b17);
+  padding-bottom:calc(1rem + env(safe-area-inset-bottom));
+}
+@media (max-width:840px) {
+  #stuckList,#moves { grid-template-columns:1fr; }
+}
+@media (max-width:680px) {
+  #atlas #stuckList { gap:.45rem; margin:.6rem 0 1rem; }
+  #atlas #stuckList button { font-size:1.06rem; padding:.6rem .8rem; }
+  #moves article { padding:.85rem .9rem .95rem; }
+  #stuck:not([hidden]) ~ .keybed #theoryPiano { height:76px; }
+  #stuck:not([hidden]) ~ .keybed .key-caption { margin-bottom:.45rem; }
+}
+#atlas #stuck .steps summary { margin-inline:0; }
+/* Tabbing must not leave a button hidden behind the pinned keys or the nav. */
+#stuck :is(button,summary,a) { scroll-margin:5rem 0 15rem; }
+@media (max-height:540px) {
+  #stuck:not([hidden]) ~ .keybed { position:relative; }
+}

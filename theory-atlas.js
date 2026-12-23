@@ -1,0 +1,718 @@
+// The harmonic atlas. Musical state is expressed in degrees so the same
+// progression follows a change of tonic, spelling or chord size.
+(() => {
+  'use strict';
+  const T = Theory, $ = id => document.getElementById(id);
+  const all = selector => [...$('atlas').querySelectorAll(selector)];
+  const pressed = (el, state) => el.setAttribute('aria-pressed', String(state));
+  const option = (label,value) => new Option(label,value);
+  const button = (text, action) => {
+    const el = document.createElement('button');
+    el.textContent = text;
+    el.onclick = action;
+    return el;
+  };
+  const ascii = pitch => T.sharps[pitch].replace('♯','#');
+  const query = new URLSearchParams(location.search);
+  const requested = (query.get('root') || '').replace('#','♯').replace('b','♭');
+  let root = Math.max(0,T.sharps.indexOf(requested),T.flats.indexOf(requested));
+  let scale = T.scales.find(s => s.name === query.get('scale')) || T.scales[0];
+  let view = 'scales', notes, chords, selected = 0, seventh = false;
+  let intervals = [0,4,7], loop = false;
+  let situation = Situations.list.find(s => s.id === query.get('situation')) || Situations.list[0];
+  let shape = query.get('shape') === 'fourths' ? 'fourths' : 'fifths', stuckKeys = [];
+  const drafts = new Map();
+  const base = () => 48 + root;
+  const pitchName = pitch => T.pitchName(notes,pitch);
+  const shortName = s => s.name.split(' (')[0];
+  const noteTags = n => `<strong>${n.name}</strong><small>${n.label}</small>`;
+  const mapping = 'awsedftgyhujk';
+  const compact = matchMedia('(max-width:600px)');
+  const SYNTH_GUIDE_SCALES = {
+    'Major (Ionian)': 'Major', 'Natural Minor (Aeolian)': 'Natural Minor', 'Dorian': 'Dorian', 'Phrygian': 'Phrygian',
+    'Lydian': 'Lydian', 'Mixolydian': 'Mixolydian', 'Locrian': 'Locrian', 'Harmonic Minor': 'Harmonic Minor',
+    'Melodic Minor': 'Melodic Minor', 'Pentatonic Major': 'Major Pentatonic', 'Pentatonic Minor': 'Minor Pentatonic',
+    'Blues': 'Blues', 'Phrygian Dominant': 'Phrygian Dominant', 'Double Harmonic Major': 'Double Harmonic',
+    'Hungarian Minor': 'Hungarian Minor', 'Hijaz': 'Phrygian Dominant',
+  };
+
+  // Schedule on the audio clock. A separate bus lets a musician play on
+  // top of a loop, and makes Stop silence even notes scheduled in advance.
+  let context, wave, bus, keysBus, generation = 0, frame;
+  const held = new Map();
+  let sounding = [], restore = null;
+  function highlight() {
+    const active = [...sounding, ...held.keys()];
+    const pitches = new Set(active.map(T.pc));
+    // Exact octaves on the keyboard. Fold out-of-range tones into view.
+    const low = compact.matches ? 60 : 48;
+    const keys = new Set(active.map(m => m < low || m > 72 ? low+T.pc(m) : m));
+    all('[data-pitch]').forEach(el => el.classList.toggle('sounding',
+      el.dataset.midi ? keys.has(+el.dataset.midi) : pitches.has(+el.dataset.pitch)));
+  }
+  function status(text = 'Play the keys') {
+    if ($('playing').textContent !== text) $('playing').textContent = text;
+  }
+  function silence(node) {
+    if (!node) return;
+    node.gain.setTargetAtTime(0,context.currentTime,.006);
+    setTimeout(() => node.disconnect(),60);
+  }
+  function stop() {
+    generation++;
+    cancelAnimationFrame(frame);
+    silence(bus);
+    silence(keysBus);
+    bus = keysBus = null;
+    held.clear();
+    sounding = [];
+    highlight();
+    all('.current').forEach(el => el.classList.remove('current'));
+    $('stop').disabled = true;
+    $('playLine').textContent = '▶ Play';
+    restore?.();
+    restore = null;
+    status();
+  }
+  async function unlock() {
+    if (!context) {
+      context = new (window.AudioContext || window.webkitAudioContext)();
+      wave = context.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.29,.14,.055,.025]));
+    }
+    if (context.state !== 'running') await context.resume();
+  }
+  function makeBus() {
+    const output = context.createGain();
+    output.connect(context.destination);
+    return output;
+  }
+  // Held notes keep most of their level until just before they end, so a low
+  // note under a whole phrase is still there when the last chord arrives.
+  function voice(output,midi,start,seconds,level,sustain = false) {
+    const osc = context.createOscillator(), env = context.createGain();
+    osc.setPeriodicWave(wave);
+    osc.frequency.value = AudioCore.freqFromMidi(midi);
+    env.gain.setValueAtTime(0,start);
+    env.gain.linearRampToValueAtTime(level,start+.014);
+    env.gain.exponentialRampToValueAtTime(level*(sustain ? .72 : .44),
+      start+(sustain ? Math.max(seconds*.76,seconds-.4) : seconds*.76));
+    env.gain.exponentialRampToValueAtTime(.0001,start+seconds+.09);
+    osc.connect(env).connect(output);
+    osc.start(start);
+    osc.stop(start+seconds+.1);
+  }
+  function unavailable() {
+    stop();
+    status('Sound unavailable. Check browser audio settings.');
+  }
+  async function key(midi) {
+    const ticket = generation;
+    try {
+      await unlock();
+      if (generation !== ticket) return;
+      keysBus ||= makeBus();
+      voice(keysBus,midi,context.currentTime,.68,.115);
+      const stamp = Symbol();
+      held.set(midi,stamp);
+      highlight();
+      if (!bus) status(pitchName(midi));
+      setTimeout(() => {
+        if (held.get(midi) !== stamp) return;
+        held.delete(midi);
+        highlight();
+        if (!bus && !held.size) status();
+      },600);
+    } catch { unavailable(); }
+  }
+  async function play(events, repeat = false) {
+    stop();
+    const ticket = generation;
+    $('stop').disabled = false;
+    try {
+      await unlock();
+      if (ticket !== generation) return;
+      bus = makeBus();
+      let next = context.currentTime+.02, ringing = [];
+      const pending = [];
+      // An event may also start notes that outlast it: hold:[{midi,seconds}].
+      function schedule() {
+        for (const e of events) {
+          const start = next;
+          next += e.seconds;
+          pending.push({...e,start});
+          const level = e.level || .18 / Math.sqrt(e.midi.length);
+          e.midi.forEach((n,i) => voice(bus,n,start + (e.strum ? i*.033 : 0),
+            e.seconds*.94,level));
+          e.hold?.forEach(h => voice(bus,h.midi,start,h.seconds*.97,level,true));
+        }
+      }
+      schedule();
+      function tick() {
+        if (ticket !== generation) return;
+        const now = context.currentTime;
+        if (repeat && loop && now >= next-.15) schedule();
+        if (now >= next) {
+          bus.disconnect();
+          bus = null;
+          sounding = [];
+          highlight();
+          all('.current').forEach(el => el.classList.remove('current'));
+          $('stop').disabled = true;
+          $('playLine').textContent = '▶ Play';
+          restore?.();
+          restore = null;
+          status();
+          return;
+        }
+        while (pending.length && pending[0].start <= now) {
+          const event = pending.shift();
+          ringing = ringing.filter(h => h.end > event.start+.05);
+          event.hold?.forEach(h => ringing.push({midi:h.midi,end:event.start+h.seconds}));
+          sounding = event.blind ? [] : [...event.midi,...ringing.map(h => h.midi)];
+          highlight();
+          status(event.label);
+          all('.current').forEach(el => el.classList.remove('current'));
+          event.tile?.classList.add('current');
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      tick();
+    } catch { unavailable(); }
+  }
+  const phrase = (steps,label,tonic = base(),blind = false) =>
+    steps.map((n,i) => ({midi:[tonic+n,...(i === 0 ? [tonic-12] : [])],
+      seconds:i === steps.length-1 ? .66 : .33, label, blind}));
+  const runScale = (s,tonic,label) => {
+    const up = s.degrees.map(d => d.step);
+    play(phrase([...up,12,...up.reverse()],label,tonic));
+  };
+  const soundChord = (midi,label,broken = false) => play(broken
+    ? midi.map(n => ({midi:[n],label,seconds:.4}))
+    : [{midi,label,seconds:1.6}]);
+  $('stop').onclick = stop;
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('keydown',e => {
+    if (e.key === 'Escape') return stop();
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
+        e.target.matches('select, input, textarea, [contenteditable]')) return;
+    const i = mapping.indexOf(e.key.toLowerCase());
+    if (i !== -1) key(60+i);
+  });
+
+  function piano() {
+    const count = compact.matches ? 1 : 2;
+    const total = count*7+1;
+    const picked = view === 'stuck' ? stuckKeys : view === 'builder' ? intervals.map(i => T.pc(i+root)) :
+      view === 'chords' ? chords[selected].tones.map(n => n.pitch) : notes.map(n => n.pitch);
+    const tonic = view === 'chords' ? chords[selected].root.pitch :
+      view === 'stuck' ? T.pc(root+Situations.shapes[shape].home) : root;
+    const keys = [];
+    let whites = 0;
+    for (let i=0; i<=count*12; i++) {
+      const pitch = i%12, white = T.natural.includes(pitch);
+      const midi = (count === 2 ? 48 : 60)+i;
+      const el = button(pitchName(pitch),() => key(midi));
+      el.dataset.pitch = pitch;
+      el.dataset.midi = midi;
+      el.setAttribute('aria-label',pitchName(pitch)+' octave '+(Math.floor(midi/12)-1));
+      el.className = white ? 'ivory' : 'ebony';
+      if (picked.includes(pitch)) el.classList.add(pitch === tonic ? 'tonic' : 'included');
+      el.style.left = 100*(whites - (white ? 0 : .31))/total+'%';
+      el.style.width = 100*(white ? 1 : .62)/total+'%';
+      if (white) whites++;
+      keys.push(el);
+    }
+    $('theoryPiano').replaceChildren(...keys);
+    highlight();
+  }
+  compact.addEventListener('change',piano);
+
+  // Twelve positions, with the tonic at noon. Each line inside the circle
+  // joins alternate scale notes, the same motion used to stack thirds.
+  function wheel() {
+    const point = (i,r) => [150+r*Math.sin(i*Math.PI/6),150-r*Math.cos(i*Math.PI/6)];
+    const ring = (r,c) => `<circle cx="150" cy="150" r="${r}" class="${c}"/>`;
+    const path = (a,b) => `<path d="M${a}L${b}"/>`;
+    let svg = ring(146,'outer') + ring(143,'') + ring(135,'')+ring(117,'')+ring(90,'')+ring(83,'outer');
+    for (let i=0; i<144; i++) {
+      svg += path(point(i/12,i%12 ? i%3 ? 139 : 136 : 131),point(i/12,143));
+    }
+    for (let i=0; i<12; i++) svg += path(point(i,46),point(i,90));
+    svg += '<g class="constellation">';
+    notes.forEach((n,i) => {
+      svg += path(point(n.step,83),point(notes[(i+2)%notes.length].step,83));
+      svg += path(point(n.step,83),point(n.step,102));
+    });
+    svg += `<polygon points="${notes.map(n => point(n.step,83)).join(' ')}"/></g>`;
+    svg += ring(47,'rim')+ring(43,'rim')+ring(37,'core');
+    for (let i=0; i<12; i+=3) {
+      svg += `<polygon class="star" points="${[point(i,53),point(i+.14,43),point(i,36),point(i-.14,43)].join(' ')}"/>`;
+    }
+    $('wheel').innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${svg}</svg>
+      <div class="center-note" aria-hidden="true">${notes[0].name}<small>Tonic</small></div>`;
+    for (let i=0; i<12; i++) {
+      const [x,y] = point(i,116), pitch = T.pc(root+i);
+      const el = button(pitchName(pitch),() => key(base()+i));
+      el.style.left = x/3+'%';
+      el.style.top = y/3+'%';
+      el.dataset.pitch = pitch;
+      el.setAttribute('aria-label','Play '+pitchName(pitch));
+      if (notes.some(n => n.step === i)) el.className = i ? 'included' : 'tonic';
+      $('wheel').append(el);
+    }
+  }
+  function scaleView() {
+    wheel();
+    $('scaleFamily').textContent = scale.compare;
+    $('scaleTitle').textContent = notes[0].name+' '+shortName(scale);
+    $('lesson').textContent = T.lessonText(scale,notes);
+    $('scaleNotes').replaceChildren(...notes.map(n => {
+      const el = button('',() => key(base()+n.step));
+      el.innerHTML = noteTags(n);
+      el.dataset.pitch = n.pitch;
+      el.setAttribute('aria-label','Play '+n.name+', degree '+n.label);
+      return el;
+    }));
+    const gaps = notes.map((n,i) => (notes[i+1]?.step ?? 12)-n.step);
+    $('scaleIntervals').textContent = 'Steps   '+gaps.map(g => ['','H','W','1½'][g]).join(' · ');
+    const vamp = T.vamp(scale,notes);
+    $('vamp').hidden = !vamp;
+    if (vamp) {
+      $('vamp').textContent = '↻ Loop '+vamp.line.map(i => chords[i].name).join(' → ');
+      $('vamp').onclick = () => {
+        edit(vamp.line);
+        loop = true;
+        pressed($('loop'),true);
+        show('progressions');
+        $('playLine').click();
+        $('playLine').scrollIntoView({block:'center'});
+      };
+    }
+    const guide = SYNTH_GUIDE_SCALES[scale.name];
+    $('scaleSynthLink').hidden = !guide;
+    if (guide) $('scaleSynthLink').href = 'synth.html?'+new URLSearchParams({root:ascii(root),scale:guide});
+  }
+  $('playScale').onclick = () => runScale(scale,base(),$('scaleTitle').textContent);
+  function compare(swapped = false,blind = false) {
+    const pair = swapped ? [scale.after,scale.before] : [scale.before,scale.after];
+    const labels = scale.compare.includes(' → ') ? scale.compare.split(' → ') : ['First phrase','Second phrase'];
+    play(pair.flatMap((p,i) => phrase(p,blind ? 'Phrase '+(i+1) : labels[i],base(),blind)));
+  }
+  $('compare').onclick = () => compare();
+  let swapped;
+  function closeQuiz() {
+    $('challenge').hidden = true;
+    $('quiz').textContent = 'Test my ear';
+  }
+  $('quiz').onclick = () => {
+    if (!$('challenge').hidden) { stop(); closeQuiz(); return; }
+    swapped = Math.random() < .5;
+    $('challenge').hidden = false;
+    $('quiz').textContent = 'End test';
+    $('question').textContent = T.question(scale,notes);
+    $('repeat').textContent = 'Replay';
+    ['choiceA','choiceB'].forEach((id,i) => {
+      $(id).textContent = 'Phrase '+(i+1);
+      $(id).disabled = false;
+      $(id).onclick = () => {
+        stop();
+        const correct = swapped ? 0 : 1;
+        $('question').textContent = (correct === i ? 'Right. ' : 'Listen again. ')+
+          'Phrase '+(correct+1)+' matches. '+T.lessonText(scale,notes);
+        $('choiceA').disabled = $('choiceB').disabled = true;
+        $('repeat').textContent = 'Try again';
+        compare(swapped,true);
+      };
+    });
+    compare(swapped,true);
+  };
+  $('repeat').onclick = () => {
+    if (!$('choiceA').disabled) return compare(swapped,true);
+    closeQuiz();
+    $('quiz').click();
+  };
+
+
+  function shapesFor(chord) {
+    const pitches = chord.tones.map(t => t.pitch);
+    const parsed = chord.suffix == null ? null : ChordShapes.parseChord(ascii(chord.root.pitch)+chord.suffix);
+    const shapes = ChordShapes.guitarVoicings(parsed).filter(v => {
+      const played = v.strings.filter(s => !s.muted);
+      return pitches.every(p => played.some(s => s.pc === p)) && played.every(s => pitches.includes(s.pc)) &&
+        assignFingers(v.frets.map(f => f ?? -1),played.map(s => s.string));
+    });
+    // A compact voicing with one of each tone also covers unusual stacks
+    // that don't have a named open or barre shape in the shared library.
+    const open = [40,45,50,55,59,64];
+    const compactShapes = [];
+    function search(start, remaining, strings) {
+      const string = start+strings.length;
+      if (!remaining.length) {
+        const fretted = strings.map(s => s.fret).filter(Boolean);
+        if (Math.max(...fretted)-Math.min(...fretted)>3) return;
+        const full = open.map((_,i) => strings[i-start] || {string:i,muted:true,fret:null});
+        const frets = full.map(s => s.fret);
+        if (shapes.some(v => v.frets.join() === frets.join())) return;
+        compactShapes.push({frets,strings:full,name:'Close grip · '+pitchName(strings[0].pc)+' bass'});
+        return;
+      }
+      remaining.forEach(pc => {
+        const fret = T.pc(pc-open[string]);
+        const interval = T.pc(pc-chord.root.pitch);
+        const tone = {string,pc,fret,degree:ChordShapes.degreeLabel(interval),role:ChordShapes.roleOf(interval)};
+        search(start,remaining.filter(p => p!==pc),[...strings,tone]);
+      });
+    }
+    for (let i=0; i<=6-pitches.length; i++) search(i,pitches,[]);
+    const height = v => Math.max(...v.frets);
+    compactShapes.sort((a,b) => height(a)-height(b));
+    const available = [...shapes,...compactShapes.slice(0,3)];
+    if (chord.suffix === 'dim7') {
+      for (const shape of available) {
+        for (const string of shape.strings) {
+          if (string.pc === chord.tones[3].pitch) string.degree = '°7';
+        }
+      }
+    }
+    return available;
+  }
+  function voicing(c) {
+    const inversion = +$('inversion').value;
+    const midi = T.chordMidi(c,inversion);
+    $('voicingName').textContent = c.name + (inversion ? '/'+pitchName(midi[0]) : '')+' · '+c.quality;
+    $('voicingFormula').textContent = midi.map(pitchName).join(' · ')+'  —  '+pitchName(midi[0])+' in the bass';
+    $('playChord').onclick = () => soundChord(midi,c.name);
+    $('broken').onclick = () => soundChord(midi,c.name,true);
+  }
+  function chordDetail() {
+    const c = chords[selected];
+    $('inversion').replaceChildren(...c.tones.map((n,i) =>
+      option(['Root position','First inversion','Second inversion','Third inversion'][i],i)));
+    voicing(c);
+    $('inversion').onchange = () => { voicing(c); $('broken').click(); };
+    $('chordSynthLink').hidden = c.suffix == null;
+    $('chordGuitarLink').hidden = c.suffix == null || !ChordShapes.parseChord(ascii(c.root.pitch)+c.suffix);
+    $('chordSynthLink').href = 'synth.html?'+new URLSearchParams({root:ascii(c.root.pitch),chord:c.suffix});
+    $('chordGuitarLink').href = 'chord-voicings.html?'+new URLSearchParams({root:ascii(c.root.pitch),q:c.suffix});
+    $('appendChord').disabled = draft().line.length >= 16;
+    $('appendChord').onclick = () => {
+      edit([...draft().line,selected]);
+      show('progressions');
+      soundChord(T.chordMidi(c),c.name);
+    };
+    const shapes = shapesFor(c);
+    $('shape').replaceChildren(...shapes.map((v,i) => option(v.name,i)));
+    $('playGuitar').hidden = $('shape').hidden = !shapes.length;
+    function diagram() {
+      const v = shapes[+$('shape').value];
+      $('guitarDiagram').innerHTML = v ? ChordShapes.renderChordBox(v) : '';
+      $('frets').textContent = v ? ChordShapes.fretsText(v) : 'No complete shape in reach.';
+      $('playGuitar').onclick = () => play([{midi:ChordShapes.voicingToMidi(v),label:c.name,seconds:2,strum:true}]);
+    }
+    $('shape').onchange = () => { stop(); diagram(); };
+    diagram();
+  }
+  function shelf() {
+    const writing = view === 'progressions';
+    $('shelfHint').textContent = writing ? 'Tap a chord to append' : 'Choose a chord';
+    pressed($('triads'),!seventh);
+    pressed($('sevenths'),seventh);
+    $('stackHint').textContent = notes.length !== 7 ?
+      'Only complete chords within the scale are shown. Sevenths keep the triad when no seventh fits.' :
+      chords.some(c => !c.suffix && !c.q) ? '⁎ Numbers in parentheses count semitones above the chord root.' : '';
+    $('chordGrid').replaceChildren(...chords.map((c,i) => {
+      const el = button('',() => {
+        if (writing) return append(i);
+        selected = i;
+        all('#chordGrid button').forEach((b,j) => pressed(b,i===j));
+        chordDetail();
+        piano();
+        soundChord(T.chordMidi(c),c.name);
+      });
+      el.innerHTML = `<small>${c.roman}</small><strong>${c.name}</strong><small>${c.tones.map(n => n.name).join(' ')}</small>`;
+      el.setAttribute('aria-label', (writing ? 'Append ' : 'Play ')+c.name+' '+c.quality);
+      if (!writing) pressed(el,i===selected);
+      return el;
+    }));
+  }
+
+  // Each scale keeps its own draft while moving between views and keys.
+  function draft() {
+    if (!drafts.has(scale)) drafts.set(scale,{line:chords.length===7 ? [1,4,0] : [0,1,0],history:[]});
+    return drafts.get(scale);
+  }
+  const progression = () => draft().line.map(i => chords[i]);
+  function edit(line) {
+    if (line.length > 16) return;
+    stop();
+    const d = draft();
+    d.history.push(d.line);
+    if (d.history.length>50) d.history.shift();
+    d.line = line;
+    if (view === 'progressions') writeView();
+  }
+  function append(i) {
+    edit([...draft().line,i]);
+    soundChord(T.chordMidi(chords[i]),chords[i].name);
+  }
+  function suggestions() {
+    const last = progression().at(-1);
+    $('next').replaceChildren();
+    if (!last || draft().line.length === 16) return;
+    const heading = document.createElement('div');
+    heading.className = 'eyebrow';
+    heading.textContent = 'Where can '+last.name+' go?';
+    $('next').append(heading);
+    const preferences = last.root.step === 7 ? [0,9,8,5] : [T.pc(last.root.step+5),0,7,5,9,8];
+    const targets = [...new Set([...preferences.map(step => chords.find(c => c.root.step===step)),...chords])];
+    targets.filter(c => c && c!==last).slice(0,2).forEach(c => {
+      const el = button('',() => append(chords.indexOf(c)));
+      el.innerHTML = `<b>+ ${c.roman} · ${c.name}</b> ${T.cadence(last,c,notes)}`;
+      $('next').append(el);
+    });
+  }
+  function writeView() {
+    const d = draft(), line = progression();
+    const examples = chords.length === 7 ? [[1,4,0],[0,5,3,4],[0,4,5,3],[0,3,0],[3,4,5]] : [[0,1,0],[1,0,1]];
+    const vamp = T.vamp(scale,notes);
+    if (vamp) examples.unshift(vamp.line);
+    $('vampHint').hidden = !vamp || d.line.join() !== vamp.line.join();
+    $('vampHint').textContent = vamp?.hint || '';
+    $('preset').replaceChildren(option('Load an example…',''),...examples.map((arr,i) =>
+      option(arr.map(n => chords[n].roman).join(' – '),i)));
+    $('preset').onchange = () => { if ($('preset').value) edit(examples[+$('preset').value]); };
+    $('line').replaceChildren(...line.map((c,i) => {
+      const tile = document.createElement('div');
+      const hear = button('',() => play([{midi:T.chordMidi(c),seconds:1.3,label:c.name,tile}]));
+      hear.innerHTML = `<small>${c.roman}</small><strong>${c.name}</strong>`;
+      const remove = button('×',() => edit(d.line.filter((_,j) => i!==j)));
+      remove.setAttribute('aria-label','Remove '+c.name+' at position '+(i+1));
+      tile.append(hear,remove);
+      return tile;
+    }));
+    all('#chordGrid button').forEach(el => el.disabled = line.length>=16);
+    $('length').textContent = line.length+' / 16 · 2 beats each';
+    $('undo').disabled = !d.history.length;
+    $('clearLine').disabled = $('playLine').disabled = !line.length;
+    suggestions();
+    const unsupported = line.find(c => !c.q);
+    all('[data-target]').forEach(el => el.disabled = !line.length || !!unsupported);
+    $('transferHint').textContent = unsupported ? unsupported.name+' isn’t supported in the other tools. Try triads or swap that chord.' : '';
+  }
+  $('undo').onclick = () => {
+    stop();
+    draft().line = draft().history.pop();
+    writeView();
+  };
+  $('clearLine').onclick = () => edit([]);
+  $('loop').onclick = () => { loop = !loop; pressed($('loop'),loop); };
+  $('tempo').onchange = stop;
+  $('playLine').onclick = () => {
+    if ($('playLine').textContent === '■ Stop') return stop();
+    const tiles = all('#line > div');
+    play(progression().map((c,i) => ({
+      midi:T.chordMidi(c),label:c.roman+' · '+c.name,seconds:120/+$('tempo').value,tile:tiles[i]
+    })),true);
+    $('playLine').textContent = '■ Stop';
+  };
+  all('[data-target]').forEach(el => el.onclick = () => {
+    stop();
+    try {
+      sessionStorage.setItem('mt-practice',JSON.stringify({
+        key:{pc:root,mode:notes.some(n => n.step===3) ? 'Minor' : 'Major'},
+        bpm:+$('tempo').value,chords:progression().map(c => ({pc:c.root.pitch,q:c.q}))
+      }));
+      // Keep this draft with the current history entry for Back, even
+      // when the browser evicts the document from its page cache.
+      history.replaceState({...history.state,atlas:{
+        root,scale:scale.name,seventh,line:draft().line,tempo:$('tempo').value
+      }},'');
+      location.href = el.dataset.target+'.html#practice';
+    } catch {
+      $('transferHint').textContent = 'Your browser blocked tab storage. Allow it to take these chords to another tool.';
+    }
+  });
+
+
+  // The builder works in semitones and permits any subset, including
+  // clusters. Only name exact matches, leaving the rest as intervals.
+  const examples = {'Major':[0,4,7],'Minor':[0,3,7],'Sus4':[0,5,7],'Maj7':[0,4,7,11],
+    'Min7':[0,3,7,10],'Dom7':[0,4,7,10],'Add9':[0,2,4,7]};
+  function setIntervals(values) {
+    intervals = values;
+    builder();
+    piano();
+    $('playBuiltChord').click();
+  }
+  Object.entries(examples).forEach(([label,values]) =>
+    $('recipes').append(button(label,() => setIntervals(values))));
+  T.sharps.forEach((_,i) => {
+    const el = button('',() => setIntervals(intervals.includes(i) ? intervals.filter(n => n!==i) :
+      [...intervals,i].sort((a,b) => a-b)));
+    el.dataset.semitone = i;
+    el.disabled = i === 0;
+    $('intervalButtons').append(el);
+  });
+  function builder() {
+    notes = T.builderNotes(root,intervals);
+    const midi = intervals.map(i => base()+i);
+    const recipe = T.recipes.find(r => r.steps.join() === intervals.join());
+    const match = identifyChord(midi);
+    const quality = recipe?.quality || (match.name === '?' ? 'Custom intervals' : match.fullName);
+    const label = notes[0].name+(recipe?.symbol ?? '');
+    $('chordBuilderName').textContent = label+' · '+quality;
+    $('builtNotes').textContent = midi.map(pitchName).join(' · ')+' — Toggle a degree to hear how the chord changes.';
+    all('#recipes button').forEach(el => pressed(el,examples[el.textContent].join()===intervals.join()));
+    all('#intervalButtons button').forEach((el,i) => {
+      el.innerHTML = `<strong>${pitchName(root+i)}</strong><small>${i ? notes[i].label : 'Root'}</small>`;
+      pressed(el,intervals.includes(i));
+    });
+    $('playBuiltChord').onclick = () => soundChord(midi,label);
+    $('builtArp').onclick = () => soundChord(midi,label,true);
+  }
+  $('clearBuiltChord').onclick = () => setIntervals([0]);
+
+  function modeRow(s,tonic,label,hint) {
+    const row = document.createElement('div');
+    const listen = button('▶ '+label,() => runScale(s,48+tonic,label));
+    const desc = document.createElement('span');
+    desc.textContent = hint;
+    const open = button('Explore ↗',() => {
+      root = tonic;
+      scale = s;
+      selected = 0;
+      show('scales');
+      $('atlas').scrollIntoView();
+      $('playScale').focus({preventScroll:true});
+    });
+    open.setAttribute('aria-label','Explore '+label);
+    row.append(listen,desc,open);
+    return row;
+  }
+  function modes() {
+    const parent = T.notesFor(root,T.scales[0]);
+    $('modeTitle').textContent = 'Modes of '+parent[0].name+' major';
+    $('modeList').replaceChildren(...T.modes.map((name,i) => {
+      const s = T.scales.find(item => item.name===name);
+      const title = i===0 ? 'Ionian' : i===5 ? 'Aeolian' : name;
+      return modeRow(s,parent[i].pitch,parent[i].name+' '+title,T.modeHints[i]);
+    }));
+    const hints = ['Arabic Hijaz · A wide second step','Arabic Rast · Listen between the thirds',
+      'Arabic Bayati · A flexible second','Persian Chahargah · A keyboard sketch','Turkish Nikriz · A raised fourth'];
+    $('maqamList').replaceChildren(...T.scales.filter(s => s.approximation).map((s,i) =>
+      modeRow(s,root,shortName(s),hints[i])));
+  }
+
+  // Situations. Every move is a pair of takes at the same speed, one change apart.
+  const SLOT = 60/93*2;
+  Situations.list.forEach(s => $('stuckList').append(button(s.title,() => { situation = s; show('stuck'); })));
+  Object.entries(Situations.shapes).forEach(([id,s]) => {
+    const el = button(s.label,() => { shape = id; show('stuck'); });
+    el.dataset.shape = id;
+    $('stuckShape').append(el);
+  });
+  function stuck() {
+    notes = T.notesFor(root,{degrees:Situations.degrees});
+    const s = Situations.build(situation.id,shape), start = s.start;
+    const words = string => Situations.text(string,step => pitchName(root+step));
+    const name = steps => steps.map(step => pitchName(root+step)).join('+');
+    stuckKeys = (s.safe || start.flatMap(e => e.steps)).map(step => T.pc(root+step));
+    [...$('stuckList').children].forEach((el,i) => pressed(el,Situations.list[i] === situation));
+    [...$('stuckShape').children].forEach(el => pressed(el,el.dataset.shape === shape));
+    $('stuckTitle').textContent = name(start[0].steps)+' to '+name(start[1].steps);
+    $('stuckCaption').textContent = words(s.caption);
+    function hear(events,label,tile) {
+      if (tile.classList.contains('playing')) return stop();
+      // Match takes by ear, but let one big chord be big instead of hushing the rest.
+      const level = .2/Math.sqrt(Math.min(3,Situations.peak(events)));
+      const midi = step => base()+step;
+      play(events.map(e => ({tile,level,seconds:e.slots*SLOT,midi:e.steps.map(midi),
+        hold:e.hold?.map(h => ({midi:midi(h.step),seconds:h.slots*SLOT})),
+        label:[label,e.part].filter(Boolean).join(' · ')})));
+      // The Stop button may be off screen by now, so this one becomes it.
+      const text = tile.textContent;
+      tile.textContent = '■ '+text.slice(2);
+      tile.classList.add('playing');
+      restore = () => { tile.textContent = text; tile.classList.remove('playing'); };
+    }
+    $('playStuck').onclick = () => hear(start,name(start[0].steps)+' to '+name(start[1].steps),$('playStuck'));
+    $('moves').replaceChildren(...s.moves.map(m => {
+      const card = document.createElement('article');
+      const line = (tag,className,string) => {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = words(string);
+        return el;
+      };
+      const head = document.createElement('div');
+      head.className = 'move-name';
+      head.append(line('h3','',m.name),line('small','',m.term));
+      const tip = line('p','move-guitar','');
+      const tag = document.createElement('span');
+      tag.textContent = 'On guitar';
+      tip.append(tag,' '+words(m.guitar));
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      Situations.takes(m).forEach(([label,events],i) => {
+        const el = button('▶ '+label,() => hear(events,m.name+' · '+label,el));
+        el.setAttribute('aria-label','Play '+m.name+', '+label);
+        if (i) el.classList.add('after');
+        actions.append(el);
+      });
+      card.append(head,line('p','',m.say),line('p','move-why',m.why),tip,actions);
+      return card;
+    }));
+  }
+
+  function show(next) {
+    stop();
+    closeQuiz();
+    view = next;
+    $('rootSelect').value = root;
+    $('scaleSelect').value = scale.name;
+    notes = T.notesFor(root,view === 'modes' ? T.scales[0] : scale);
+    chords = T.chordsFor(notes,seventh);
+    all('[data-view]').forEach(el => {
+      const active = el.dataset.view === view;
+      pressed(el,active);
+      $(el.dataset.view).hidden = !active;
+    });
+    $('rootLabel').textContent = view === 'modes' ? 'Parent key' : view === 'stuck' ? 'First note' : 'Root';
+    $('scalePicker').hidden = ['modes','builder','stuck'].includes(view);
+    $('tuning').hidden = !scale.approximation || $('scalePicker').hidden;
+    $('chordShelf').hidden = !['chords','progressions'].includes(view);
+    if (!$('chordShelf').hidden) shelf();
+    ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes,stuck})[view]();
+    piano();
+  }
+  T.sharps.forEach((s,i) => $('rootSelect').add(option(s===T.flats[i] ? s : s+' / '+T.flats[i],i)));
+  T.scales.forEach(s => $('scaleSelect').add(option(s.name,s.name)));
+  for (let i=40; i<=180; i+=5) $('tempo').add(option(i,i));
+  $('tempo').value = 90;
+  $('rootSelect').onchange = () => { root = +$('rootSelect').value; show(view); };
+  $('scaleSelect').onchange = () => {
+    scale = T.scales[$('scaleSelect').selectedIndex];
+    selected = 0;
+    show(view);
+  };
+  $('triads').onclick = () => { seventh = false; show(view); };
+  $('sevenths').onclick = () => { seventh = true; show(view); };
+  all('[data-view]').forEach(el => el.onclick = () => show(el.dataset.view));
+  const saved = history.state?.atlas;
+  if (saved && Number.isInteger(saved.root) && saved.root>=0 && saved.root<12) {
+    const known = T.scales.find(s => s.name === saved.scale);
+    const size = known && T.chordsFor(T.notesFor(saved.root,known),saved.seventh).length;
+    if (known && Array.isArray(saved.line) && saved.line.length<=16 &&
+        saved.line.every(i => Number.isInteger(i) && i>=0 && i<size)) {
+      root = saved.root;
+      scale = known;
+      seventh = !!saved.seventh;
+      drafts.set(scale,{line:saved.line,history:[]});
+      if (Array.from($('tempo').options).some(o => o.value===saved.tempo)) $('tempo').value = saved.tempo;
+      return show('progressions');
+    }
+  }
+  const start = all('[data-view]').find(el => el.dataset.view===(query.has('situation') ? 'stuck' : location.hash.slice(1)));
+  show(start?.dataset.view || view);
+})();
