@@ -1,4 +1,27 @@
-# Music notes: tricks for two-note chords
+# Wholesome
+
+**Chords:** G+D, then D+A. Both are fifths. 94 BPM.
+**Sound:** Roland Juno DS, World, Wr:008 **TroubadorEns** (preset 1033, Plucked), octave 0, level 79.
+
+| Move | In this song |
+| --- | --- |
+| **Safe notes** | D, E, G, A, C. No thirds in either chord, so it stays open |
+| **Move it** | F+C, then C+G, landing on G+D. It's the jump the song already makes, started two steps earlier |
+| **Anchor it** | Low D under both. D is already in both chords |
+| **Swap the floor** | One bass note per chord: C, B, A, G |
+| **Swap the floor, lush** | E♭ under G+D, B♭ under D+A |
+| **Cross paths** | High G over G+D, up to A over D+A |
+| **Hang on** | Hold the A from D+A into G+D, then drop to G |
+| **Save the third** | Over G+D: B is bright, B♭ is dark. Over D+A: F♯ is bright, F is dark |
+| **Jump octaves** | Same notes, an octave up |
+
+- The patch is plucked, so it fades. Play held notes on the VC-340 or another synth.
+- The chords sit at the bottom of the Juno. Play bass lines on another synth, or move the chords up an octave.
+- **Bridge (bars 77-85):** F+C for four bars, C+G for four bars, snare out.
+
+---
+
+# Tricks for two-note chords, in general
 
 For when a song is built on a two-note chord moving between two spots.
 Examples assume **D+A** moving to **C+G**.
