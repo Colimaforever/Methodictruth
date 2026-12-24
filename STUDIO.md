@@ -388,6 +388,8 @@ To verify before wiring:
   If not, drop `A19`–`A22`.
 - **VC-340** — true stereo out, or one output? If mono, `B6` frees up and ST2
   pans centre.
+  **Dec 2026:** the owner says the stereo pair isn't working. Run it **mono** from
+  the left output. Not yet known whether the fault is ST2, a cable or the synth.
 - **Yamaha R-1000** — mono or stereo input?
 - **Alesis 12R** — spare channels confirmed: line 7/8 is free. The **SR-16** lives
   there with the RD-8; the synths and the R-8 go to the bay instead (too far for
