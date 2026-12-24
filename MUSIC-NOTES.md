@@ -6,18 +6,20 @@
 
 | Move | In this song |
 | --- | --- |
-| **Safe notes** | D, E, G, A, C. No thirds in either chord, so it stays open |
+| **Safe notes** | D, E, G, A. Add **D♭** over D+A only |
+| **Your find: D♭** | High D over G+D, then down to D♭ over D+A. Warm and dreamy |
 | **Move it** | F+C, then C+G, landing on G+D. It's the jump the song already makes, started two steps earlier |
 | **Anchor it** | Low D under both. D is already in both chords |
-| **Swap the floor** | One bass note per chord: C, B, A, G |
-| **Swap the floor, lush** | E♭ under G+D, B♭ under D+A |
+| **Swap the floor** | One bass note per chord: B, A, G, A |
 | **Cross paths** | High G over G+D, up to A over D+A |
 | **Hang on** | Hold the A from D+A into G+D, then drop to G |
-| **Save the third** | Over G+D: B is bright, B♭ is dark. Over D+A: F♯ is bright, F is dark |
+| **Save the third** | Over G+D: B. Over D+A: F♯. Both are bright |
 | **Jump octaves** | Same notes, an octave up |
 
 - The patch is plucked, so it fades. Play held notes on the VC-340 or another synth.
 - The chords sit at the bottom of the Juno. Play bass lines on another synth, or move the chords up an octave.
+- **Tried and dropped:** E♭ and B♭ under the chords. The song leans toward D major, and they're outside it.
+- Keep D♭ out of the bridge. It rubs against the C in F+C and C+G.
 - **Bridge (bars 77-85):** F+C for four bars, C+G for four bars, snare out.
 
 ---
