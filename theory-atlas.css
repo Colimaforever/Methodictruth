@@ -473,3 +473,66 @@ body::before { opacity:.05; }
   #atlas #neckTools .neck-range button { width:32px; }
   #atlas #fretRange { font-size:.65rem; }
 }
+
+/* Keep the same neck in place for the listening drill. */
+#scales.finding,#neckScroll { scroll-margin-top:3.6rem; }
+#atlas #findByEar {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+  color:var(--gold); border-color:color-mix(in srgb,var(--gold) 55%,transparent);
+}
+#findByEar svg { width:20px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
+#atlas #findByEar:hover { border-color:var(--gold); }
+.finding :is(.neck-caption,.neck-run,.neck-help),.finding #guitarScale ~ * { display:none; }
+#atlas #scales.finding #scaleNotes,#atlas #scales.finding #scaleActions { display:none; }
+#earDrill { padding-top:.7rem; }
+.drill-head,.drill-body { display:flex; gap:1rem; align-items:center; }
+.drill-head { border-bottom:1px solid var(--line); padding-bottom:.55rem; }
+#earSteps { display:flex; align-items:center; gap:.52rem; }
+#earSteps i { display:block; width:8px; height:8px; border:1px solid var(--stone-dark); transform:rotate(45deg); }
+#earSteps .now { border-color:var(--star); box-shadow:0 0 7px var(--gold); }
+#earSteps .hit { background:var(--ice); border-color:var(--ice); }
+#earSteps .retry { border-color:var(--gold); background:var(--gold); }
+#atlas #earExit { margin-left:auto; background:none; border:none; padding:.25rem; color:var(--stone); }
+#atlas #earExit:hover { color:var(--star); text-decoration:underline; }
+.drill-body { justify-content:space-between; flex-wrap:wrap; margin:.95rem 0 .5rem; }
+#atlas #earPrompt { font:500 1.52rem/1.2 'EB Garamond',serif; color:var(--star); margin:0 0 .32rem; }
+#earHint { color:var(--parchment); font-size:1.12rem; }
+#earMicInfo { margin-top:.75rem; }
+#atlas #earMic[aria-pressed=true] { border-color:var(--gold); color:var(--gold); }
+#atlas #neckBoard button.ear-answer span {
+  background:var(--ice); color:var(--sky-deep); border-color:var(--star);
+  box-shadow:0 0 0 2px var(--sky-deep),0 0 0 4px var(--ice),0 0 18px var(--ice);
+}
+#atlas #neckBoard button.ear-attempt span { outline:2px dashed var(--gold); outline-offset:3px; }
+@media (max-width:960px) {
+  .drill-body { justify-content:center; text-align:center; gap:.7rem; }
+  #earMicInfo { text-align:center; }
+}
+@media (max-width:680px) {
+  #atlas #findByEar { padding-inline:.5rem; gap:.4rem; font-size:.7rem; }
+  #findByEar svg { width:16px; }
+  #guitarScale .neck-caption { justify-content:space-between; gap:.3rem; }
+  #fretReadout { order:1; width:100%; }
+  #neckLegend { font-size:.68rem; }
+  #neckLegend i:nth-of-type(2) { margin-left:.25rem; }
+  #earDrill { padding-top:.35rem; }
+  .drill-head { gap:.6rem; padding-bottom:.26rem; }
+  #earSteps { gap:.38rem; }
+  #earSteps i { width:7px; height:7px; }
+  #atlas #earPrompt { font-size:1.32rem; }
+  #earHint { font-size:1.02rem; }
+  #atlas #earDrill .actions { gap:.4rem; }
+  #atlas #earDrill .actions button { padding-inline:.8rem; }
+  #atlas #earMicInfo { font-size:.67rem; }
+}
+@media (max-width:385px) {
+  .drill-head { gap:.3rem; white-space:nowrap; }
+  #earSteps { gap:.25rem; }
+  #earSteps i { width:6px; height:6px; }
+  #atlas #earProgress { letter-spacing:.04em; font-size:.62rem; }
+  #atlas #earExit { font-size:.65rem; }
+  #atlas #findByEar { font-size:.66rem; }
+  #findByEar svg { display:none; }
+  #neckLegend { gap:.35rem; }
+  #atlas #earDrill .actions button { padding-inline:.65rem; }
+}

@@ -37,6 +37,7 @@
       "Any key, 20 scales: major, natural minor, all seven modes, harmonic and melodic minor, pentatonics, blues, and maqam scales",
       "Playable scale maps on piano and a 22-fret guitar in standard tuning",
       "Guitar note names, scale degrees and guided one-octave fingerings",
+      "Guitar ear training by fretboard tap or optional on-device microphone",
       "Chords in the key with roman numerals, as triads or 7th chords",
       "Piano inversions and playable guitar diagrams",
       "Blind listening exercises for each scale",
@@ -48,7 +49,7 @@
   }
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
-  <link rel="stylesheet" href="theory-atlas.css?v=3">
+  <link rel="stylesheet" href="theory-atlas.css?v=4">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -177,6 +178,28 @@
             <div class="neck-caption">
               <span id="neckLegend"><i></i><span id="neckRoot"></span><i></i>Scale tone<span id="neckOpen">· 0 open</span></span>
               <span id="fretReadout" role="status"></span>
+              <button id="findByEar" aria-controls="earDrill"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>Find by ear</button>
+            </div>
+            <div id="earDrill" role="group" aria-label="Find by ear" hidden>
+              <div class="drill-head">
+                <span id="earProgress" class="eyebrow"></span>
+                <span id="earSteps" aria-hidden="true"></span>
+                <button id="earExit">End drill</button>
+              </div>
+              <div class="drill-body">
+                <div role="status" aria-atomic="true">
+                  <p id="earPrompt"></p>
+                  <div id="earHint"></div>
+                </div>
+                <div class="actions">
+                  <button id="earReplay" class="primary">▶ Start</button>
+                  <button id="earMic" aria-pressed="false" aria-describedby="earMicInfo" hidden>Use mic</button>
+                  <button id="earShow" hidden>Reveal</button>
+                  <button id="earNext" class="primary" hidden>Next note →</button>
+                  <button id="earAgain" hidden>New set</button>
+                </div>
+              </div>
+              <div class="fine" id="earMicInfo" role="status"></div>
             </div>
             <div class="neck-run">
               <div id="pathControl">
@@ -194,6 +217,7 @@
               <p>Start on the first gold fret number in the one-octave guide. Play the frets from left to right, one string at a time. Press just behind each fret wire. Switch on Loop and start at 60 BPM. Play one note per beat, then come back down.</p>
               <div class="scale-links">
                 <a id="neckLink" href="theory.html">Link to this fingering ↗</a>
+                <a id="earLink" href="theory.html?instrument=guitar&amp;practice=ear">Link to this ear drill ↗</a>
                 <a href="fretboard.html">Seeing the fretboard ↗</a>
                 <a href="guitar.html">Alternate tunings ↗</a>
               </div>
@@ -339,12 +363,13 @@
     }
   </script>
   <script src="scripts.js?v=72"></script>
-  <script src="audio-core.js?v=2"></script>
+  <script src="audio-core.js?v=3"></script>
   <script src="chord-theory.js?v=2"></script>
   <script src="chord-shapes.js?v=2"></script>
   <script src="theory-data.js?v=2"></script>
   <script src="situations-data.js?v=1"></script>
-  <script src="theory-atlas.js?v=3"></script>
+  <script src="theory-fret-ear.js?v=1"></script>
+  <script src="theory-atlas.js?v=4"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

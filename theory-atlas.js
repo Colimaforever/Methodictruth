@@ -65,6 +65,7 @@
     setTimeout(() => node.disconnect(),60);
   }
   function stop() {
+    drill.interrupt();
     generation++;
     cancelAnimationFrame(frame);
     silence(bus);
@@ -109,6 +110,7 @@
   }
   function unavailable() {
     stop();
+    if (drill.active()) $('earPrompt').textContent = 'Check browser audio settings, then try again.';
     status('Sound unavailable. Check browser audio settings.');
   }
   async function key(midi,caption,tile) {
@@ -169,6 +171,7 @@
           restore?.();
           restore = null;
           status();
+          events.at(-1).done?.();
           return;
         }
         while (pending.length && pending[0].start <= now) {
@@ -205,6 +208,7 @@
   window.addEventListener('pagehide',stop);
   window.addEventListener('keydown',e => {
     if (e.key === 'Escape') return stop();
+    if (drill.active()) return;
     if (e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
         e.target.matches('select, input, textarea, [contenteditable]')) return;
     const i = mapping.indexOf(e.key.toLowerCase());
@@ -288,7 +292,12 @@
   $('chooseGuitar').onclick = () => { guitar = true; show('scales'); };
   $('neckNotes').onclick = () => { degrees = false; labelFrets(); };
   $('neckDegrees').onclick = () => { degrees = true; labelFrets(); };
-  range.onchange = () => { stop(); drawNeck(); };
+  range.onchange = () => {
+    const practice = drill.active();
+    stop();
+    drawNeck();
+    if (practice) drill.open(cells,route,false);
+  };
   $('fretBack').onclick = () => { range.selectedIndex--; range.onchange(); };
   $('fretNext').onclick = () => { range.selectedIndex++; range.onchange(); };
 
@@ -300,8 +309,17 @@
   function describe(c) {
     return c.note.name+' · '+strings[c.string]+' · '+(c.fret ? 'fret '+c.fret : 'open');
   }
+  const drill = createFretEar({
+    prepare:async () => { await unlock(); return context; },
+    play, stop, key, reveal, describe, pitchName
+  });
+  $('findByEar').onclick = () => {
+    closeQuiz();
+    drill.open(cells,route,true);
+  };
   function pluck(c) {
     reveal(c.tile);
+    if (drill.active()) return drill.tap(c);
     key(c.midi,describe(c),c.tile);
   }
   function reveal(tile) {
@@ -320,6 +338,8 @@
     $('neckOpen').hidden = first !== 0;
     const link = new URLSearchParams({instrument:'guitar',root:ascii(root),scale:scale.name,fret:range.value});
     $('neckLink').href = 'theory.html?'+link;
+    link.set('practice','ear');
+    $('earLink').href = 'theory.html?'+link;
     $('neckScroll').scrollLeft = 0;
     board.classList.toggle('full',full);
     board.style.setProperty('--frets',last-first+1);
@@ -818,6 +838,8 @@
   }
 
   function show(next) {
+    const practice = drill.active() && next === 'scales' && guitar;
+    drill.close();
     stop();
     closeQuiz();
     view = next;
@@ -845,6 +867,7 @@
     if (!$('chordShelf').hidden) shelf();
     ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes,stuck})[view]();
     piano();
+    if (practice) drill.open(cells,route,false);
   }
   T.sharps.forEach((s,i) => $('rootSelect').add(option(s===T.flats[i] ? s : s+' / '+T.flats[i],i)));
   T.scales.forEach(s => $('scaleSelect').add(option(s.name,s.name)));
@@ -875,4 +898,5 @@
   }
   const start = all('[data-view]').find(el => el.dataset.view===(query.has('situation') ? 'stuck' : location.hash.slice(1)));
   show(start?.dataset.view || view);
+  if (onNeck() && query.get('practice') === 'ear') drill.open(cells,route,false);
 })();

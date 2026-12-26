@@ -2,7 +2,8 @@
 // the pitch detector. The dial only sees the output of the instrument.
 const EarEngine = (() => {
   let context, meter, voice, wave, animation, playback = 0;
-  let listening = null;
+  const mic = AudioCore.createPitchInput(async () => { await ready(); return context; }, 'use the keys');
+  const {stopMic} = mic;
   const ring = document.getElementById('soundRing');
   const dial = document.getElementById('replayBtn');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,74 +112,10 @@ const EarEngine = (() => {
     };
   }
 
-  function stopMic() {
-    const session = listening;
-    if (!session) return;
-    listening = null;
-    clearTimeout(session.limit);
-    clearInterval(session.timer);
-    session.source?.disconnect();
-    session.stream?.getTracks().forEach(track => track.stop());
-    session.closed();
-  }
-
-  // Require a stable note near an equal-tempered pitch, followed by a short
-  // break. This prevents a sustained vowel or a slide filling multiple slots.
-  async function listen({ accept, report, closed }) {
-    stopMic();
+  function listen(options) {
     stopSound();
-    const session = { closed };
-    listening = session;
-    function expire() {
-      if (listening !== session) return;
-      stopMic();
-      report('Mic off. Start it again or finish on the keys.');
-    }
-    session.limit = setTimeout(expire, 20000);
-    try {
-      await ready();
-      if (session !== listening) return;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, autoGainControl: false, noiseSuppression: false, echoCancellation: false }
-      });
-      // Permission can resolve after cancel, a page change or a timeout.
-      if (session !== listening) { stream.getTracks().forEach(track => track.stop()); return; }
-      session.stream = stream;
-      stream.getAudioTracks()[0].addEventListener('ended', expire);
-      const analyser = context.createAnalyser();
-      analyser.fftSize = context.sampleRate > 60000 ? 4096 : 2048;
-      const detector = new AudioCore.PitchDetector(analyser.fftSize, context.sampleRate,
-        { minFreq: 65, maxFreq: 1100, rmsThreshold: .008, clarityThreshold: .8 });
-      const buffer = new Float32Array(analyser.fftSize);
-      session.source = context.createMediaStreamSource(stream);
-      session.source.connect(analyser);
-      let last, stable = 0, silent = 0, locked = false;
-      report('Listening. Hold one note, then leave a short gap.');
-      session.timer = setInterval(() => {
-        analyser.getFloatTimeDomainData(buffer);
-        const { freq } = detector.detect(buffer);
-        if (freq < 0) {
-          stable = 0;
-          if (++silent >= 3) locked = false;
-          return;
-        }
-        silent = 0;
-        if (locked) return;
-        const info = AudioCore.noteFromFreq(freq);
-        if (Math.abs(info.cents) > 40) { stable = 0; return; }
-        stable = last === info.midi ? stable + 1 : 1;
-        last = info.midi;
-        if (stable >= 5) {
-          locked = true;
-          accept(info);
-        }
-      }, 45);
-    } catch (error) {
-      if (listening !== session) return;
-      stopMic();
-      report('Microphone unavailable. Use the keys, or check your browser’s mic permissions.');
-    }
+    return mic.listen(options);
   }
   function stop() { stopMic(); stopSound(); }
-  return { play, listen, stop, stopMic, get listening() { return !!listening; } };
+  return { play, listen, stop, stopMic, get listening() { return mic.listening; } };
 })();

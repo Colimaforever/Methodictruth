@@ -164,7 +164,82 @@
     });
   }
 
-  const AudioCore = { FFT, PitchDetector, MedianFilter, noteFromFreq, freqFromMidi, resume, onVisibility, NOTE_NAMES };
+  // One short, user-initiated session. Microphone samples never connect to
+  // the output, a recorder or the network. The caller owns the audio context.
+  function createPitchInput(prepare, fallback, maxFreq = 1100) {
+    let listening = null;
+    function stopMic() {
+      const session = listening;
+      if (!session) return;
+      listening = null;
+      clearTimeout(session.limit);
+      clearInterval(session.timer);
+      session.source?.disconnect();
+      session.stream?.getTracks().forEach(track => track.stop());
+      session.closed();
+    }
+
+    // Require a stable note near an equal-tempered pitch, followed by a short
+    // break. This prevents a sustained vowel or a slide filling multiple slots.
+    async function listen({ accept, report, closed }) {
+      stopMic();
+      const session = { closed };
+      listening = session;
+      function expire() {
+        if (listening !== session) return;
+        stopMic();
+        report('Mic off. Try again or '+fallback+'.');
+      }
+      session.limit = setTimeout(expire, 20000);
+      try {
+        const context = await prepare();
+        if (session !== listening) return;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, autoGainControl: false, noiseSuppression: false, echoCancellation: false }
+        });
+        // Permission can resolve after cancel, a page change or a timeout.
+        if (session !== listening) { stream.getTracks().forEach(track => track.stop()); return; }
+        session.stream = stream;
+        stream.getAudioTracks()[0].addEventListener('ended', expire);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = context.sampleRate > 60000 ? 4096 : 2048;
+        const detector = new PitchDetector(analyser.fftSize, context.sampleRate,
+          { minFreq: 65, maxFreq, rmsThreshold: .008, clarityThreshold: .8 });
+        const buffer = new Float32Array(analyser.fftSize);
+        session.source = context.createMediaStreamSource(stream);
+        session.source.connect(analyser);
+        let last, stable = 0, silent = 0, locked = false;
+        report('Listening. Hold one note, then leave a short gap.');
+        session.timer = setInterval(() => {
+          if (session !== listening) return;
+          analyser.getFloatTimeDomainData(buffer);
+          const { freq } = detector.detect(buffer);
+          if (freq < 0) {
+            stable = 0;
+            if (++silent >= 3) locked = false;
+            return;
+          }
+          silent = 0;
+          if (locked) return;
+          const info = noteFromFreq(freq);
+          if (Math.abs(info.cents) > 40) { stable = 0; return; }
+          stable = last === info.midi ? stable + 1 : 1;
+          last = info.midi;
+          if (stable >= 5) {
+            locked = true;
+            accept(info);
+          }
+        }, 45);
+      } catch (error) {
+        if (listening !== session) return;
+        stopMic();
+        report('Mic unavailable. Check permissions or '+fallback+'.');
+      }
+    }
+    return {listen, stopMic, get listening() { return !!listening; }};
+  }
+
+  const AudioCore = { FFT, PitchDetector, createPitchInput, MedianFilter, noteFromFreq, freqFromMidi, resume, onVisibility, NOTE_NAMES };
   root.AudioCore = AudioCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = AudioCore;
 
