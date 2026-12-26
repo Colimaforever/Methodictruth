@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e1a">
   <title>Music Theory Explorer — Scales, Modes and Chords, with Sound</title>
-  <meta name="keywords" content="music theory explorer, interactive music theory, scales on piano, modes of the major scale, dorian mode, mixolydian, lydian, chords in a key, diatonic chords, roman numeral chords, chord progressions in a key, chord builder, intervals explained, learn music theory online, music theory for producers, music theory for guitarists, harmonic minor, melodic minor, pentatonic scale, blues scale, maqam, hijaz, chord voicings piano guitar, ear training">
-  <meta name="description" content="Interactive music theory you can hear: pick any key and scale, see it on a piano keyboard, hear it play, and get the chords in that key with voicings.">
+  <meta name="keywords" content="music theory explorer, interactive music theory, scales on piano, guitar scales, guitar scale fretboard, modes of the major scale, dorian mode, mixolydian, lydian, chords in a key, diatonic chords, roman numeral chords, chord progressions in a key, chord builder, intervals explained, learn music theory online, music theory for producers, music theory for guitarists, harmonic minor, melodic minor, pentatonic scale, blues scale, maqam, hijaz, chord voicings piano guitar, ear training">
+  <meta name="description" content="Find any scale on guitar or piano. Play a 22-fret guitar neck, follow a one-octave fingering and explore chords and voicings in your key.">
   <link rel="canonical" href="https://methodictruth.com/theory.html">
   <meta property="og:title" content="Music Theory Explorer — Scales, Modes &amp; Chords in a Key, with Sound">
-  <meta property="og:description" content="Pick any key and scale, see it on a piano, hear it, and get the chords in that key with roman numerals, voicings for piano and guitar, resolutions and a chord builder. Modes, minors, pentatonics, blues and maqam.">
+  <meta property="og:description" content="Pick any key and scale, see it on a guitar or piano, hear it, and get the chords in that key with roman numerals, voicings for piano and guitar, resolutions and a chord builder. Modes, minors, pentatonics, blues and maqam.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://methodictruth.com/theory.html">
   <meta property="og:image" content="https://methodictruth.com/og/theory.png">
@@ -32,10 +32,11 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "An interactive music theory explorer with audio: scales and modes on a piano keyboard, the diatonic chords of any key with roman numerals, piano and guitar voicings, chord resolutions, progressions and a chord builder.",
+    "description": "An interactive music theory explorer with audio: scales and modes on a piano keyboard and guitar fretboard, the diatonic chords of any key with roman numerals, piano and guitar voicings, chord resolutions, progressions and a chord builder.",
     "featureList": [
       "Any key, 20 scales: major, natural minor, all seven modes, harmonic and melodic minor, pentatonics, blues, and maqam scales",
-      "Scale shown on a piano keyboard with audio playback",
+      "Playable scale maps on piano and a 22-fret guitar in standard tuning",
+      "Guitar note names, scale degrees and guided one-octave fingerings",
       "Chords in the key with roman numerals, as triads or 7th chords",
       "Piano inversions and playable guitar diagrams",
       "Blind listening exercises for each scale",
@@ -47,7 +48,7 @@
   }
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
-  <link rel="stylesheet" href="theory-atlas.css?v=2">
+  <link rel="stylesheet" href="theory-atlas.css?v=3">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -143,20 +144,68 @@
       <div class="atlas-bar">
         <label><span id="rootLabel">Root</span><select id="rootSelect"></select></label>
         <label id="scalePicker">Scale<select id="scaleSelect"></select></label>
+        <div class="switch-pair" id="instrument" role="group" aria-label="Scale instrument">
+          <button id="choosePiano" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1"/><path d="M8 1v16M16 1v16M6.8 1v9h2.4V1m5.6 0v9h2.4V1"/></svg>Piano</button>
+          <button id="chooseGuitar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8 20 2l2 2-6 6c2 4-2 5-3 7-1 3-4 7-9 3s-1-9 2-10c3-1 3-5 8-2Z"/><circle cx="10" cy="14" r="2"/><path d="m12 12 6-6M5 16l3 3"/></svg>Guitar</button>
+        </div>
         <button id="stop" aria-label="Stop playback" title="Stop playback (Esc)" disabled>■ <span>Stop</span></button>
       </div>
       <section id="scales">
         <div id="wheel" role="group" aria-label="Chromatic circle. Play any of the twelve notes."></div>
         <div class="scale-info">
-          <div class="eyebrow" id="scaleFamily"></div>
-          <h2 id="scaleTitle"></h2>
+          <div class="scale-heading">
+            <div>
+              <div class="eyebrow" id="scaleFamily"></div>
+              <h2 id="scaleTitle"></h2>
+            </div>
+            <div id="neckTools" hidden>
+              <div class="switch-pair" role="group" aria-label="Fretboard labels">
+                <button id="neckNotes" aria-pressed="true">Notes</button>
+                <button id="neckDegrees" aria-pressed="false">Degrees</button>
+              </div>
+              <div class="neck-range">
+                <button id="fretBack" aria-label="Move down one fret">‹</button>
+                <select id="fretRange" aria-label="Visible guitar frets"></select>
+                <button id="fretNext" aria-label="Move up one fret">›</button>
+              </div>
+            </div>
+          </div>
+          <div id="guitarScale" hidden>
+            <div id="neckScroll">
+              <div id="neckBoard" role="group" aria-label="Playable guitar scale. High E on top. Use the arrow keys to move between notes."></div>
+            </div>
+            <div class="neck-caption">
+              <span id="neckLegend"><i></i><span id="neckRoot"></span><i></i>Scale tone<span id="neckOpen">· 0 open</span></span>
+              <span id="fretReadout" role="status"></span>
+            </div>
+            <div class="neck-run">
+              <div id="pathControl">
+                <select id="practiceTempo" aria-label="Scale tempo in beats per minute"></select>
+                <button id="neckLoop" aria-pressed="false">↻ Loop</button>
+              </div>
+              <div class="neck-guide">
+                <div class="eyebrow">One octave · frets by string</div>
+                <div id="neckPath" role="group" aria-label="Ascending fingering, grouped by string"></div>
+              </div>
+            </div>
+            <details class="steps neck-help">
+              <summary>How to read the neck</summary>
+              <p>Hold your guitar in playing position. The top line is the thin high E (string 1) and the bottom is the thick low E (string 6). Fret 0 means play the open string. Match the pearl dots to your guitar, with two at fret 12. The same notes repeat twelve frets higher.</p>
+              <p>Start on the first gold fret number in the one-octave guide. Play the frets from left to right, one string at a time. Press just behind each fret wire. Switch on Loop and start at 60 BPM. Play one note per beat, then come back down.</p>
+              <div class="scale-links">
+                <a id="neckLink" href="theory.html">Link to this fingering ↗</a>
+                <a href="fretboard.html">Seeing the fretboard ↗</a>
+                <a href="guitar.html">Alternate tunings ↗</a>
+              </div>
+            </details>
+          </div>
           <div id="scaleNotes" role="group" aria-label="Play a scale degree"></div>
           <details class="steps">
             <summary id="scaleIntervals"></summary>
-            <p>H means a half step, the next piano key in either color. W means a whole step, two keys away. A step of 1½ spans three half steps. The last step brings you back to the tonic an octave higher.</p>
+            <p>H means one half step, one fret or the next piano key. W means a whole step, two frets or two keys away. A step of 1½ spans three half steps. The last step brings you back to the tonic an octave higher.</p>
           </details>
           <p id="lesson"></p>
-          <div class="actions">
+          <div class="actions" id="scaleActions">
             <button class="primary" id="playScale">▶ Play scale</button>
             <button id="compare">⇄ Compare</button>
             <button id="quiz">Test my ear</button>
@@ -261,14 +310,14 @@
         <div id="moves"></div>
         <p class="stuck-more">Already have full chords? <a href="breaking-the-loop.html">Breaking the Loop ↗</a> gives you thirteen things to do with them.</p>
       </section>
-      <div class="keybed">
+      <div class="keybed" id="keybed">
         <div class="key-caption">
           <span class="eyebrow" id="playing" aria-live="polite">Play the keys</span>
           <span class="fine">A W S E D F T G Y H U J K</span>
         </div>
         <div id="theoryPiano" role="group" aria-label="Playable piano"></div>
       </div>
-      <p class="fine" id="tuning" hidden>Keyboard approximation · Explore the tuning and melodic traditions in Modes.</p>
+      <p class="fine" id="tuning" hidden>12-tone approximation · Explore the tuning and melodic traditions in Modes.</p>
     </div>
     <div class="atlas-links">
       <a href="breaking-the-loop.html">Breaking the Loop ↗</a>
@@ -293,9 +342,9 @@
   <script src="audio-core.js?v=2"></script>
   <script src="chord-theory.js?v=2"></script>
   <script src="chord-shapes.js?v=2"></script>
-  <script src="theory-data.js?v=1"></script>
+  <script src="theory-data.js?v=2"></script>
   <script src="situations-data.js?v=1"></script>
-  <script src="theory-atlas.js?v=2"></script>
+  <script src="theory-atlas.js?v=3"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

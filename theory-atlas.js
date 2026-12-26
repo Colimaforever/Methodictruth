@@ -42,6 +42,10 @@
   const held = new Map();
   let sounding = [], restore = null;
   function highlight() {
+    if (onNeck()) {
+      const plucked = new Set([...held.values()].map(note => note.tile));
+      cells.forEach(c => c.tile.classList.toggle('plucked',plucked.has(c.tile)));
+    }
     const active = [...sounding, ...held.keys()];
     const pitches = new Set(active.map(T.pc));
     // Exact octaves on the keyboard. Fold out-of-range tones into view.
@@ -50,8 +54,10 @@
     all('[data-pitch]').forEach(el => el.classList.toggle('sounding',
       el.dataset.midi ? keys.has(+el.dataset.midi) : pitches.has(+el.dataset.pitch)));
   }
-  function status(text = 'Play the keys') {
-    if ($('playing').textContent !== text) $('playing').textContent = text;
+  function status(text) {
+    const display = onNeck() ? $('fretReadout') : $('playing');
+    text ||= onNeck() ? 'Tap a note to hear it' : 'Play the keys';
+    if (display.textContent !== text) display.textContent = text;
   }
   function silence(node) {
     if (!node) return;
@@ -105,26 +111,26 @@
     stop();
     status('Sound unavailable. Check browser audio settings.');
   }
-  async function key(midi) {
+  async function key(midi,caption,tile) {
     const ticket = generation;
     try {
       await unlock();
       if (generation !== ticket) return;
       keysBus ||= makeBus();
       voice(keysBus,midi,context.currentTime,.68,.115);
-      const stamp = Symbol();
+      const stamp = {tile};
       held.set(midi,stamp);
       highlight();
-      if (!bus) status(pitchName(midi));
+      if (!bus) status(caption || pitchName(midi));
       setTimeout(() => {
         if (held.get(midi) !== stamp) return;
         held.delete(midi);
         highlight();
-        if (!bus && !held.size) status();
+        if (!bus && !held.size && !onNeck()) status();
       },600);
     } catch { unavailable(); }
   }
-  async function play(events, repeat = false) {
+  async function play(events, repeat, repeatFrom = 0) {
     stop();
     const ticket = generation;
     $('stop').disabled = false;
@@ -135,8 +141,9 @@
       let next = context.currentTime+.02, ringing = [];
       const pending = [];
       // An event may also start notes that outlast it: hold:[{midi,seconds}].
-      function schedule() {
-        for (const e of events) {
+      function schedule(from = 0) {
+        for (let i=from; i<events.length; i++) {
+          const e = events[i];
           const start = next;
           next += e.seconds;
           pending.push({...e,start});
@@ -150,7 +157,7 @@
       function tick() {
         if (ticket !== generation) return;
         const now = context.currentTime;
-        if (repeat && loop && now >= next-.15) schedule();
+        if (now >= next-.15 && repeat?.()) schedule(repeatFrom);
         if (now >= next) {
           bus.disconnect();
           bus = null;
@@ -173,6 +180,10 @@
           status(event.label);
           all('.current').forEach(el => el.classList.remove('current'));
           event.tile?.classList.add('current');
+          if (event.cue) {
+            event.cue.classList.add('current');
+            reveal(event.tile);
+          }
         }
         frame = requestAnimationFrame(tick);
       }
@@ -262,13 +273,154 @@
       $('wheel').append(el);
     }
   }
+  // The fretboard uses the same scale spelling and audio clock as the piano.
+  let guitar = query.get('instrument') === 'guitar', degrees = false, repeatScale = false;
+  let cells = [], route = [];
+  const onNeck = () => guitar && view === 'scales';
+  const strings = ['', 'High E','B','G','D','A','Low E'];
+  const range = $('fretRange'), board = $('neckBoard');
+  range.add(option('Full neck','all'));
+  for (let f=0; f<=17; f++) range.add(option('Frets '+f+'–'+(f+5),f));
+  range.value = query.get('fret') || '';
+  if (!range.value) range.value = matchMedia('(max-width:1160px)').matches ? '0' : 'all';
+
+  $('choosePiano').onclick = () => { guitar = false; show('scales'); };
+  $('chooseGuitar').onclick = () => { guitar = true; show('scales'); };
+  $('neckNotes').onclick = () => { degrees = false; labelFrets(); };
+  $('neckDegrees').onclick = () => { degrees = true; labelFrets(); };
+  range.onchange = () => { stop(); drawNeck(); };
+  $('fretBack').onclick = () => { range.selectedIndex--; range.onchange(); };
+  $('fretNext').onclick = () => { range.selectedIndex++; range.onchange(); };
+
+  function labelFrets() {
+    pressed($('neckNotes'),!degrees);
+    pressed($('neckDegrees'),degrees);
+    cells.forEach(c => c.tile.firstChild.textContent = degrees ? c.note.label : c.note.name);
+  }
+  function describe(c) {
+    return c.note.name+' · '+strings[c.string]+' · '+(c.fret ? 'fret '+c.fret : 'open');
+  }
+  function pluck(c) {
+    reveal(c.tile);
+    key(c.midi,describe(c),c.tile);
+  }
+  function reveal(tile) {
+    const scroller = $('neckScroll');
+    const rect = tile.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
+    const left = frame.left+board.querySelector('.string-name').offsetWidth;
+    if (rect.left < left || rect.right > frame.right) {
+      scroller.scrollLeft += rect.left-(left+frame.right-rect.width)/2;
+    }
+  }
+  function drawNeck() {
+    const full = range.value === 'all', first = full ? 0 : +range.value, last = full ? 22 : first+5;
+    $('fretBack').disabled = full || first === 0;
+    $('fretNext').disabled = last === 22;
+    $('neckRoot').textContent = notes[0].name+' root';
+    $('neckOpen').hidden = first !== 0;
+    const link = new URLSearchParams({instrument:'guitar',root:ascii(root),scale:scale.name,fret:range.value});
+    $('neckLink').href = 'theory.html?'+link;
+    $('neckScroll').scrollLeft = 0;
+    board.classList.toggle('full',full);
+    board.style.setProperty('--frets',last-first+1);
+    board.replaceChildren();
+    function place(el,row,col,cls) {
+      el.style.gridRow = row;
+      el.style.gridColumn = col;
+      el.className = cls;
+      board.append(el);
+      return el;
+    }
+    function part(row,col,cls,text = '') {
+      const el = place(document.createElement('span'),row,col,cls);
+      el.setAttribute('aria-hidden','true');
+      el.textContent = text;
+      return el;
+    }
+    for (let f=first; f<=last; f++) {
+      const col = f-first+2;
+      part(1,col,'fret-number',f);
+      const strip = part('2 / 8',col,f ? 'neck-col' : 'neck-col nut');
+      strip.dataset.fret = f;
+      if ([3,5,7,9,15,17,19,21].includes(f)) strip.append(document.createElement('i'));
+      if (f === 12) strip.append(document.createElement('i'),document.createElement('i'));
+    }
+    strings.slice(1).forEach((name,i) => {
+      part(i+2,'2 / -1','wire').style.height = (1+i*.48)+'px';
+      part(i+2,1,'string-name',i === 0 ? 'e' : name.slice(-1));
+    });
+    cells = T.guitarMap(notes,first,last);
+    route = T.guitarPath(cells,notes);
+    for (const c of cells) {
+      const el = button('',() => pluck(c));
+      el.append(document.createElement('span'));
+      el.setAttribute('aria-label','Play '+describe(c)+', string '+c.string+', degree '+c.note.label);
+      el.dataset.string = c.string;
+      el.dataset.fret = c.fret;
+      el.tabIndex = c === route[0] ? 0 : -1;
+      c.tile = place(el,c.string+1,c.fret-first+2,c.note.step ? 'tone' : 'tonic');
+    }
+    labelFrets();
+    $('neckPath').replaceChildren();
+    let group, string;
+    for (const c of route) {
+      if (c.string !== string) {
+        string = c.string;
+        group = document.createElement('span');
+        group.textContent = strings[string];
+        $('neckPath').append(group);
+      }
+      c.cue = button(c.fret,() => pluck(c));
+      c.cue.setAttribute('aria-label','Play '+describe(c));
+      group.append(c.cue);
+    }
+    status();
+  }
+  // A single tab stop for the whole board. Follow a string horizontally,
+  // or move to the closest scale tone on the adjoining string.
+  board.onfocusin = e => {
+    board.querySelector('[tabindex="0"]').tabIndex = -1;
+    e.target.tabIndex = 0;
+    reveal(e.target);
+  };
+  board.onkeydown = e => {
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const {string,fret} = e.target.dataset;
+    const across = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    const direction = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+    const next = cells.filter(c => across
+      ? c.string === +string && (c.fret-fret)*direction > 0
+      : c.string === +string+direction);
+    next.sort((a,b) => Math.abs(a.fret-fret)-Math.abs(b.fret-fret));
+    next[0]?.tile.focus();
+  };
+  const practiceTempo = $('practiceTempo');
+  for (let bpm=40; bpm<=160; bpm+=5) practiceTempo.add(option(bpm+' BPM',bpm));
+  practiceTempo.value = 90;
+  practiceTempo.onchange = stop;
+  $('neckLoop').onclick = () => {
+    repeatScale = !repeatScale;
+    pressed($('neckLoop'),repeatScale);
+  };
+  function playFingering() {
+    if (restore) return stop();
+    // The final root doubles as the first beat of the next octave.
+    play([...route,...route.slice(0,-1).reverse()].map(c => ({
+      midi:[c.midi],seconds:60/+practiceTempo.value,label:describe(c),tile:c.tile,cue:c.cue
+    })),() => repeatScale,1);
+    $('playScale').textContent = '■ Stop';
+    restore = () => { $('playScale').textContent = '▶ Play scale'; };
+  }
+
   function scaleView() {
-    wheel();
-    $('scaleFamily').textContent = scale.compare;
+    if (guitar) drawNeck();
+    else wheel();
+    $('scaleFamily').textContent = guitar ? 'Standard tuning · 22 frets' : scale.compare;
     $('scaleTitle').textContent = notes[0].name+' '+shortName(scale);
     $('lesson').textContent = T.lessonText(scale,notes);
-    $('scaleNotes').replaceChildren(...notes.map(n => {
-      const el = button('',() => key(base()+n.step));
+    $('scaleNotes').replaceChildren(...notes.map((n,i) => {
+      const el = button('',() => guitar ? pluck(route[i]) : key(base()+n.step));
       el.innerHTML = noteTags(n);
       el.dataset.pitch = n.pitch;
       el.setAttribute('aria-label','Play '+n.name+', degree '+n.label);
@@ -293,7 +445,7 @@
     $('scaleSynthLink').hidden = !guide;
     if (guide) $('scaleSynthLink').href = 'synth.html?'+new URLSearchParams({root:ascii(root),scale:guide});
   }
-  $('playScale').onclick = () => runScale(scale,base(),$('scaleTitle').textContent);
+  $('playScale').onclick = () => guitar ? playFingering() : runScale(scale,base(),$('scaleTitle').textContent);
   function compare(swapped = false,blind = false) {
     const pair = swapped ? [scale.after,scale.before] : [scale.before,scale.after];
     const labels = scale.compare.includes(' → ') ? scale.compare.split(' → ') : ['First phrase','Second phrase'];
@@ -344,7 +496,7 @@
     });
     // A compact voicing with one of each tone also covers unusual stacks
     // that don't have a named open or barre shape in the shared library.
-    const open = [40,45,50,55,59,64];
+    const open = T.guitarOpen;
     const compactShapes = [];
     function search(start, remaining, strings) {
       const string = start+strings.length;
@@ -513,7 +665,7 @@
     const tiles = all('#line > div');
     play(progression().map((c,i) => ({
       midi:T.chordMidi(c),label:c.roman+' · '+c.name,seconds:120/+$('tempo').value,tile:tiles[i]
-    })),true);
+    })),() => loop);
     $('playLine').textContent = '■ Stop';
   };
   all('[data-target]').forEach(el => el.onclick = () => {
@@ -669,6 +821,14 @@
     stop();
     closeQuiz();
     view = next;
+    $('instrument').hidden = view !== 'scales';
+    pressed($('chooseGuitar'),guitar);
+    pressed($('choosePiano'),!guitar);
+    $('scales').classList.toggle('on-guitar',onNeck());
+    $('wheel').hidden = $('keybed').hidden = onNeck();
+    $('neckTools').hidden = $('guitarScale').hidden = !onNeck();
+    $(onNeck() ? 'pathControl' : 'scaleActions').prepend($('playScale'));
+    status();
     $('rootSelect').value = root;
     $('scaleSelect').value = scale.name;
     notes = T.notesFor(root,view === 'modes' ? T.scales[0] : scale);

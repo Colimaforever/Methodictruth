@@ -73,6 +73,53 @@ def check(browser, base, width):
     select('#scaleSelect', 'Dorian')
     assert read('#scaleTitle') == 'D Dorian'
     assert 'B♭' in read('#lesson')
+    act('#chooseGuitar')
+    assert not page.is_visible('#wheel') and not page.is_visible('#theoryPiano')
+    assert read('#scaleTitle') == 'D Dorian'
+    assert page.input_value('#fretRange') == ('all' if width > 1160 else '0')
+    assert page.evaluate('neckScroll.clientWidth >= neckScroll.scrollWidth')
+    select('#fretRange', 'all')
+    assert page.locator('#neckBoard .neck-col i').count() == 10
+    assert page.locator('#neckBoard [data-fret="12"] i').count() == 2
+    assert page.locator('#neckBoard .fret-number').count() == 23
+    assert page.evaluate('document.documentElement.scrollWidth') <= width
+    select('#rootSelect', '9')
+    select('#scaleSelect', 'Pentatonic Minor')
+    select('#fretRange', '4')
+    act('#fretNext')
+    assert page.input_value('#fretRange') == '5'
+    assert page.evaluate('neckScroll.clientWidth >= neckScroll.scrollWidth')
+    low_a = '#neckBoard [data-string="6"][data-fret="5"]'
+    assert read(low_a) == 'A'
+    assert not page.locator('#neckBoard [data-string="6"][data-fret="6"]').count()
+    assert page.locator('#neckPath button').all_text_contents() == ['5','8','5','7','5','7']
+    act(low_a)
+    page.wait_for_function('peak() > 0.005')
+    assert read('#fretReadout') == 'A · Low E · fret 5'
+    act('#neckDegrees')
+    assert read(low_a) == '1'
+    page.focus(low_a)
+    page.keyboard.press('ArrowRight')
+    assert page.evaluate('document.activeElement.textContent') == '♭3'
+    page.keyboard.press('ArrowUp')
+    assert page.evaluate('document.activeElement.dataset.string') == '5'
+    act('#playScale')
+    page.wait_for_selector(low_a+'.current')
+    assert page.is_visible('#neckPath button.current')
+    page.wait_for_selector('#neckBoard [data-string="6"][data-fret="8"].current')
+    assert read('#fretReadout') == 'C · Low E · fret 8'
+    act('#playScale')
+    assert page.is_disabled('#stop') and not page.locator('.current').count()
+    act('#fretBack')
+    assert page.input_value('#fretRange') == '4'
+    tab('chords')
+    assert page.is_visible('#theoryPiano') and not page.is_visible('#instrument')
+    tab('scales')
+    assert page.is_visible('#neckBoard')
+    act('#choosePiano')
+    assert page.is_visible('#theoryPiano') and page.is_visible('#wheel')
+    select('#rootSelect', '2')
+    select('#scaleSelect', 'Dorian')
     act('#compare')
     page.wait_for_function("document.getElementById('playing').textContent==='Minor'")
     page.wait_for_function("document.getElementById('playing').textContent==='Dorian'")
@@ -185,6 +232,25 @@ def check(browser, base, width):
     assert 'bridge' in read('#stuckCaption')
     tab('scales')
     assert page.is_visible('#scalePicker')
+    page.goto(base + 'theory.html?instrument=guitar&root=A&scale=Pentatonic%20Minor&fret=5')
+    assert page.is_visible('#neckBoard') and read(low_a) == 'A'
+    assert page.get_attribute('#chooseGuitar','aria-pressed') == 'true'
+    assert page.input_value('#fretRange') == '5'
+    assert 'fret=5' in page.get_attribute('#neckLink', 'href')
+    if width > 1160:
+        select('#practiceTempo', '160')
+        act('#neckLoop')
+        act('#playScale')
+        # Sample on animation frames so a 375 ms note cannot fall between selector retries.
+        for string, fret in [(4,7),(6,5),(6,8)]:
+            page.wait_for_function("selector => !!document.querySelector(selector)",
+                                   arg=f'#neckBoard [data-string="{string}"][data-fret="{fret}"].current')
+        page.wait_for_function('peak() > 0.005')
+        page.keyboard.press('Escape')
+        assert page.is_disabled('#stop')
+        tab('progressions')
+        assert page.input_value('#tempo') == '90'
+        assert page.get_attribute('#loop','aria-pressed') == 'false'
     page.goto(base + 'theory.html?root=Eb&scale=Natural%20Minor%20(Aeolian)')
     assert read('#scaleTitle') == 'E♭ Natural Minor'
     tab('progressions')

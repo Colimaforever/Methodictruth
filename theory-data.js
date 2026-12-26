@@ -44,9 +44,9 @@ const Theory = (() => {
     ['Rast (approx.)', '1 2 ♭3 4 5 6 ♭7', 'Thirds around Rast', [0,2,4,5], [0,2,3,5],
       'These two thirds bracket the neutral third often heard in Arabic Rast. Neither captures its precise tuning.'],
     ['Bayati (approx.)', '1 ♭2 ♭3 4 5 ♭6 ♭7', 'Seconds around Bayati', [0,2,3,5], [0,1,3,5],
-      'Listen for the space between {2} and {1}. The second in Arabic Bayati often lies between these keys.'],
+      'Listen for the space between {2} and {1}. The second in Arabic Bayati often lies between these pitches.'],
     ['Chahargah', '1 2 ♭3 ♯4 5 ♭6 7', 'Raise the fourth', [2,3,5,7], [2,3,6,7],
-      'Trace the leap from {3} to {6}. This keyboard exercise only sketches one possible pitch pattern.'],
+      'Trace the leap from {3} to {6}. This exercise only sketches one possible pitch pattern.'],
     ['Nikriz', '1 2 ♭3 ♯4 5 6 ♭7', 'Dorian → Nikriz', [0,2,3,5,7], [0,2,3,6,7],
       'Sing the leap from {3} to {6}, then let the raised fourth rise to the fifth.'],
     ['Phrygian Dominant', '1 ♭2 3 4 5 ♭6 ♭7', 'Raise the third', [0,1,3,1,0], [0,1,4,1,0],
@@ -183,7 +183,46 @@ const Theory = (() => {
     if (shared.length) return 'Hold ' + shared.map(n => n.name).join(' and ') + ' while the other voices change.';
     return 'Sing the bass moving from ' + from.root.name + ' to ' + to.root.name + '. Then play the full chords.';
   }
-  return {scales, modes, modeHints, major, minor, natural, sharps, flats, notesFor, pitchName,
+  // MIDI from string 6 to string 1. One fret raises the pitch one semitone.
+  const guitarOpen = [40,45,50,55,59,64];
+  function guitarMap(notes, first, last) {
+    const tones = new Map(notes.map(n => [n.pitch, n]));
+    const cells = [];
+    guitarOpen.forEach((open,i) => {
+      for (let fret=first; fret<=last; fret++) {
+        const midi = open+fret, note = tones.get(pc(midi));
+        if (note) cells.push({string:6-i, fret, midi, note});
+      }
+    });
+    return cells;
+  }
+
+  // Within the selected frets, look for an ascending octave that fits the
+  // hand. Try four adjacent frets first. A wider reach is sometimes needed
+  // near the window edges. Fret zero costs no stretch.
+  function guitarPath(cells, notes) {
+    const steps = [...notes.map(n => n.step),12];
+    let best, cost = Infinity;
+    for (const start of cells.filter(c => c.note.step === 0)) {
+      for (let left=Math.max(0,start.fret-5); left<=start.fret; left++) {
+        for (let width=3; width<=5; width++) {
+          const candidates = cells.filter(c => c.fret >= left && c.fret <= left+width);
+          const route = steps.map(step => candidates.find(c => c.midi === start.midi+step));
+          if (route.some(c => !c) || route[0] !== start) continue;
+          const fretted = route.map(c => c.fret).filter(Boolean);
+          const span = Math.max(...fretted)-Math.min(...fretted);
+          const travel = route.slice(1).reduce((sum,c,i) => sum+Math.abs(c.fret-route[i].fret),0);
+          const crossings = start.string-route[route.length-1].string;
+          const score = 12*Math.max(0,span-3) + 2*span + travel/4 + crossings*3
+            + (6-start.string)*6 + left*.4;
+          if (score < cost) { cost = score; best = route; }
+        }
+      }
+    }
+    return best;
+  }
+
+  return {guitarOpen, guitarMap, guitarPath, scales, modes, modeHints, major, minor, natural, sharps, flats, notesFor, pitchName,
     lessonText, question, vamp, builderNotes, recipes, chordsFor, chordMidi, cadence, pc};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Theory;

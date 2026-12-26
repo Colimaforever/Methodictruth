@@ -260,7 +260,8 @@ body::before { opacity:.05; }
 @media (max-width:365px) {
   #atlas { --pad:.6rem; }
   #atlas #scales .actions button { padding:.4rem .32rem; font-size:.65rem; }
-  #atlas #rootSelect { width:5.3rem; }
+  #atlas #rootSelect { width:4.9rem; }
+  #atlas :is(#rootSelect,#scaleSelect) { font-size:.7rem; padding-inline:.3rem; text-overflow:ellipsis; }
   #atlas #wheel button { font-size:.72rem; }
   #atlas #scaleNotes strong { font-size:.98rem; }
   #atlas .atlas-bar { gap:.3rem; }
@@ -331,4 +332,144 @@ body::before { opacity:.05; }
 #stuck :is(button,summary,a) { scroll-margin:5rem 0 15rem; }
 @media (max-height:540px) {
   #stuck:not([hidden]) ~ .keybed { position:relative; }
+}
+
+/* Scales on guitar. The nut and pearl inlays sit behind the strings so the
+   numbered frets and open strings line up even in a six-fret window. */
+#atlas .switch-pair,#atlas .neck-range { display:flex; flex-shrink:0; }
+#atlas .switch-pair button {
+  display:flex; gap:.5rem; align-items:center; justify-content:center; padding-inline:.8rem; transition:none;
+}
+#atlas .switch-pair button:first-child { border-radius:3px 0 0 3px; }
+#atlas .switch-pair button:last-child { border-radius:0 3px 3px 0; margin-left:-1px; }
+#atlas .switch-pair button[aria-pressed=true] { position:relative; }
+#instrument svg { width:19px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; }
+#atlas #scales.on-guitar { display:block; background:none; }
+.on-guitar .scale-heading,#neckTools,.neck-caption,.neck-run {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.7rem 1rem;
+}
+#atlas .on-guitar h2 { margin-bottom:0; }
+#atlas .neck-range button { font-size:1.4rem; line-height:1; width:42px; padding:0; }
+#atlas #fretRange { margin-inline:.25rem; min-width:8.1rem; }
+#neckScroll { overflow-x:auto; scrollbar-color:var(--stone-dark) var(--sky-mid); margin-top:.8rem; }
+#neckBoard {
+  --rosewood:color-mix(in srgb,var(--gold) 13%,var(--sky-deep));
+  --label:36px;
+  display:grid; position:relative; isolation:isolate;
+  grid-template-columns:var(--label) repeat(var(--frets),minmax(0,1fr));
+  grid-template-rows:28px repeat(6,45px); align-items:center;
+  font:.74rem/1 var(--mono); text-align:center;
+  border-bottom:1px solid var(--stone-dark);
+}
+#neckBoard.full { min-width:865px; }
+#neckBoard::before {
+  content:''; position:absolute; inset:28px 0 0 var(--label); border-top:1px solid var(--stone-dark);
+  background:
+    linear-gradient(transparent,color-mix(in srgb,var(--gold) 4%,transparent) 38%,transparent),
+    repeating-linear-gradient(179deg,var(--rosewood) 0 1px,transparent 2px 6px),
+    repeating-linear-gradient(1deg,transparent 0 3px,color-mix(in srgb,var(--sky-deep) 23%,transparent) 4px 5px),
+    var(--rosewood);
+}
+.fret-number { color:var(--stone); }
+.neck-col {
+  position:relative; align-self:stretch; display:grid; place-items:center;
+}
+.neck-col::after {
+  content:''; position:absolute; top:0; bottom:0; right:0; width:3px; opacity:.8;
+  background:linear-gradient(90deg,var(--stone-dark),var(--star),var(--stone-dark));
+  box-shadow:2px 0 4px var(--sky-deep);
+}
+.neck-col.nut { background:var(--sky-mid); }
+.neck-col.nut::after { width:5px; background:linear-gradient(90deg,var(--star) 60%,var(--stone)); }
+.neck-col i {
+  width:10px; height:10px; border-radius:50%;
+  background:linear-gradient(125deg,var(--stone),var(--parchment) 48%,var(--stone),var(--star));
+  box-shadow:0 0 0 2px var(--sky-deep); opacity:.9;
+}
+.neck-col i:not(:only-child) { position:absolute; top:calc(100% / 3 - 5px); }
+.neck-col i + i:not(:only-child) { top:calc(200% / 3 - 5px); }
+#neckBoard .wire {
+  position:relative; background:linear-gradient(var(--stone),var(--parchment) 32%,var(--stone-dark));
+  box-shadow:0 2px 2px var(--sky-deep); opacity:.82;
+}
+#neckBoard .string-name {
+  position:sticky; left:0; z-index:2; display:grid; place-items:center; align-self:stretch;
+  color:var(--parchment); background:var(--sky-mid); border-right:1px solid var(--line);
+}
+#atlas #neckBoard button {
+  display:grid; place-items:center; position:relative; width:100%; height:100%; padding:0;
+  background:none; border:0; outline-offset:-2px;
+}
+#neckBoard button span,#neckLegend i {
+  display:grid; place-items:center; width:29px; height:29px;
+  font:500 .8rem/1 var(--mono); color:var(--ice); border-radius:50%;
+  background:color-mix(in srgb,var(--glow) 12%,var(--sky-deep));
+  border:1px solid var(--ice); box-shadow:0 1px 5px var(--sky-deep);
+}
+#neckBoard button.tonic span,#neckLegend i:first-child {
+  color:var(--sky-deep); background:var(--gold); border-color:var(--gold); font-weight:700;
+  box-shadow:0 0 0 1px var(--sky-deep),0 0 0 2px var(--gold);
+}
+#neckBoard button:is(.current,.plucked,:active) span,#atlas #neckPath button.current {
+  color:var(--sky-deep); background:var(--ice); border-color:var(--star);
+  box-shadow:0 0 0 2px var(--sky-deep),0 0 0 4px var(--ice),0 0 18px var(--ice);
+}
+@media (hover:hover) {
+  #neckBoard button:hover span { outline:2px solid var(--star); outline-offset:2px; }
+}
+.neck-caption,#neckLegend,#neckPath { font:.75rem/1.45 var(--mono); color:var(--stone); }
+.neck-caption { margin:.75rem 0 1rem; }
+#neckLegend { display:flex; gap:.5rem; align-items:center; padding-left:3px; }
+#neckLegend i { width:10px; height:10px; }
+#neckLegend i:nth-of-type(2) { margin-left:.65rem; }
+#fretReadout { color:var(--ice); }
+.neck-run {
+  justify-content:flex-start; gap:1.4rem; border-block:1px solid var(--line);
+  padding:1rem 0; margin:.5rem 0 .8rem;
+}
+#pathControl { display:flex; align-items:center; gap:.4rem; }
+#atlas #pathControl :is(select,button) { padding-inline:.65rem; }
+#atlas #pathControl #playScale { min-width:8rem; }
+#atlas #neckLoop[aria-pressed=true] { border-color:var(--ice); color:var(--ice); }
+#neckPath,#neckPath span { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1.1rem; }
+#neckPath { margin-top:.4rem; color:var(--parchment); }
+#neckPath span { gap:.3rem; }
+#atlas #neckPath button { min-width:36px; min-height:36px; padding:.3rem; color:var(--ice); }
+#atlas #neckPath :is(span:first-child button:first-child,span:last-child button:last-child) { color:var(--gold); border-color:var(--gold); }
+#atlas #neckPath button.current { color:var(--sky-deep); }
+#atlas .neck-help { color:var(--stone); font:.8rem/1.5 var(--mono); margin-bottom:1rem; }
+#atlas .neck-help .scale-links { margin-bottom:1.4rem; gap:.5rem 1.2rem; }
+#atlas .neck-help p { font-family:'EB Garamond',serif; text-align:left; }
+@media (max-width:960px) {
+  #atlas .atlas-bar { flex-wrap:wrap; }
+  #instrument { order:1; flex-basis:100%; justify-content:center; }
+  #instrument button { width:min(50%,12rem); }
+  .on-guitar .scale-heading { justify-content:center; text-align:center; }
+  #neckTools { justify-content:center; }
+  .neck-run,#neckPath { justify-content:center; gap:.6rem 1rem; text-align:center; }
+  .neck-run { flex-direction:column; }
+}
+@media (max-width:680px) {
+  #atlas #instrument button { width:50%; }
+  #atlas #neckTools { width:100%; justify-content:space-between; gap:.3rem; }
+  #atlas #neckTools button { padding:.35rem .52rem; font-size:.7rem; }
+  #atlas #neckTools .neck-range button { padding:0; width:36px; font-size:1.25rem; }
+  #atlas #fretRange { margin-inline:2px; min-width:0; padding-inline:.2rem; font-size:.69rem; }
+  #neckBoard { --label:28px; grid-template-rows:24px repeat(6,44px); }
+  #neckBoard::before { top:24px; }
+  #neckScroll { margin-top:.5rem; }
+  .neck-caption { justify-content:center; gap:.35rem 1.2rem; margin:.65rem 0; }
+  #neckPath { gap:.55rem .7rem; }
+  .neck-run { padding-block:.8rem; }
+  #neckPath span { gap:.2rem; }
+  #atlas #neckPath button { min-width:34px; min-height:38px; }
+}
+@media (max-width:365px) {
+  #atlas #pathControl :is(button,select) { padding-inline:.43rem; font-size:.7rem; }
+  #atlas #pathControl #playScale { min-width:6.5rem; }
+  #neckPath { gap:.4rem; font-size:.69rem; }
+  #atlas #neckPath button { min-width:32px; }
+  #atlas #neckTools button { padding-inline:.38rem; font-size:.65rem; }
+  #atlas #neckTools .neck-range button { width:32px; }
+  #atlas #fretRange { font-size:.65rem; }
 }
