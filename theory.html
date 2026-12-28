@@ -38,6 +38,7 @@
       "Playable scale maps on piano and a 22-fret guitar in standard tuning",
       "Guitar note names, scale degrees and guided one-octave fingerings",
       "Guitar ear training by fretboard tap or optional on-device microphone",
+      "Improvisation Chamber with looping accompaniment and live chord tones on guitar",
       "Chords in the key with roman numerals, as triads or 7th chords",
       "Piano inversions and playable guitar diagrams",
       "Blind listening exercises for each scale",
@@ -49,7 +50,7 @@
   }
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
-  <link rel="stylesheet" href="theory-atlas.css?v=4">
+  <link rel="stylesheet" href="theory-atlas.css?v=5">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -148,6 +149,7 @@
         <div class="switch-pair" id="instrument" role="group" aria-label="Scale instrument">
           <button id="choosePiano" aria-pressed="true"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1"/><path d="M8 1v16M16 1v16M6.8 1v9h2.4V1m5.6 0v9h2.4V1"/></svg>Piano</button>
           <button id="chooseGuitar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8 20 2l2 2-6 6c2 4-2 5-3 7-1 3-4 7-9 3s-1-9 2-10c3-1 3-5 8-2Z"/><circle cx="10" cy="14" r="2"/><path d="m12 12 6-6M5 16l3 3"/></svg>Guitar</button>
+          <button id="chooseChamber" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><path d="M12 3v18M8 8v8m8-8v8M5 11v2m14-2v2"/></svg>Improvise</button>
         </div>
         <button id="stop" aria-label="Stop playback" title="Stop playback (Esc)" disabled>■ <span>Stop</span></button>
       </div>
@@ -172,8 +174,58 @@
             </div>
           </div>
           <div id="guitarScale" hidden>
+            <div id="chamber" hidden>
+              <div class="jam-transport">
+                <button class="primary" id="jamPlay">▶ Play loop</button>
+                <select id="jamPattern" aria-label="Backing progression">
+                  <option value="four">Four chords</option>
+                  <option value="two">Two chords</option>
+                  <option value="one">Hold tonic</option>
+                  <option value="draft">Your progression</option>
+                </select>
+                <select id="jamTempo" aria-label="Backing tempo in beats per minute"></select>
+                <select id="jamBeats" aria-label="Beats per chord">
+                  <option value="2">2 beats</option>
+                  <option value="4" selected>4 beats</option>
+                  <option value="8">8 beats</option>
+                </select>
+                <button id="jamPulse" aria-pressed="true" title="Add a soft plucked rhythm to the sustained chords">Pulse</button>
+                <label class="jam-volume">Backing<input id="jamVolume" aria-label="Backing volume" type="range" min="0" max="100" value="65"></label>
+              </div>
+              <div id="jamLine" role="group" aria-label="Backing chords. Choose a chord to start there."></div>
+              <div class="jam-status">
+                <span id="jamLive" role="status"></span>
+                <span id="jamMeter" aria-hidden="true"></span>
+                <span id="jamNext"></span>
+              </div>
+            </div>
             <div id="neckScroll">
               <div id="neckBoard" role="group" aria-label="Playable guitar scale. High E on top. Use the arrow keys to move between notes."></div>
+            </div>
+            <div id="chamberGuide" hidden>
+              <div class="jam-legend">
+                <span><i class="jam-root"></i>Root</span>
+                <span><i class="jam-tone"></i>Chord tone</span>
+                <span><i class="jam-scale"></i>Scale</span>
+                <span><i class="jam-tension"></i>Tension</span>
+              </div>
+              <div class="jam-lesson">
+                <div>
+                  <div id="jamIdea" class="eyebrow">Try this move</div>
+                  <div id="jamMove"><button></button> → <button></button></div>
+                </div>
+                <div id="jamNote" role="status"></div>
+              </div>
+              <div class="jam-links">
+                <button id="jamEdit">Edit chords ↗</button>
+                <a id="jamLink" href="theory.html">Link to this loop ↗</a>
+              </div>
+              <details class="steps">
+                <summary>How to improvise over the changes</summary>
+                <p>Start with a gold root or an amber chord tone on the first beat. Let the chord change underneath you. If the note stays gold or amber, hold it a little longer.</p>
+                <p>Purple notes sit one fret away from a chord tone. Play one briefly, then try the suggested move. The blue notes give you more room to explore. Tap either fret in the suggestion to hear it.</p>
+                <p>Notes and Degrees follow your selected scale. The colors follow the current chord. Choose a chord to hear it or start the loop there. Turn Pulse off for sustained chords alone. Use standard tuning, with the thin high E at the top.</p>
+              </details>
             </div>
             <div class="neck-caption">
               <span id="neckLegend"><i></i><span id="neckRoot"></span><i></i>Scale tone<span id="neckOpen">· 0 open</span></span>
@@ -290,6 +342,7 @@
         <p id="vampHint" hidden></p>
         <div id="next"></div>
         <div class="actions">
+          <button id="jamFromLine">Improvise on guitar ↗</button>
           <button data-target="harmony">Open in Harmony ↗</button>
           <button data-target="ear-training">Train by ear ↗</button>
         </div>
@@ -369,7 +422,8 @@
   <script src="theory-data.js?v=2"></script>
   <script src="situations-data.js?v=1"></script>
   <script src="theory-fret-ear.js?v=1"></script>
-  <script src="theory-atlas.js?v=4"></script>
+  <script src="theory-chamber.js?v=1"></script>
+  <script src="theory-atlas.js?v=5"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

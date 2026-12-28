@@ -55,7 +55,8 @@
       el.dataset.midi ? keys.has(+el.dataset.midi) : pitches.has(+el.dataset.pitch)));
   }
   function status(text) {
-    const display = onNeck() ? $('fretReadout') : $('playing');
+    const display = onNeck() ? $(improvise ? 'jamNote' : 'fretReadout') : $('playing');
+    if (!text && onNeck() && improvise) text = jam.hint();
     text ||= onNeck() ? 'Tap a note to hear it' : 'Play the keys';
     if (display.textContent !== text) display.textContent = text;
   }
@@ -66,6 +67,7 @@
   }
   function stop() {
     drill.interrupt();
+    jam.stopLoop();
     generation++;
     cancelAnimationFrame(frame);
     silence(bus);
@@ -278,7 +280,8 @@
     }
   }
   // The fretboard uses the same scale spelling and audio clock as the piano.
-  let guitar = query.get('instrument') === 'guitar', degrees = false, repeatScale = false;
+  let improvise = query.get('practice') === 'improvise';
+  let guitar = improvise || query.get('instrument') === 'guitar', degrees = false, repeatScale = false;
   let cells = [], route = [];
   const onNeck = () => guitar && view === 'scales';
   const strings = ['', 'High E','B','G','D','A','Low E'];
@@ -288,11 +291,13 @@
   range.value = query.get('fret') || '';
   if (!range.value) range.value = matchMedia('(max-width:1160px)').matches ? '0' : 'all';
 
-  $('choosePiano').onclick = () => { guitar = false; show('scales'); };
-  $('chooseGuitar').onclick = () => { guitar = true; show('scales'); };
+  $('choosePiano').onclick = () => { guitar = improvise = false; show('scales'); };
+  $('chooseGuitar').onclick = () => { guitar = true; improvise = false; show('scales'); };
+  $('chooseChamber').onclick = () => { guitar = improvise = true; show('scales'); };
   $('neckNotes').onclick = () => { degrees = false; labelFrets(); };
   $('neckDegrees').onclick = () => { degrees = true; labelFrets(); };
   range.onchange = () => {
+    if (improvise) { drawNeck(); jam.refresh(); return; }
     const practice = drill.active();
     stop();
     drawNeck();
@@ -433,10 +438,181 @@
     restore = () => { $('playScale').textContent = '▶ Play scale'; };
   }
 
+  // Share the existing guitar neck and progression editor. A preset is
+  // independent of the editor's draft until the musician chooses Edit.
+  const jam = (() => {
+    const pattern = $('jamPattern'), tempo = $('jamTempo'), beats = $('jamBeats');
+    const strip = $('jamLine'), pulse = $('jamPulse'), volume = $('jamVolume');
+    const labels = {root:'root',tone:'chord tone',scale:'scale tone',tension:'tension'};
+    let line = [], indices, current = 0, player = null, running = false, hint = '';
+    const settings = {
+      bpm:() => +tempo.value, beats:() => +beats.value,
+      pulse:() => pulse.getAttribute('aria-pressed') === 'true',
+      volume:() => +volume.value/100
+    };
+    for (let bpm=40; bpm<=180; bpm+=5) tempo.add(option(bpm+' BPM',bpm));
+    tempo.value = 75;
+
+    function restoreLink() {
+      if (!improvise) return;
+      const select = (el,value) => {
+        if ([...el.options].some(o => o.value === value)) el.value = value;
+      };
+      select(pattern,query.get('pattern'));
+      select(tempo,query.get('bpm'));
+      select(beats,query.get('beats'));
+      pressed(pulse,query.get('pulse') !== 'off');
+      if (pattern.value !== 'draft') return;
+      const encoded = query.get('line') || '';
+      const size = query.get('size') === '7';
+      const count = T.chordsFor(T.notesFor(root,scale),size).length;
+      if (/^[0-6]{1,16}$/.test(encoded) && [...encoded].every(i => +i < count)) {
+        seventh = size;
+        drafts.set(scale,{line:[...encoded].map(Number),history:[]});
+      }
+    }
+    function link() {
+      const params = new URLSearchParams({practice:'improvise',root:ascii(root),scale:scale.name,
+        fret:range.value,pattern:pattern.value,bpm:tempo.value,beats:beats.value});
+      if (!settings.pulse()) params.set('pulse','off');
+      if (pattern.value === 'draft') {
+        params.set('line',indices.join(''));
+        params.set('size',seventh ? '7' : '3');
+      }
+      $('jamLink').href = 'theory.html?'+params;
+    }
+    function paintNeck() {
+      const chord = line[current];
+      for (const c of cells) {
+        const role = Chamber.role(c.note,chord);
+        c.tile.dataset.role = role;
+        const label = labels[role];
+        c.tile.setAttribute('aria-label','Play '+describe(c)+', '+label+' over '+chord.name);
+      }
+      const [a,b] = Chamber.move(cells,chord);
+      hint = Chamber.tip(chord,line[(current+1)%line.length],b.note);
+      $('jamNote').textContent = hint;
+      $('jamMove').classList.toggle('whole',Math.abs(a.fret-b.fret) === 2);
+      $('jamIdea').textContent = 'Try this · '+strings[a.string]+' string';
+      [a,b].forEach((c,i) => {
+        const el = $('jamMove').children[i];
+        el.textContent = c.note.name+' · '+(c.fret ? 'fret '+c.fret : 'open');
+        el.setAttribute('aria-label','Play '+describe(c));
+        el.onclick = () => pluck(c);
+      });
+    }
+    function selectChord(i) {
+      current = i;
+      const chord = line[i], tile = strip.children[i];
+      [...strip.children].forEach((el,j) => pressed(el,j === i));
+      if (tile.offsetLeft < strip.scrollLeft || tile.offsetLeft+tile.offsetWidth > strip.scrollLeft+strip.clientWidth) {
+        strip.scrollLeft = tile.offsetLeft-(strip.clientWidth-tile.offsetWidth)/2;
+      }
+      $('jamLive').textContent = chord.name+' · '+chord.tones.map(n => n.name).join(' ');
+      $('jamNext').textContent = line.length === 1 ? 'Hold' : 'Next · '+line[(i+1)%line.length].name;
+      paintNeck();
+    }
+    function drawMeter() {
+      $('jamMeter').replaceChildren(...Array.from({length:settings.beats()},() => document.createElement('i')));
+    }
+    function beat(i,n) {
+      if (current !== i) selectChord(i);
+      [...$('jamMeter').children].forEach((el,j) => el.classList.toggle('on',n === j));
+    }
+    function stopLoop() {
+      if (!running) return;
+      running = false;
+      player?.stop();
+      player = null;
+      $('jamPlay').textContent = '▶ Play loop';
+      beat(current,-1);
+    }
+    async function start(i) {
+      stop();
+      const ticket = generation;
+      running = true;
+      $('stop').disabled = false;
+      $('jamPlay').textContent = '■ Stop loop';
+      selectChord(i);
+      try {
+        await unlock();
+        if (generation !== ticket) return;
+        player = Chamber.run(context,line,i,settings,beat);
+      } catch { unavailable(); }
+    }
+    function draw() {
+      const presets = Chamber.presets(T,scale,notes);
+      pattern.querySelector('[value=four]').disabled = !presets.four;
+      pattern.querySelector('[value=draft]').disabled = !draft().line.length;
+      if (pattern.selectedOptions[0].disabled) pattern.value = 'two';
+      const custom = pattern.value === 'draft';
+      indices = custom ? draft().line : presets[pattern.value];
+      const palette = custom ? chords : T.chordsFor(notes,true);
+      line = indices.map(i => palette[i]);
+      strip.replaceChildren(...line.map((c,i) => {
+        const el = button('',() => {
+          if (running) return start(i);
+          selectChord(i);
+          soundChord(T.chordMidi(c),c.name);
+        });
+        const roman = document.createElement('small'), name = document.createElement('strong');
+        roman.textContent = c.roman;
+        name.textContent = c.name;
+        el.append(roman,name);
+        el.setAttribute('aria-label','Chord '+(i+1)+', '+c.name);
+        return el;
+      }));
+      drawMeter();
+      selectChord(0);
+      link();
+    }
+    $('jamPlay').onclick = () => {
+      if (running) return stop();
+      start(current);
+      if ($('neckBoard').getBoundingClientRect().bottom > innerHeight-10) {
+        const header = $('jamMove').getBoundingClientRect().bottom-$('scales').getBoundingClientRect().top;
+        $(header+80 < innerHeight ? 'scales' : 'chamber').scrollIntoView({block:'start'});
+      }
+    };
+    pulse.onclick = () => { pressed(pulse,!settings.pulse()); link(); };
+    volume.oninput = () => player?.volume(settings.volume());
+    tempo.onchange = link;
+    beats.onchange = () => {
+      drawMeter();
+      link();
+    };
+    pattern.onchange = () => {
+      const resume = running;
+      stop();
+      draw();
+      if (resume) start(0);
+    };
+    $('jamEdit').onclick = () => {
+      if (pattern.value !== 'draft') {
+        seventh = true;
+        edit(indices.slice());
+      }
+      $('tempo').value = tempo.value;
+      show('progressions');
+      $('line').scrollIntoView({block:'center'});
+    };
+    $('jamFromLine').onclick = () => {
+      pattern.value = 'draft';
+      tempo.value = $('tempo').value;
+      beats.value = '2';
+      guitar = improvise = true;
+      show('scales');
+      $('scales').scrollIntoView({block:'start'});
+      $('jamPlay').focus({preventScroll:true});
+    };
+    return {restoreLink,draw,stopLoop,hint:() => hint,refresh:() => { paintNeck(); link(); }};
+  })();
+
   function scaleView() {
     if (guitar) drawNeck();
     else wheel();
-    $('scaleFamily').textContent = guitar ? 'Standard tuning · 22 frets' : scale.compare;
+    if (improvise) jam.draw();
+    $('scaleFamily').textContent = improvise ? 'Improvisation Chamber' : guitar ? 'Standard tuning · 22 frets' : scale.compare;
     $('scaleTitle').textContent = notes[0].name+' '+shortName(scale);
     $('lesson').textContent = T.lessonText(scale,notes);
     $('scaleNotes').replaceChildren(...notes.map((n,i) => {
@@ -666,7 +842,7 @@
     all('#chordGrid button').forEach(el => el.disabled = line.length>=16);
     $('length').textContent = line.length+' / 16 · 2 beats each';
     $('undo').disabled = !d.history.length;
-    $('clearLine').disabled = $('playLine').disabled = !line.length;
+    $('jamFromLine').disabled = $('clearLine').disabled = $('playLine').disabled = !line.length;
     suggestions();
     const unsupported = line.find(c => !c.q);
     all('[data-target]').forEach(el => el.disabled = !line.length || !!unsupported);
@@ -838,13 +1014,16 @@
   }
 
   function show(next) {
-    const practice = drill.active() && next === 'scales' && guitar;
+    const practice = drill.active() && next === 'scales' && guitar && !improvise;
     drill.close();
     stop();
     closeQuiz();
     view = next;
     $('instrument').hidden = view !== 'scales';
-    pressed($('chooseGuitar'),guitar);
+    pressed($('chooseChamber'),improvise);
+    pressed($('chooseGuitar'),guitar && !improvise);
+    $('scales').classList.toggle('jamming',improvise);
+    $('chamber').hidden = $('chamberGuide').hidden = !improvise;
     pressed($('choosePiano'),!guitar);
     $('scales').classList.toggle('on-guitar',onNeck());
     $('wheel').hidden = $('keybed').hidden = onNeck();
@@ -882,6 +1061,7 @@
   $('triads').onclick = () => { seventh = false; show(view); };
   $('sevenths').onclick = () => { seventh = true; show(view); };
   all('[data-view]').forEach(el => el.onclick = () => show(el.dataset.view));
+  jam.restoreLink();
   const saved = history.state?.atlas;
   if (saved && Number.isInteger(saved.root) && saved.root>=0 && saved.root<12) {
     const known = T.scales.find(s => s.name === saved.scale);
