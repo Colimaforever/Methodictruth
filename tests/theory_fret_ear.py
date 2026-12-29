@@ -99,6 +99,7 @@ def check(browser, base, width):
     assert sorted(seen) == [48,50,52,55,57]
     act('#earNext')
     assert '3 of 5' in get('#earPrompt')
+    assert page.is_visible('.practice-support')
     review = []
     for i in range(2):
         goal = listen('#earNext')
@@ -109,6 +110,7 @@ def check(browser, base, width):
     assert '2 of 2' in get('#earPrompt') and not page.is_visible('#earNext')
     act('#earExit')
     assert page.is_visible('#neckPath') and not page.locator('.ear-answer').count()
+    assert page.is_hidden('.practice-support')
     listen('#findByEar')
     microphone()
     evaluate('testMic.tone(AudioCore.freqFromMidi(40))')

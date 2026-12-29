@@ -9,7 +9,7 @@
 }
 #atlas .atlas-tabs button { padding-inline:min(1.05vw,.95rem); }
 .studio-tabs {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
   border-bottom:1px solid var(--line);
 }
 #atlas .studio-tabs button {

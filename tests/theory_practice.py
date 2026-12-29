@@ -156,8 +156,10 @@ def check(browser,base,width):
         assert get('#masteryTitle').startswith('Correct')
         act('#masteryNext')
     assert get('#masteryTitle') == '3 of 4 first try'
+    assert page.is_visible('.practice-support')
     act('#masteryNext')
     assert get('#masteryCount').startswith('Review')
+    assert page.is_hidden('.practice-support')
     act('#masteryReveal')
     act('#masteryNext')
     act('#masteryRestart')

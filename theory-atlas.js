@@ -14,14 +14,14 @@
   };
   const ascii = pitch => T.sharps[pitch].replace('♯','#');
   const query = new URLSearchParams(location.search);
-  const practiceLink = ['echo','mastery','leading'].includes(query.get('practice'));
+  const practiceLink = ['echo','mastery','leading','pulse'].includes(query.get('practice'));
   const requested = (query.get('root') || '').replace('#','♯').replace('b','♭');
   let root = Math.max(0,T.sharps.indexOf(requested),T.flats.indexOf(requested));
   let scale = T.scales.find(s => s.name === query.get('scale')) || T.scales[0];
   if (practiceLink) {
     if (!query.has('root')) root = 9;
     if (!query.has('scale')) scale = T.scales.find(s => s.name ===
-      (query.get('practice') === 'leading' ? 'Dorian' : 'Pentatonic Minor'));
+      (['leading','pulse'].includes(query.get('practice')) ? 'Dorian' : 'Pentatonic Minor'));
   }
   let pentOpen = query.get('practice') === 'pentatonic';
   const exploring = () => view === 'modes' && pentOpen;
@@ -64,7 +64,7 @@
   }
   function status(text) {
     if (view === 'practice') {
-      $('studioReadout').textContent = text || 'Standard tuning · High E on top';
+      if ($('practice').dataset.active !== 'pulse') $('studioReadout').textContent = text || 'Standard tuning · High E on top';
       return;
     }
     const display = exploring() ? $('pentReadout') : onNeck() ? $(improvise ? 'jamNote' : 'fretReadout') : $('playing');

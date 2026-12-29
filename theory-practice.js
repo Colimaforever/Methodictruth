@@ -91,6 +91,7 @@ function createPractice({$,all,option,button,pressed,query,strings,ascii,describ
     function controls() {
       const done = phase === 'done', ready = phase === 'ready', live = phase === 'answer';
       $('echoStage').dataset.phase = phase;
+      $('echoStage').toggleAttribute('data-complete',done && !revealed && progress>=4);
       $('echoPlay').textContent = ready ? '▶ Hear call' : '▶ Replay call';
       $('echoRoot').hidden = !ready;
       $('echoMic').hidden = !live;
@@ -570,14 +571,19 @@ function createPractice({$,all,option,button,pressed,query,strings,ascii,describ
     }};
   })();
 
+  const pulse = createPulse({$,all,pressed,option,stop,prepare,query,link,state});
   function draw() {
     ({notes,scale,root} = state());
-    current = {echo,mastery,leading}[room];
+    current = {echo,mastery,leading,pulse}[room];
+    $('studioGuide').hidden = $('studioNeck').hidden =
+      $('studioTools').parentElement.hidden = room === 'pulse';
+    if (room !== 'pulse') say('studioReadout','Standard tuning · High E on top');
     $('practice').dataset.active = room;
     for (const el of rooms) {
       const name = el.dataset.room;
       pressed(el,name === room);
-      $(name+'Settings').hidden = $(name+'Stage').hidden = name !== room;
+      if (name !== 'pulse') $(name+'Settings').hidden = name !== room;
+      $(name+'Stage').hidden = name !== room;
     }
     current.draw();
   }

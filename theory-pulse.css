@@ -1,0 +1,141 @@
+/* Concentric scales around a playable centre. The silent bars hide all clock cues. */
+#pulseStage { scroll-margin-top:3.7rem; }
+#pulseModes,.pulse-controls,.pulse-speed,.pulse-speed label,.pulse-volume,.pulse-gauge {
+  display:flex; align-items:center; justify-content:center; gap:.6rem;
+}
+#pulseModes { margin:1.1rem 0 1rem; gap:.45rem; }
+#atlas #pulseModes button {
+  flex:1; min-width:0; font:500 1.2rem/1.2 'EB Garamond',serif;
+  padding:.45rem .2rem; color:var(--stone); background:none;
+}
+#atlas #pulseModes button:is(:hover,[aria-pressed=true]) {
+  color:var(--star); border-color:var(--lilac);
+  background:radial-gradient(ellipse at 50% 125%,var(--mist),transparent 86%);
+}
+.pulse-controls { flex-wrap:wrap; }
+#atlas #pulseStage :is(input,button,select) { touch-action:manipulation; }
+#atlas .pulse-speed { gap:0; border:1px solid var(--line); border-radius:3px; }
+#atlas .pulse-speed button {
+  border:0; border-radius:0; min-height:40px; padding:.1rem; width:36px;
+  color:var(--ice); font-size:1.15rem;
+}
+#atlas .pulse-speed button:disabled { color:var(--stone-dark); }
+.pulse-speed label,.pulse-volume { color:var(--stone); font:.72rem var(--mono); }
+.pulse-speed label { gap:.22rem; padding-inline:.3rem .56rem; }
+#pulseBpm {
+  color:var(--star); background:transparent; font:.96rem var(--mono); width:3ch; min-width:0; padding:0;
+  border:none; text-align:center; appearance:textfield;
+}
+#pulseBpm::-webkit-inner-spin-button,#pulseBpm::-webkit-outer-spin-button { appearance:none; }
+#pulseBpm:focus-visible { outline:1px solid var(--ice); }
+#atlas #pulseStage .studio-actions { justify-content:center; }
+.pulse-volume { gap:.4rem; }
+#pulseVolume { width:6.2rem; height:36px; accent-color:var(--gold); margin:0; cursor:pointer; }
+#atlas #pulseNotice { text-align:center; margin:.6rem 0 .9rem; }
+.pulse-scene {
+  display:grid; grid-template-columns:35% minmax(0,1fr); align-items:center;
+  padding:1.25rem 0; column-gap:2%;
+}
+#atlas #pulsePad {
+  display:grid; place-items:center; position:relative; justify-self:center;
+  width:min(90%,245px); border-radius:50%; aspect-ratio:1; border:0;
+  color:var(--gold); font:400 1.95rem/1.15 var(--engraved);
+  background:radial-gradient(circle,var(--mist) 0%,transparent 72%);
+  box-shadow:none; user-select:none; touch-action:none; -webkit-touch-callout:none;
+}
+#pulsePad svg { position:absolute; inset:0; width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:.8; }
+#pulsePad circle:nth-child(2) { stroke-width:4; }
+#pulsePad circle:nth-child(3),#pulsePad path:last-child { stroke:var(--lilac); }
+#pulsePad path:first-of-type { fill:var(--sky-deep); }
+#atlas #pulsePad[disabled] { cursor:default; }
+#pulsePadText { color:var(--star); text-shadow:0 0 12px var(--oracle); font-size:clamp(1rem,2.25vw,1.95rem); }
+#atlas #pulseStage[data-flash] #pulsePad {
+  background:radial-gradient(circle,var(--wash) 28%,transparent 80%); color:var(--ice);
+  box-shadow:0 0 28px var(--mist);
+}
+#atlas #pulseStage[data-flash] #pulsePadText { color:var(--ice); }
+.pulse-lesson { max-width:30rem; }
+#atlas #pulseName { margin:.25rem 0; }
+#pulseInstruction { font:1.17rem/1.34 'EB Garamond',serif; min-height:2.8em; }
+#pulseGrid {
+  position:relative; height:49px; margin:.9rem .6rem .45rem; display:flex; justify-content:stretch;
+  font:.82rem/1 var(--mono); color:var(--stone);
+}
+#pulseStage[data-exercise="pendulum"] #pulseGrid { margin-left:4%; }
+#pulseGrid span { position:relative; flex:1; text-indent:-.3em; }
+#pulseGrid span::before {
+  content:''; position:absolute; top:1.3rem; height:1.5rem; width:1px; background:var(--line); left:0;
+}
+#pulseGrid::before {
+  content:''; height:1px; background:var(--line); width:100%; position:absolute; top:2.05rem;
+}
+#pulseGrid i {
+  position:absolute; top:2.05rem; width:9px; height:9px; border-radius:50%; transform:translate(-50%,-50%);
+  background:var(--gold); box-shadow:0 0 0 2px var(--sky-deep);
+}
+#pulseGrid .lit { color:var(--ice); text-shadow:0 0 9px var(--ice); }
+#pulseGrid .lit::before { width:3px; background:var(--ice); box-shadow:0 0 10px var(--ice); }
+#pulseStage[data-phase="silent"] :is(#pulseGrid,.pulse-gauge) { visibility:hidden; }
+.pulse-gauge { color:var(--stone); font:.7rem var(--mono); gap:.6rem; }
+.pulse-gauge div {
+  position:relative; height:.35rem; flex:1; border-radius:2px; background:linear-gradient(90deg,
+  var(--line) 0 42%,var(--mist) 42% 58%,var(--line) 58%);
+}
+.pulse-gauge div::before {
+  content:''; position:absolute; width:1px; height:1rem; left:50%; top:50%;
+  background:var(--ice); transform:translateY(-50%);
+}
+#pulseNeedle { position:absolute; width:8px; height:8px; top:50%; transform:translate(-50%,-50%) rotate(45deg); background:var(--star); }
+#atlas #pulseLive { text-align:center; margin-top:.5rem; min-height:1.6em; color:var(--ice); }
+#pulseResults { border-block:1px solid var(--line); padding:1rem 0; text-align:center; margin-bottom:1rem; }
+#atlas #pulseScore { color:var(--star); font-size:1.5rem; }
+#atlas #pulseAdvice { margin:.6rem auto; max-width:35rem; }
+#pulseChart {
+  display:flex; height:86px; margin:.75rem 0 .5rem;
+  background:linear-gradient(to bottom,transparent 49%,var(--stone-dark) 49% 50%,transparent 50%);
+}
+#pulseChart span { position:relative; flex:1; }
+#pulseChart .gap { background:color-mix(in srgb,var(--oracle) 13%,transparent); }
+#pulseChart .bar { border-left:1px solid var(--line); }
+#pulseChart span::before {
+  position:absolute; content:''; width:6px; height:6px; border-radius:50%; top:calc(50% - var(--delta,0%));
+  left:50%; transform:translate(-50%,-50%); background:var(--gold);
+}
+#pulseChart .close::before { background:var(--ice); }
+#pulseChart .missing::before {
+  content:'×'; color:var(--stone); background:none; font:.8rem/1 var(--mono); width:auto; height:auto;
+}
+#pulseHelp { color:var(--stone); font:.78rem/1.5 var(--mono); }
+#atlas #pulseHelp p { font-family:'EB Garamond',serif; }
+@media(max-width:800px) {
+  #atlas .studio-tabs button { text-wrap:balance; font-size:1.02rem; }
+}
+@media(max-width:680px) {
+  #atlas .studio-tabs button { font-size:clamp(.9rem,3.75vw,1.05rem); padding-inline:.08rem; }
+  #pulseModes { margin:.75rem 0; gap:.22rem; }
+  #atlas #pulseModes button { font-size:clamp(.9rem,3.75vw,1.07rem); padding-inline:0; }
+  #atlas #pulseModes button:nth-child(3) { flex:1.32; }
+  #atlas #pulseModes button:nth-child(4) { flex:1.12; }
+  .pulse-controls { display:grid; grid-template-columns:1fr 1fr; gap:.36rem; }
+  #pulseSwing[hidden] + #pulseInput { grid-column:1/-1; }
+  #atlas .pulse-speed button { flex:1; width:auto; }
+  #atlas #pulseStage select { font-size:.71rem; width:100%; padding-inline:.3rem; }
+  .pulse-scene { grid-template-columns:33% 1fr; column-gap:.8rem; padding:.85rem 0 .6rem; }
+  .pulse-lesson { display:contents; }
+  #atlas #pulsePad { grid-row:1/4; width:100%; font-size:1.3rem; padding:0; }
+  #pulsePadText { font-size:1.04rem; }
+  #atlas #pulseName { font-size:1.27rem; }
+  #atlas #pulseBar { font-size:.59rem; letter-spacing:.035em; }
+  #pulseInstruction { font-size:1rem; }
+  #pulseGrid,.pulse-gauge,#pulseLive { grid-column:1/-1; }
+  #pulseGrid { margin-top:.6rem; }
+  #atlas #pulseNotice,#atlas #pulseKey { font-size:.66rem; }
+  #atlas #pulseHelp summary { text-align:center; }
+  #pulseChart span::before { width:5px; height:5px; }
+}
+@media(max-width:365px) {
+  #atlas .studio-tabs button { font-size:.84rem; }
+  #atlas #pulseStage select { font-size:.65rem; padding-inline:.1rem; }
+  #atlas #pulseModes button { font-size:.83rem; }
+  #atlas .pulse-speed label { padding-inline:.16rem; }
+}

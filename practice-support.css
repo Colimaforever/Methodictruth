@@ -1,0 +1,34 @@
+/* A note below a completed set. Starting again removes it from the page. */
+.practice-support { display:none; }
+#atlas:has(#practice:not([hidden]) [data-complete]:not([hidden]),
+           #practice:not([hidden]) #masteryStage:not([hidden]) #masteryRestart:not([hidden]),
+           #earDrill:not([hidden]) #earAgain:not([hidden])) .practice-support:not([hidden]),
+#chamber:has(#summary:not([hidden])) .practice-support:not([hidden]) { display:block; }
+#atlas:has(#practice:not([hidden]) [data-complete]:not([hidden]),
+           #practice:not([hidden]) #masteryStage:not([hidden]) #masteryRestart:not([hidden]),
+           #earDrill:not([hidden]) #earAgain:not([hidden])) ~ footer .donate-link { display:none; }
+:is(#atlas,#chamber) .practice-support {
+  position:relative; max-width:39rem; margin:1.8rem auto 1rem; padding:1.4rem 2.8rem 1.1rem;
+  border-block:1px solid var(--line); text-align:center; color:var(--parchment);
+  background:radial-gradient(ellipse at top,color-mix(in srgb,var(--glow-warm) 9%,var(--sky-deep)),var(--sky-deep));
+}
+:is(#atlas,#chamber) .practice-support h3 {
+  font:400 1.2rem/1.4 'Cinzel',serif; color:var(--gold); margin:0;
+}
+:is(#atlas,#chamber) .practice-support p {
+  font:400 1.14rem/1.4 'EB Garamond',serif; margin:.55rem auto .75rem; text-wrap:pretty;
+}
+.practice-support > div { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.2rem 1.45rem; }
+.practice-support em { color:var(--stone); font:italic 1.12rem 'EB Garamond',serif; }
+:is(#atlas,#chamber) .practice-support a {
+  font:.78rem/1.4 var(--mono); color:var(--ice); text-decoration:none; padding:.7rem 0;
+}
+:is(#atlas,#chamber) .practice-support a:hover { text-decoration:underline; }
+:is(#atlas,#chamber) .practice-support button {
+  position:absolute; top:0; right:0; width:42px; min-height:42px; padding:0; background:none; border:0;
+  font-size:1.05rem; color:var(--stone);
+}
+@media(max-width:550px) {
+  :is(#atlas,#chamber) .practice-support { padding:1.2rem 1.25rem .8rem; }
+  :is(#atlas,#chamber) .practice-support h3 { padding:0 .95rem; font-size:1.06rem; }
+}

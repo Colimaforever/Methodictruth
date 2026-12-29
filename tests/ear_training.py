@@ -131,7 +131,9 @@ def test(browser, base, touch):
         act(f'.answer-btn[data-value="{value}"]' if i else f'.answer-btn:not([data-value="{value}"])')
         act('#nextBtn')
     assert page.inner_text('#result') == '7 of 8 correct'
+    assert page.is_visible('.practice-support')
     act('#reviewBtn')
+    assert page.is_hidden('.practice-support')
     assert page.evaluate('[currentRootPc,currentAnswer.value]') == saved
     assert page.text_content('#round') == 'Review 1 of 1'
     act('#replayBtn')

@@ -37,6 +37,7 @@
       "Any key, 20 scales: major, natural minor, all seven modes, harmonic and melodic minor, pentatonics, blues, and maqam scales",
       "Pentatonic to modes explorer with playable guitar comparisons and individual note changes",
       "Playable scale maps on piano and a 22-fret guitar in standard tuning",
+      "Pulse Chamber rhythm practice with silent bars, swing, MIDI, tap and optional on-device microphone timing",
       "Echo Chamber call and response, Fretboard Mastery drills and a guitar Voice Leading Lab",
       "Guitar note names, scale degrees and guided one-octave fingerings",
       "Guitar ear training by fretboard tap or optional on-device microphone",
@@ -53,7 +54,9 @@
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
   <link rel="stylesheet" href="theory-atlas.css?v=7">
-  <link rel="stylesheet" href="theory-practice.css?v=1">
+  <link rel="stylesheet" href="theory-practice.css?v=2">
+  <link rel="stylesheet" href="theory-pulse.css?v=1">
+  <link rel="stylesheet" href="practice-support.css?v=1">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -447,6 +450,7 @@
           <button data-room="echo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="12"/><path d="M1 20H10L13 16L17 25L21 10L24 29L28 17L30 20H39"/></svg>Echo Chamber</button>
           <button data-room="mastery"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 6V34M15 6V34M25 6V34M35 6V34M2 9H38M2 20H38M2 31H38"/><circle cx="10" cy="20" r="3"/><circle cx="30" cy="9" r="3"/><circle cx="30" cy="31" r="3"/></svg>Fretboard Mastery</button>
           <button data-room="leading"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 6Q20 6 35 12M5 20H35M5 34Q20 34 35 28"/><circle cx="5" cy="6" r="3"/><circle cx="5" cy="20" r="3"/><circle cx="5" cy="34" r="3"/><circle cx="35" cy="12" r="3"/><circle cx="35" cy="20" r="3"/><circle cx="35" cy="28" r="3"/></svg>Voice Leading Lab</button>
+          <button data-room="pulse"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><path d="M1 20H10L14 13L18 27L23 6L27 25L30 20H39M20 1V6M20 34V39"/></svg>Pulse Chamber</button>
         </div>
         <div class="studio-settings">
           <div id="echoSettings">
@@ -535,6 +539,78 @@
           <div id="leadMessage" class="fine" role="status"></div>
           <div id="leadVoices" role="group" aria-label="Hear one voice at a time"></div>
         </div>
+        <div id="pulseStage" hidden>
+          <div id="pulseModes" role="group" aria-label="Rhythm exercises">
+            <button data-pulse="pulse">Pulse</button>
+            <button data-pulse="void">Void</button>
+            <button data-pulse="pendulum">Pendulum</button>
+            <button data-pulse="fracture">Fracture</button>
+            <button data-pulse="groove">Groove</button>
+          </div>
+          <div class="pulse-controls">
+            <div class="pulse-speed">
+              <button id="pulseDown" aria-label="Reduce tempo by five">−</button>
+              <label><input id="pulseBpm" type="number" min="45" max="180" step="1" value="75" inputmode="numeric" aria-label="Tempo in beats per minute"> BPM</label>
+              <button id="pulseUp" aria-label="Increase tempo by five">+</button>
+            </div>
+            <select id="pulseChoice" aria-label="Exercise pattern"></select>
+            <select id="pulseSwing" aria-label="Swing ratio" hidden>
+              <option value="50">Straight</option>
+              <option value="55">55% swing</option>
+              <option value="60">60% swing</option>
+              <option value="67">67% swing</option>
+            </select>
+            <select id="pulseInput" aria-label="Timing input">
+              <option value="tap">Tap / Space</option>
+              <option value="midi">MIDI</option>
+              <option value="mic">Microphone</option>
+              <option value="listen">Listen only</option>
+            </select>
+          </div>
+          <div class="pulse-scene">
+            <button id="pulsePad" aria-label="Tap the rhythm" disabled>
+              <svg viewBox="-100 -100 200 200" aria-hidden="true">
+                <circle r="94"/><circle r="89" stroke-dasharray="1 6"/><circle r="80"/><circle r="67"/>
+                <path d="M0 -98L10 -80L0 -61L-10 -80Z M0 98L10 80L0 61L-10 80Z M-98 0L-80 10L-61 0L-80 -10Z M98 0L80 10L61 0L80 -10Z"/>
+                <path d="M-80 0Q0 -105 80 0Q0 105 -80 0Z"/>
+              </svg>
+              <span id="pulsePadText">Tap</span>
+            </button>
+            <div class="pulse-lesson">
+              <div class="eyebrow" id="pulseBar"></div>
+              <h2 id="pulseName"></h2>
+              <div id="pulseInstruction"></div>
+              <div id="pulseGrid" aria-hidden="true"></div>
+              <div class="pulse-gauge" aria-hidden="true">
+                <span>Early</span><div><i id="pulseNeedle" hidden></i></div><span>Late</span>
+              </div>
+              <div class="fine" id="pulseLive"></div>
+            </div>
+          </div>
+          <div class="studio-actions">
+            <button id="pulseRun" class="primary">▶ Start</button>
+            <button id="pulseCalibrate">Calibrate</button>
+            <button id="pulseClear" hidden>Reset offset</button>
+            <label class="pulse-volume">Volume <input type="range" id="pulseVolume" min="0" max="100" value="70" aria-label="Playback volume"></label>
+          </div>
+          <div id="pulseNotice" role="status" class="fine"></div>
+          <div id="pulseResults" hidden>
+            <div id="pulseReport" role="status">
+              <h2 id="pulseScore"></h2>
+              <div id="pulseStats" class="fine"></div>
+              <p id="pulseAdvice"></p>
+            </div>
+            <div id="pulseChart" aria-label="Timing by note"></div>
+            <div class="fine" id="pulseKey"></div>
+          </div>
+          <details class="steps" id="pulseHelp">
+            <summary>How to practice and calibrate</summary>
+            <p>Each round starts with four clicks. Listen for the lower tone playing the rhythm on your selected root, then play the marked rhythm. The first beat of each bar has a higher click. Space and the pad work in Tap mode. Esc ends a round.</p>
+            <p>Calibrate with eight steady quarter notes at 75 BPM after the count-in. Your median offset includes both device delay and your own tendency to push or drag. It applies only to that input until you reset it or leave the page. Recalibrate after changing devices.</p>
+            <p>For guitar, use wired headphones. Mute the strings and strike once for each target. The mic detects attacks, so room noise or speaker bleed can add hits. MIDI uses note-on events from connected inputs. Listen only lets you practice without a score.</p>
+            <p>Every mark is measured against the requested placement. Early and late are estimates. Aim for a tight group before increasing the tempo.</p>
+          </details>
+        </div>
         <div id="studioNeck"></div>
         <div class="studio-foot">
           <span class="fine" id="studioReadout" role="status"></span>
@@ -555,6 +631,12 @@
       </div>
       <p class="fine" id="tuning" hidden>12-tone approximation · Explore the tuning and melodic traditions in Modes.</p>
     </div>
+    <aside class="practice-support" aria-label="Support Methodic Truth">
+      <button type="button" aria-label="Dismiss support invitation" onclick="this.parentElement.hidden=true">×</button>
+      <h3>Keep the instruments alive</h3>
+      <p>I built Methodic Truth to become a better musician. I keep these tools free so anyone can practice. If one helped you today, you can help cover the cost of building the next one.</p>
+      <div><em>Sergio Macedo</em><a href="https://paypal.me/weknowdatruthh" target="_blank" rel="noopener noreferrer">Support on PayPal ↗</a></div>
+    </aside>
     <div class="atlas-links">
       <a href="breaking-the-loop.html">Breaking the Loop ↗</a>
       <a href="harmony-guide.html">Writing Harmony ↗</a>
@@ -583,8 +665,10 @@
   <script src="theory-fret-ear.js?v=1"></script>
   <script src="theory-chamber.js?v=1"></script>
   <script src="theory-practice-data.js?v=1"></script>
-  <script src="theory-practice.js?v=1"></script>
-  <script src="theory-atlas.js?v=7"></script>
+  <script src="pulse-timing.js?v=1"></script>
+  <script src="theory-pulse.js?v=1"></script>
+  <script src="theory-practice.js?v=2"></script>
+  <script src="theory-atlas.js?v=8"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>
