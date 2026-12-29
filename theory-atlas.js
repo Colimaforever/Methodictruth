@@ -14,9 +14,15 @@
   };
   const ascii = pitch => T.sharps[pitch].replace('♯','#');
   const query = new URLSearchParams(location.search);
+  const practiceLink = ['echo','mastery','leading'].includes(query.get('practice'));
   const requested = (query.get('root') || '').replace('#','♯').replace('b','♭');
   let root = Math.max(0,T.sharps.indexOf(requested),T.flats.indexOf(requested));
   let scale = T.scales.find(s => s.name === query.get('scale')) || T.scales[0];
+  if (practiceLink) {
+    if (!query.has('root')) root = 9;
+    if (!query.has('scale')) scale = T.scales.find(s => s.name ===
+      (query.get('practice') === 'leading' ? 'Dorian' : 'Pentatonic Minor'));
+  }
   let pentOpen = query.get('practice') === 'pentatonic';
   const exploring = () => view === 'modes' && pentOpen;
   let view = 'scales', notes, chords, selected = 0, seventh = false;
@@ -57,6 +63,10 @@
       el.dataset.midi ? keys.has(+el.dataset.midi) : pitches.has(+el.dataset.pitch)));
   }
   function status(text) {
+    if (view === 'practice') {
+      $('studioReadout').textContent = text || 'Standard tuning · High E on top';
+      return;
+    }
     const display = exploring() ? $('pentReadout') : onNeck() ? $(improvise ? 'jamNote' : 'fretReadout') : $('playing');
     if (!text && !exploring() && onNeck() && improvise) text = jam.hint();
     text ||= onNeck() ? 'Tap a note to hear it' : 'Play the keys';
@@ -68,6 +78,7 @@
     setTimeout(() => node.disconnect(),60);
   }
   function stop() {
+    if (view === 'practice') studio.interrupt();
     drill.interrupt();
     jam.stopLoop();
     generation++;
@@ -213,7 +224,7 @@
   window.addEventListener('pagehide',stop);
   window.addEventListener('keydown',e => {
     if (e.key === 'Escape') return stop();
-    if (drill.active()) return;
+    if (drill.active() || view === 'practice') return;
     if (e.altKey || e.metaKey || e.ctrlKey || e.repeat ||
         e.target.matches('select, input, textarea, [contenteditable]')) return;
     const i = mapping.indexOf(e.key.toLowerCase());
@@ -286,12 +297,12 @@
   let improvise = query.get('practice') === 'improvise';
   let guitar = improvise || query.get('instrument') === 'guitar', degrees = false, repeatScale = false;
   let cells = [], route = [];
-  const onNeck = () => exploring() || (guitar && view === 'scales');
+  const onNeck = () => view === 'practice' || exploring() || (guitar && view === 'scales');
   const strings = ['', 'High E','B','G','D','A','Low E'];
   const range = $('fretRange'), board = $('neckBoard');
   range.add(option('Full neck','all'));
   for (let f=0; f<=17; f++) range.add(option('Frets '+f+'–'+(f+5),f));
-  range.value = query.get('fret') || '';
+  range.value = query.get('fret') || (practiceLink ? '5' : '');
   if (!range.value) range.value = matchMedia('(max-width:1160px)').matches ? '0' : 'all';
 
   $('choosePiano').onclick = () => { guitar = improvise = false; show('scales'); };
@@ -300,6 +311,7 @@
   $('neckNotes').onclick = () => { degrees = false; labelFrets(); };
   $('neckDegrees').onclick = () => { degrees = true; labelFrets(); };
   range.onchange = () => {
+    if (view === 'practice') return show(view);
     if (exploring()) { stop(); pent.paintNeck(); return; }
     if (improvise) { drawNeck(); jam.refresh(); return; }
     const practice = drill.active();
@@ -328,6 +340,7 @@
   };
   function pluck(c) {
     reveal(c.tile);
+    if (view === 'practice') return studio.tap(c);
     if (drill.active()) return drill.tap(c);
     key(c.midi,describe(c),c.tile);
   }
@@ -339,10 +352,13 @@
       scroller.scrollLeft += rect.left-(left+frame.right-rect.width)/2;
     }
   }
-  function drawNeck(mapNotes = notes, pathNotes = notes) {
-    const full = range.value === 'all', first = full ? 0 : +range.value, last = full ? 22 : first+5;
-    $('fretBack').disabled = full || first === 0;
-    $('fretNext').disabled = last === 22;
+  function windowFrets() {
+    return range.value === 'all' ? {first:0,last:22} : {first:+range.value,last:+range.value+5};
+  }
+  function drawNeck(mapNotes = notes, pathNotes = notes, bounds = windowFrets()) {
+    const {first,last} = bounds;
+    $('fretBack').disabled = windowFrets().first === 0;
+    $('fretNext').disabled = windowFrets().last === 22;
     $('neckRoot').textContent = notes[0].name+' root';
     $('neckOpen').hidden = first !== 0;
     const link = new URLSearchParams({instrument:'guitar',root:ascii(root),scale:scale.name,fret:range.value});
@@ -350,7 +366,8 @@
     link.set('practice','ear');
     $('earLink').href = 'theory.html?'+link;
     $('neckScroll').scrollLeft = 0;
-    board.classList.toggle('full',full);
+    board.classList.toggle('full',range.value === 'all');
+    board.style.minWidth = last-first > 5 && range.value !== 'all' ? (last-first+2)*40+'px' : '';
     board.style.setProperty('--frets',last-first+1);
     board.replaceChildren();
     function place(el,row,col,cls) {
@@ -379,17 +396,21 @@
       part(i+2,1,'string-name',i === 0 ? 'e' : name.slice(-1));
     });
     cells = T.guitarMap(mapNotes,first,last);
-    route = T.guitarPath(cells,pathNotes);
+    route = pathNotes ? T.guitarPath(cells,pathNotes) : [];
     for (const c of cells) {
       const el = button('',() => pluck(c));
       el.append(document.createElement('span'));
       el.setAttribute('aria-label','Play '+describe(c)+', string '+c.string+', degree '+c.note.label);
       el.dataset.string = c.string;
       el.dataset.fret = c.fret;
-      el.tabIndex = c === route[0] ? 0 : -1;
+      el.tabIndex = c === (route[0] || cells[0]) ? 0 : -1;
       c.tile = place(el,c.string+1,c.fret-first+2,c.note.step ? 'tone' : 'tonic');
     }
     labelFrets();
+    if (view === 'practice') {
+      status();
+      return {cells,route};
+    }
     if (exploring()) return status();
     $('neckPath').replaceChildren();
     let group, string;
@@ -847,6 +868,7 @@
     all('#chordGrid button').forEach(el => el.disabled = line.length>=16);
     $('length').textContent = line.length+' / 16 · 2 beats each';
     $('undo').disabled = !d.history.length;
+    $('lineToLab').disabled = line.length < 2;
     $('jamFromLine').disabled = $('clearLine').disabled = $('playLine').disabled = !line.length;
     suggestions();
     const unsupported = line.find(c => !c.q);
@@ -1101,6 +1123,11 @@
     }
     $('pentJam').onclick = () => useMode(false);
     $('pentEar').onclick = () => useMode(true);
+    $('pentEcho').onclick = () => {
+      scale = mode;
+      selected = 0;
+      studio.open('echo');
+    };
     let readLink = pentOpen;
     return {draw,paintNeck};
   })();
@@ -1198,6 +1225,21 @@
     }));
   }
 
+  const studio = createPractice({
+    $,all,option,button,pressed,query,strings,ascii,describe,reveal,
+    play,stop,key,drawNeck,show,windowFrets,range,voice,makeBus,silence,
+    prepare:async () => { await unlock(); return context; },
+    state:() => ({notes,root,scale,line:draft().line,seventh}),
+    editLine(indices,useSeventh) {
+      if (seventh !== useSeventh || draft().line.join() !== indices.join()) {
+        seventh = useSeventh;
+        edit(indices.slice());
+      }
+      show('progressions');
+      $('line').scrollIntoView({block:'center'});
+    }
+  });
+
   function show(next) {
     const practice = drill.active() && next === 'scales' && guitar && !improvise;
     drill.close();
@@ -1211,10 +1253,10 @@
     pressed($('relativeModes'),!pentOpen);
     pressed($('fromPentatonic'),pentOpen);
     // Move the actual neck so its tuning, range and keyboard controls stay in sync.
-    if (exploring()) {
-      $('pentHead').append($('neckTools'));
-      $('pentNeck').append($('neckScroll'));
-    } else if ($('pentNeck').childElementCount) {
+    if (exploring() || view === 'practice') {
+      $(exploring() ? 'pentHead' : 'studioTools').append($('neckTools'));
+      $(exploring() ? 'pentNeck' : 'studioNeck').append($('neckScroll'));
+    } else if (!$('guitarScale').contains(board)) {
       $('scaleHeading').append($('neckTools'));
       $('chamber').after($('neckScroll'));
     }
@@ -1242,7 +1284,7 @@
     $('tuning').hidden = !scale.approximation || $('scalePicker').hidden;
     $('chordShelf').hidden = !['chords','progressions'].includes(view);
     if (!$('chordShelf').hidden) shelf();
-    ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes,stuck})[view]();
+    ({scales:scaleView,chords:chordDetail,progressions:writeView,builder,modes,stuck,practice:studio.draw})[view]();
     piano();
     if (practice) drill.open(cells,route,false);
   }
@@ -1275,6 +1317,6 @@
     }
   }
   const start = all('[data-view]').find(el => el.dataset.view===(query.has('situation') ? 'stuck' : location.hash.slice(1)));
-  show(start?.dataset.view || (pentOpen ? 'modes' : view));
+  show(start?.dataset.view || (practiceLink ? 'practice' : pentOpen ? 'modes' : view));
   if (onNeck() && query.get('practice') === 'ear') drill.open(cells,route,false);
 })();
