@@ -669,3 +669,107 @@ body::before { opacity:.05; }
   #atlas .jam-transport :is(button,select) { font-size:.65rem; }
   #atlas #jamMove button { min-width:6rem; padding-inline:.45rem; }
 }
+
+/* Parallel modes on guitar. The five original pitches stay round.
+   A lilac square marks each new pitch in every octave. */
+#atlas .open-pent { border:0; background:none; color:var(--ice); padding:0; font-size:.76rem; }
+#atlas .open-pent:hover { text-decoration:underline; }
+#modes { scroll-margin-top:3.6rem; }
+#pentExplorer {
+  --petal:color-mix(in srgb,var(--oracle) 40%,var(--star));
+  --violet-ink:color-mix(in srgb,var(--oracle) 22%,var(--sky-deep));
+}
+#pentHead,.pent-layers,#pentEdits,.pent-listen,.pent-legend,.pent-legend span,.pent-links {
+  display:flex; align-items:center; flex-wrap:wrap;
+}
+#pentHead,.pent-layers,.pent-listen { justify-content:space-between; gap:.65rem 1rem; }
+#atlas #pentTitle { margin:.25rem 0 0; }
+#pentModes,#pentMoves { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.5rem; }
+#pentModes { margin:1.05rem 0 .85rem; }
+#atlas #pentModes button { background:none; padding:.55rem .2rem; }
+#atlas #pentModes button[aria-pressed=true] {
+  position:relative; background:radial-gradient(ellipse at 50% 110%,var(--violet-ink),transparent 85%);
+  border-color:var(--petal); color:var(--star);
+}
+#pentModes button[aria-pressed=true]::after {
+  content:''; position:absolute; bottom:-4px; left:calc(50% - 3px); width:6px; height:6px;
+  background:var(--petal); transform:rotate(45deg); box-shadow:0 0 10px var(--oracle);
+}
+#atlas #pentModes strong { font:500 1.32rem/1.28 'EB Garamond',serif; }
+#atlas #pentModes [aria-pressed=true] small { color:var(--petal); }
+#atlas #pentModes button:hover { border-color:var(--petal); }
+#pentEdits { gap:.48rem; }
+#atlas #pentEdits button[aria-pressed=true] {
+  color:var(--petal); border-color:var(--petal); background:var(--violet-ink);
+}
+#atlas #pentReset { color:var(--ice); }
+#pentNeck #neckScroll { margin-top:.4rem; }
+#pentNeck #neckBoard button[data-change] span,.pent-legend span:nth-child(3) i {
+  color:var(--petal); border:1px solid var(--petal); border-radius:24%; background:var(--violet-ink);
+  box-shadow:0 0 6px color-mix(in srgb,var(--oracle) 35%,transparent);
+}
+#pentNeck #neckBoard button[data-change]:is(.current,.plucked,:active) span {
+  background:var(--petal); color:var(--sky-deep); box-shadow:0 0 0 2px var(--sky-deep),0 0 0 4px var(--petal),0 0 16px var(--oracle);
+}
+.pent-legend { margin:.75rem 0 1rem; gap:.5rem 1.2rem; font:.72rem/1.5 var(--mono); color:var(--stone); }
+.pent-legend span { gap:.48rem; }
+.pent-legend i {
+  display:inline-block; width:11px; height:11px; border-radius:50%; border:1px solid var(--ice);
+  background:color-mix(in srgb,var(--glow) 12%,var(--sky-deep));
+}
+.pent-legend span:first-child i {
+  margin-left:2px; border-color:var(--gold); background:var(--gold);
+  box-shadow:0 0 0 1px var(--sky-deep),0 0 0 2px var(--gold);
+}
+#pentReadout { margin-left:auto; color:var(--ice); }
+.pent-listen { padding:.9rem 0; border-block:1px solid var(--line); }
+#atlas #pentNotes { color:var(--star); font-size:.88rem; }
+#atlas #pentCompare,#atlas #pentPlay { min-width:9rem; }
+#atlas #pentExplorer .playing { color:var(--sky-deep); background:var(--petal); border-color:var(--petal); }
+#atlas #pentMoves button { color:var(--petal); }
+#atlas #pentMoves span { font-size:.95rem; display:block; margin-bottom:.24rem; }
+#atlas #pentMoves button.playing small { color:var(--sky-deep); }
+.pent-links { gap:.35rem 1.35rem; margin:1rem 0 .8rem; }
+#atlas #pentJam { color:var(--ice); border-color:var(--ice); }
+#atlas #pentEar { color:var(--gold); }
+#pentExplorer .steps { color:var(--stone); font:.78rem/1.5 var(--mono); }
+#atlas #pentExplorer .steps p { font-family:'EB Garamond',serif; text-align:left; }
+@media(max-width:960px) {
+  #atlas #modeBasis { order:1; flex-basis:100%; justify-content:center; }
+  #atlas #modeBasis button { flex:1; max-width:13rem; }
+  #pentHead,.pent-listen,.pent-legend,.pent-links { justify-content:center; text-align:center; }
+  #pentReadout { width:100%; text-align:center; }
+}
+@media(max-width:680px) {
+  #atlas #pentPicker { flex:1; }
+  #atlas #pentFamily { width:100%; padding-inline:.25rem; }
+  #atlas #modeBasis button { max-width:none; font-size:.71rem; padding:.35rem .2rem; }
+  #atlas #modeBasis button:last-child { flex:1.3; }
+  #pentModes { margin:.72rem 0; gap:.26rem; }
+  #atlas #pentModes strong { font-size:clamp(.95rem,4.4vw,1.22rem); }
+  #atlas #pentModes small { font-size:.64rem; letter-spacing:0; }
+  #atlas #pentModes button { padding:.35rem 0; }
+  #atlas #pentModes:has(button:nth-child(4)) small { font-size:clamp(.55rem,2.5vw,.69rem); }
+  #pentHead { gap:.55rem; }
+  #pentEdits,.pent-layers { gap:.3rem; }
+  #atlas .pent-layers button { padding:.35rem .48rem; font-size:.71rem; }
+  .pent-legend { margin:.55rem 0 .7rem; gap:.4rem .85rem; font-size:.67rem; }
+  .pent-listen { padding:.7rem 0; flex-direction:column; }
+  #atlas .pent-listen button { padding-inline:.6rem; font-size:.72rem; }
+  #atlas #pentCompare,#atlas #pentPlay { min-width:8rem; }
+  #atlas #pentNotes { font-size:.78rem; }
+  #pentMoves { gap:.35rem; }
+  #atlas #pentMoves button { padding:.5rem .18rem; }
+  #atlas #pentMoves small { font-size:.65rem; }
+  #atlas #pentMoves span { font-size:.8rem; }
+  .pent-links { gap:.55rem; }
+  .pent-links a { flex-basis:100%; min-height:30px; }
+}
+@media(max-width:440px) {
+  #atlas .pent-layers:has(#pentEdits button:nth-child(3)) button { padding-inline:.35rem; font-size:.65rem; }
+}
+@media(max-width:365px) {
+  #atlas #modeBasis button,#atlas #pentFamily { font-size:.66rem; }
+  #atlas .pent-layers:has(#pentEdits button:nth-child(3)) button { padding-inline:.22rem; font-size:.61rem; }
+  #atlas #pentModes:has(button:nth-child(4)) small { word-spacing:-.15em; }
+}

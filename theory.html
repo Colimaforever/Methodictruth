@@ -35,6 +35,7 @@
     "description": "An interactive music theory explorer with audio: scales and modes on a piano keyboard and guitar fretboard, the diatonic chords of any key with roman numerals, piano and guitar voicings, chord resolutions, progressions and a chord builder.",
     "featureList": [
       "Any key, 20 scales: major, natural minor, all seven modes, harmonic and melodic minor, pentatonics, blues, and maqam scales",
+      "Pentatonic to modes explorer with playable guitar comparisons and individual note changes",
       "Playable scale maps on piano and a 22-fret guitar in standard tuning",
       "Guitar note names, scale degrees and guided one-octave fingerings",
       "Guitar ear training by fretboard tap or optional on-device microphone",
@@ -50,7 +51,7 @@
   }
   </script>
   <link rel="stylesheet" href="observatory-tools.css?v=1">
-  <link rel="stylesheet" href="theory-atlas.css?v=5">
+  <link rel="stylesheet" href="theory-atlas.css?v=6">
 </head>
 <body>
   <div class="starfield" aria-hidden="true"></div>
@@ -151,12 +152,20 @@
           <button id="chooseGuitar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8 20 2l2 2-6 6c2 4-2 5-3 7-1 3-4 7-9 3s-1-9 2-10c3-1 3-5 8-2Z"/><circle cx="10" cy="14" r="2"/><path d="m12 12 6-6M5 16l3 3"/></svg>Guitar</button>
           <button id="chooseChamber" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><path d="M12 3v18M8 8v8m8-8v8M5 11v2m14-2v2"/></svg>Improvise</button>
         </div>
+        <label id="pentPicker" hidden>Start with<select id="pentFamily">
+          <option value="Minor">Minor pentatonic</option>
+          <option value="Major">Major pentatonic</option>
+        </select></label>
+        <div id="modeBasis" class="switch-pair" role="group" aria-label="Explore modes" hidden>
+          <button id="relativeModes" aria-pressed="true">Relative modes</button>
+          <button id="fromPentatonic" aria-pressed="false">Pentatonic → modes</button>
+        </div>
         <button id="stop" aria-label="Stop playback" title="Stop playback (Esc)" disabled>■ <span>Stop</span></button>
       </div>
       <section id="scales">
         <div id="wheel" role="group" aria-label="Chromatic circle. Play any of the twelve notes."></div>
         <div class="scale-info">
-          <div class="scale-heading">
+          <div class="scale-heading" id="scaleHeading">
             <div>
               <div class="eyebrow" id="scaleFamily"></div>
               <h2 id="scaleTitle"></h2>
@@ -217,6 +226,7 @@
                 <div id="jamNote" role="status"></div>
               </div>
               <div class="jam-links">
+                <button class="open-pent">Pentatonic → modes</button>
                 <button id="jamEdit">Edit chords ↗</button>
                 <a id="jamLink" href="theory.html">Link to this loop ↗</a>
               </div>
@@ -292,6 +302,7 @@
           </div>
           <div class="scale-links">
             <button id="vamp"></button>
+            <button class="open-pent">Pentatonic → modes</button>
             <a id="scaleSynthLink" href="synth.html">Play on the synth ↗</a>
           </div>
         </div>
@@ -360,12 +371,51 @@
         </div>
       </section>
       <section id="modes" hidden>
-        <h2 id="modeTitle"></h2>
-        <p>Keep the same seven notes and move the tonal center. Sing each new home note over the bass, then follow the scale back to it.</p>
-        <div id="modeList"></div>
-        <h2>Maqam &amp; related traditions</h2>
-        <p>Arabic maqam, Turkish makam and Persian dastgah each have their own tuning, melodic pathways and ornaments. These twelve-key sketches only illustrate pitch relationships.</p>
-        <div id="maqamList"></div>
+        <div id="pentExplorer" hidden>
+          <div id="pentHead">
+            <div>
+              <div id="pentOrigin" class="eyebrow"></div>
+              <h2 id="pentTitle"></h2>
+            </div>
+          </div>
+          <div id="pentModes" role="group" aria-label="Choose a mode with the same root"></div>
+          <div class="pent-layers">
+            <div id="pentEdits" role="group" aria-label="Switch individual note changes on or off"></div>
+            <button id="pentReset">Five only</button>
+          </div>
+          <div id="pentNeck"></div>
+          <div class="pent-legend">
+            <span><i></i>Root</span><span><i></i>Pentatonic</span><span><i></i>New notes</span>
+            <span id="pentReadout" role="status"></span>
+          </div>
+          <div class="pent-listen">
+            <div class="actions">
+              <button class="primary" id="pentCompare">▶ Compare 5 → 7</button>
+              <button id="pentPlay">▶ Play selection</button>
+            </div>
+            <span id="pentNotes" class="fine"></span>
+          </div>
+          <p id="pentLesson"></p>
+          <div id="pentMoves" role="group" aria-label="Play a short move on one string"></div>
+          <div class="pent-links">
+            <button id="pentJam">Improvise in this mode ↗</button>
+            <button id="pentEar">Find by ear ↗</button>
+            <a id="pentLink" href="theory.html?practice=pentatonic">Link to this shape ↗</a>
+          </div>
+          <details class="steps">
+            <summary>How to practice with five notes</summary>
+            <p>Choose Five only and play the familiar shape. Bring in one note at a time with the switches above the neck. Tap a square to hear the new sound. Choose Compare to hear both complete scales over the same bass note.</p>
+            <p>Minor pentatonic gives you the foundation for Aeolian, Dorian and Phrygian. Major pentatonic leads to Ionian, Lydian and Mixolydian. Locrian also lowers the fifth. Each example uses standard tuning with the thin E at the top and open strings at fret 0.</p>
+          </details>
+        </div>
+        <div id="relativePanel">
+          <h2 id="modeTitle"></h2>
+          <p>Keep the same seven notes and move the tonal center. Sing each new home note over the bass, then follow the scale back to it.</p>
+          <div id="modeList"></div>
+          <h2>Maqam &amp; related traditions</h2>
+          <p>Arabic maqam, Turkish makam and Persian dastgah each have their own tuning, melodic pathways and ornaments. These twelve-key sketches only illustrate pitch relationships.</p>
+          <div id="maqamList"></div>
+        </div>
       </section>
       <section id="stuck" hidden>
         <div class="eyebrow">Where are you stuck?</div>
@@ -419,11 +469,11 @@
   <script src="audio-core.js?v=3"></script>
   <script src="chord-theory.js?v=2"></script>
   <script src="chord-shapes.js?v=2"></script>
-  <script src="theory-data.js?v=2"></script>
+  <script src="theory-data.js?v=3"></script>
   <script src="situations-data.js?v=1"></script>
   <script src="theory-fret-ear.js?v=1"></script>
   <script src="theory-chamber.js?v=1"></script>
-  <script src="theory-atlas.js?v=5"></script>
+  <script src="theory-atlas.js?v=6"></script>
 <script>(function(){var u='https://methodictruth-default-rtdb.firebaseio.com/analytics/views.json';var id=localStorage.getItem('mt-vid');if(!id){id='v-'+Date.now().toString(36)+Math.random().toString(36).substr(2,5);localStorage.setItem('mt-vid',id)}fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',visitor:id,ts:Date.now(),ref:document.referrer||'direct',screen:screen.width+'x'+screen.height,ua:navigator.userAgent.substr(0,120)})}).catch(function(){})})()</script>
 </body>
 </html>

@@ -222,7 +222,57 @@ const Theory = (() => {
     return best;
   }
 
-  return {guitarOpen, guitarMap, guitarPath, scales, modes, modeHints, major, minor, natural, sharps, flats, notesFor, pitchName,
+  // Compare parallel modes with the same tonic. Use the mode's spelling
+  // for both sets, including the natural fifth before a Locrian change.
+  function pentatonicMode(root, mode) {
+    const minorFamily = mode.degrees.some(d => d.step === 3);
+    const family = minorFamily ? 'Minor' : 'Major';
+    const pentatonic = scales.find(s => s.name === 'Pentatonic '+family);
+    const full = notesFor(root,mode);
+    const five = spelled(root,pentatonic,full[0].name);
+    const edits = full.filter(n => !five.some(b => b.step === n.step))
+      .map(note => ({note, replaces:five.find(b => b.index === note.index)}));
+    const union = [...five,...edits.map(e => e.note)].sort((a,b) => a.step-b.step);
+    const name = mode.name === minor ? 'Aeolian' : mode.name === major ? 'Ionian' : mode.name;
+    function selection(enabled) {
+      const changes = edits.filter((e,i) => enabled[i]);
+      return union.filter(n => five.includes(n) ? !changes.some(e => e.replaces === n) :
+        changes.some(e => e.note === n));
+    }
+    return {mode,name,family,five,full,edits,union,selection};
+  }
+
+  // Anchor the five-note fingering first. Fit the extra pitches into
+  // its octave so a comparison never jumps to a different register.
+  function pentatonicPath(cells, fivePath, selection) {
+    const start = fivePath[0];
+    const frets = fivePath.map(c => c.fret);
+    const center = (Math.min(...frets)+Math.max(...frets))/2;
+    const path = selection.map(n => {
+      const midi = start.midi+n.step;
+      return fivePath.find(c => c.midi === midi) ||
+        cells.filter(c => c.midi === midi)
+          .sort((a,b) => Math.abs(a.fret-center)-Math.abs(b.fret-center))[0];
+    });
+    return [...path,fivePath.at(-1)];
+  }
+
+  // A small, playable move from each new degree to a familiar scale tone.
+  function pentatonicMove(cells, plan, edit) {
+    const kept = plan.five.filter(b => plan.full.some(n => n.step === b.step));
+    const destinations = cells.filter(c => kept.includes(c.note));
+    let move, cost = Infinity;
+    for (const a of cells.filter(c => c.note === edit.note)) {
+      for (const b of destinations) {
+        if (a.string !== b.string) continue;
+        const score = 100*Math.abs(a.fret-b.fret)+5*a.string+Math.abs(a.fret-6);
+        if (score < cost) { move = [a,b]; cost = score; }
+      }
+    }
+    return move;
+  }
+
+  return {pentatonicMode, pentatonicPath, pentatonicMove, guitarOpen, guitarMap, guitarPath, scales, modes, modeHints, major, minor, natural, sharps, flats, notesFor, pitchName,
     lessonText, question, vamp, builderNotes, recipes, chordsFor, chordMidi, cadence, pc};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Theory;
