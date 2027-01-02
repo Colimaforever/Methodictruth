@@ -1,7 +1,7 @@
 {
- "state": "down",
- "since": "2027-01-01T17:44:03.683Z",
- "lastChecked": "2027-01-01T17:44:03.683Z",
- "lastDetail": "HTTP 530 from /health",
- "responseMs": 176
+ "state": "degraded",
+ "since": "2027-01-02T10:14:31.290Z",
+ "lastChecked": "2027-01-02T10:14:31.290Z",
+ "lastDetail": "lyrics sidecar unreachable (GPU transcription unavailable)",
+ "responseMs": 201
 }
